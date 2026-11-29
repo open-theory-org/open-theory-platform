@@ -1,63 +1,225 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
+/*
+ * OpenTheory design system — tokens.
+ *
+ * Source of truth: open-theory.org (repo: ../open-theory-website, src/index.css).
+ * Every brand value below is lifted from the live site. The only additions are
+ * the functional status colours (marked "functional") the platform needs for
+ * proof status, which the marketing site has no use for.
+ *
+ * Light only, like the site. Reference: docs/design-system.md, /design-system.
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
-  --muted: #737373;
-  --border: #e5e5e5;
-  --accent: #000000;
-  --surface: #fafafa;
+  /* Surfaces */
+  --ot-paper: #f2f2f2;        /* page background (site: --bg) */
+  --ot-well: #e4e4e4;         /* chips, figure panels, "Log in" pill */
+  --ot-well-soft: #ececec;    /* lemma node fill */
+  --ot-well-deep: #d8d8d8;    /* theorem node fill */
+  --ot-nav: rgba(242, 242, 242, 0.72); /* blurred sticky header */
+
+  /* Ink */
+  --ot-ink: #010101;          /* text, primary buttons, the dot */
+  --ot-ink-2: #6b6b6b;        /* secondary text (site: --muted) */
+  --ot-ink-3: #8a8a8a;        /* nav links, card body, quiet labels */
+  --ot-ink-4: #b0b0b0;        /* index numerals "001" */
+  --ot-ink-5: #b5b5b5;        /* de-emphasised half of a headline */
+
+  /* Lines */
+  --ot-line: rgba(1, 1, 1, 0.14);        /* card dividers */
+  --ot-line-strong: rgba(1, 1, 1, 0.2);  /* rules, list separators (site: --line) */
+  --ot-line-ink: rgba(1, 1, 1, 0.55);    /* diagram node outlines, arrowheads */
+  --ot-line-edge: rgba(1, 1, 1, 0.38);   /* diagram edges */
+
+  /* Status — functional, validated for contrast on paper and well.
+     Always pair with a StatusMark shape + label; never colour alone. */
+  --ot-st-unexplored: #8a8a8a;
+  --ot-st-conjectured: #b8322a;
+  --ot-st-progress: #1f6fd1;
+  --ot-st-proved: #a87a10;
+  --ot-st-verified: #11825a;
+  --ot-st-refuted: #010101;
+  --ot-st-definition: #8a8a8a;
+
+  /* Rhythm */
+  --ot-pad: 40px;
+  --ot-gap: 20px;
+  --ot-ease: cubic-bezier(0.215, 0.61, 0.355, 1);
 }
 
-@media (prefers-color-scheme: dark) {
+@media (max-width: 767px) {
   :root {
-    --background: #09090b;
-    --foreground: #f4f4f5;
-    --muted: #a1a1aa;
-    --border: #27272a;
-    --accent: #ffffff;
-    --surface: #121214;
+    --ot-pad: 24px;
   }
+}
+
+@theme inline {
+  /* Colours → bg-paper, text-ink-3, border-line, fill-st-verified, … */
+  --color-paper: var(--ot-paper);
+  --color-well: var(--ot-well);
+  --color-well-soft: var(--ot-well-soft);
+  --color-well-deep: var(--ot-well-deep);
+  --color-nav: var(--ot-nav);
+  --color-ink: var(--ot-ink);
+  --color-ink-2: var(--ot-ink-2);
+  --color-ink-3: var(--ot-ink-3);
+  --color-ink-4: var(--ot-ink-4);
+  --color-ink-5: var(--ot-ink-5);
+  --color-line: var(--ot-line);
+  --color-line-strong: var(--ot-line-strong);
+  --color-line-ink: var(--ot-line-ink);
+  --color-line-edge: var(--ot-line-edge);
+  --color-st-unexplored: var(--ot-st-unexplored);
+  --color-st-conjectured: var(--ot-st-conjectured);
+  --color-st-progress: var(--ot-st-progress);
+  --color-st-proved: var(--ot-st-proved);
+  --color-st-verified: var(--ot-st-verified);
+  --color-st-refuted: var(--ot-st-refuted);
+  --color-st-definition: var(--ot-st-definition);
+
+  /* Type */
+  --font-sans: var(--font-satoshi), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-weight-book: 450;
+  --font-weight-heavy: 680;
+
+  /* Type scale, from the site's rules */
+  --text-display: 4.5rem;              /* .hero-copy h1 — 72px */
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.03em;
+  --text-manifesto: clamp(36px, 4.5vw, 64px); /* .manifesto-copy */
+  --text-manifesto--line-height: 1.04;
+  --text-manifesto--letter-spacing: -0.045em;
+  --text-headline: clamp(32px, 3vw, 44px);    /* .focus-heading, .approach h2 */
+  --text-headline--line-height: 1.05;
+  --text-headline--letter-spacing: -0.04em;
+  --text-essay: 1.875rem;              /* .essay-copy p — 30/36 */
+  --text-essay--line-height: 1.2;
+  --text-title: 1.375rem;              /* .focus-card h3 — 22px */
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.03em;
+  --text-lead: 1.125rem;               /* .approach li — 18px */
+  --text-lead--line-height: 1.4;
+  --text-body: 1rem;                   /* body, nav — 16/22.4 */
+  --text-body--line-height: 1.4;
+  --text-note: 0.875rem;               /* .focus-body, notes — 14px */
+  --text-note--line-height: 1.45;
+  --text-index: 0.75rem;               /* .focus-index "001" — 12px */
+  --text-index--line-height: 1;
+  --text-index--letter-spacing: 0.12em;
+
+  /* Shape */
+  --radius-node: 3px;                  /* definition node */
+  --radius-figure: 28px;               /* .theory-figure */
+
+  /* Motion */
+  --ease-ot: var(--ot-ease);
+}
+
+/* ---------- Base ---------- */
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -0.015em;
+  background: var(--ot-paper);
+  color: var(--ot-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 450;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
-/* React Flow Minimalist Swiss Customization */
-.react-flow__background {
-  background-color: var(--background) !important;
+::selection {
+  background: var(--ot-ink);
+  color: var(--ot-paper);
 }
 
-.react-flow__edge-path {
-  stroke: #a1a1aa !important;
-  stroke-width: 1.5px !important;
+:focus-visible {
+  outline: 1px solid var(--ot-ink);
+  outline-offset: 3px;
 }
 
-.react-flow__edge.selected .react-flow__edge-path {
-  stroke: #0a0a0a !important;
-  stroke-width: 2px !important;
-}
+/* ---------- Layout ---------- */
 
-@media (prefers-color-scheme: dark) {
-  .react-flow__edge-path {
-    stroke: #3f3f46 !important;
+@layer components {
+  /* 12-column site grid with 40px gutters (24px on mobile). */
+  .ot-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--ot-gap);
+    padding-left: var(--ot-pad);
+    padding-right: var(--ot-pad);
   }
-  .react-flow__edge.selected .react-flow__edge-path {
-    stroke: #fafafa !important;
+
+  .ot-pad {
+    padding-left: var(--ot-pad);
+    padding-right: var(--ot-pad);
+  }
+
+  /* Underline that draws in from the left on hover (footer links). */
+  .ot-link-line {
+    position: relative;
+  }
+  .ot-link-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 600ms var(--ot-ease);
+  }
+  .ot-link-line:hover::after,
+  .ot-link-line:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  /* Hand-drawn line art, as in the "Areas of focus" cards. */
+  .ot-draw path {
+    fill: none;
+    stroke: var(--ot-ink);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Diagram primitives, matching the homepage proof DAG. */
+  .ot-dag-edge {
+    fill: none;
+    stroke: var(--ot-line-edge);
+    stroke-width: 1.1;
+    stroke-linecap: round;
+  }
+  .ot-dag-arrow {
+    fill: var(--ot-line-ink);
+  }
+  .ot-dag-node {
+    stroke: var(--ot-line-ink);
+    stroke-width: 1;
+  }
+  .ot-dag-label {
+    fill: var(--ot-ink);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-anchor: middle;
+    dominant-baseline: middle;
   }
 }
 
-.react-flow__attribution {
-  display: none !important;
-}
-
-/* Custom scrollbars */
+/* Thin scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -66,11 +228,14 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
-  border-radius: 0px;
+  background: var(--ot-line-strong);
 }
-@media (prefers-color-scheme: dark) {
-  ::-webkit-scrollbar-thumb {
-    background: #27272a;
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ot-link-line::after {
+    transition: none;
   }
 }

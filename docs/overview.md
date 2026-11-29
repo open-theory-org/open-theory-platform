@@ -1,103 +1,65 @@
-# OpenTheory: Machine-Checked Foundations of Deep Learning
+# The OpenTheory research map
 
-OpenTheory is an open mathematical platform for formalizing deep learning theory in **Lean 4**. 
-By replacing 80-page non-reproducible PDF preprints with a machine-checked dependency DAG and milestone-funded proof bounties, OpenTheory accelerates verifiable AI theory.
+OpenTheory organizes deep learning theory as two linked spaces. The platform draws both from a single knowledge graph.
 
----
+## 1. Assumption space: what we assume
 
-## 1. Project Architecture
+A learning problem is a point in the product of six axes:
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                        OPENTHEORY PLATFORM                             │
-│                                                                        │
-│   [ Interactive Blueprint DAG ] ── (@xyflow/react + ELK layering)     │
-│                 │                                                      │
-│                 ▼                                                      │
-│   [ Theorem Inspector Modal ]   ── (LaTeX Informal + Lean 4 + Axioms)  │
-│                 │                                                      │
-│                 ▼                                                      │
-│   [ Live Verification Engine ] ── (In-browser Lean 4 simulation & API) │
-│                 │                                                      │
-│                 ▼                                                      │
-│   [ CI Kernel & Axiom Audit ]   ── (Lean 4.11 + Mathlib4 + Escrow)     │
-└────────────────────────────────────────────────────────────────────────┘
-```
+| Axis | Object | Examples |
+|---|---|---|
+| Task | $K(dy\mid x)$ | algebraic, relational, geometric, analytic, symmetric, spectral, dimensional, compositional, computational, probabilistic, dynamical, causal |
+| Population | $P_X$ | support, density, dependence, invariance, manifold support, tails, mixtures, drift |
+| Sampling | $\mathsf D_n$ | dependence, randomization, coverage, balance, arrangement, selection, adaptivity, observation |
+| Architecture | $\mathcal F$ | family, activation, parameterization, scale |
+| Algorithm | $\mathcal A_t$ | initialization, optimizer, regularization, compute |
+| Objective | $\ell$ | prediction, likelihood, reconstruction, reward |
 
-1. **Frontend**: Next.js 16 with React 19, Tailwind CSS v4, and `@xyflow/react`.
-2. **Mathematical Rendering**: KaTeX math typesetter with intuitive proof sketches.
-3. **Formal Verification Kernel**: Lean 4.11.0 with Mathlib4.
-4. **Security Filter**: `lean/scripts/audit_axioms.lean` checks `#print axioms` to reject unauthorized `axiom cheat : False` declarations.
-5. **Blueprint Specification**: Modeled on Patrick Massot's `leanblueprint` standard (`blueprint/src/content.tex`, `references.bib`).
-6. **Zero-Setup Researcher Environment**: 1-click cloud VS Code via `.devcontainer/devcontainer.json` (GitHub Codespaces).
-7. **Incentive Layer**: Smart-contract / multi-sig backed bounties automatically disbursed upon CI passing.
+Each axis is a tree of progressively stronger assumptions, e.g. *Groups → Finite → Abelian → Cyclic → Prime cyclic ℤ/pℤ → modular addition mod 97*.
 
----
+- **Instance**: a point (a fully specified problem, such as an empirical benchmark).
+- **Family**: a region.
+- **Theorem**: a guarantee valid over a region.
+- **Generalizing a theorem**: extending it to a larger region.
 
-## 2. Research Standard: The Dual-Track Pipeline
+The catalogue is extensible. It is a proposed ontology, not a proven exhaustive one, and whether a small sufficient set of primitives exists is itself an open problem (OP.001).
 
-OpenTheory follows the standard established by high-profile formal math initiatives (e.g., Terence Tao's PFR project, Patrick Massot's Sphere Eversion):
+## 2. Theorem space: what we prove
 
-1. **Informal Human Manuscript (`blueprint/src/content.tex`):**
-   - LaTeX-formatted statement with mathematical intuition and human proof sketches.
-   - Formal literature citations with BibTeX (`blueprint/src/references.bib`) and arXiv permalinks.
-   - Declarations use `\lean{...}` identifiers and `\uses{...}` dependency links.
-2. **Formal Machine Library (`lean/OpenTheory/`):**
-   - Pinned toolchain in `lean/lean-toolchain` (`v4.11.0`).
-   - Standardized modules: `Architectures/`, `Dynamics/`, `Generalization/`.
-   - Continuous verification via `lake build` and Mathlib cache fetching.
-3. **Axiom Audit in CI (`.github/workflows/verify.yml`):**
-   - Every pull request executes `lake env lean --run scripts/audit_axioms.lean`.
-   - Only standard foundational Mathlib axioms (`Classical.choice`, `Quot.sound`, `propext`) are accepted.
-   - Custom axiomatic assertions cause immediate CI failure.
+Six permanent theorem families. T1–T5 characterize learning within a family. T6 connects families.
 
----
+| | Family | Question | Target |
+|---|---|---|---|
+| T1 | Identifiability | What can be inferred? | distinguishability of tasks from the data law |
+| T2 | Approximation | What can be represented? | $\inf_{f\in\mathcal F}(R_P(f)-R_P^*)$ |
+| T3 | Training | What does optimization discover? | $\operatorname{Law}(U_{0:t}\mid S)$ |
+| T4 | Statistics | What guarantees hold? | $\Pr(R_P(f_t)-R_P^*\le\Phi)\ge1-\delta$ |
+| T5 | Fundamental limits | What resources are necessary? | $\inf_{\mathcal A}\sup_{P}\mathbb E[\mathcal E_t]$ |
+| T6 | Universality | How do T1–T5 extend and compose? | T1–T5 on $\mathfrak L$ ⇒ T1–T5 on $\mathfrak L'\supseteq\mathfrak L$ |
 
-## 3. Genesis Formalization Tree
+On the map, each family is nested by the task assumptions of its results. Moving inward means stronger assumptions and sharper, narrower results. Moving outward is the direction of progress.
 
-### Grand Conjecture (Apex Target 🔴)
-- `CONJ-01`: **Global Feature Learning Alignment in Deep ResNets under µP**
-  - **Statement**: Shows that deep residual networks trained with gradient flow under Maximal Update Parametrization align representations with the principal data manifold eigenspaces, strictly surpassing the static Neural Tangent Kernel (NTK) regime.
-  - **Bounty**: $15,000 USD
+## 3. Research stages
 
-### Unresolved Intermediate Lemmas (Bounty Targets 🔵)
-- `LEM-2.1`: **Spectral Bias of Continuous Gradient Flow in µP Scaling** (Bounty: $2,500)
-- `LEM-2.2`: **Representation Contraction in Deep Residual Blocks** (Bounty: $1,500)
-- `LEM-2.3`: **Stationarity of Neural Tangent Kernel in Standard Scaling** (Bounty: $1,000)
-- `LEM-2.4`: **Hessian Spectral Concentration in Overparameterized Limits** (Bounty: $2,000)
+Prove T1–T5 for a stage, then use T6 to move outward: prime cyclic → cyclic → abelian → finite groups → algebraic structures → geometric → compositional → general. A result is placed in the most specific stage whose region contains its task assumption.
 
-### Informal Literature Proofs (Yellow 🟡)
-- `THM-3.1`: **Asymptotic Equivalence to Kernel Ridge Regression in NTK Limit** (Bounty: $3,000)
-- `THM-3.2`: **Non-Trivial Feature Learning Condition under µP Parameterization** (Bounty: $4,500)
+## 4. Views
 
-### Verified Foundation Leaves (Green 🟢)
-- `DEF-01`: TwoLayerNet Architecture & Forward Map
-- `DEF-02`: Maximal Update Parametrization (`µP`) Normalization
-- `LEM-1.1`: Lipschitz Continuity of Smooth Activations (GeLU / ReLU)
-- `LEM-1.2`: Rademacher Complexity Symmetrization Bound
-- `LEM-1.3`: Spectral Norm Bound for Random Gaussian Matrices
-- `THM-1.4`: Linear Mode Connectivity along Low-Loss Manifolds
+| Route | View | Answers |
+|---|---|---|
+| `/` | The map: both spaces in one treemap, with the proof graph drawn on it | What exists, where does a result apply, what does it depend on? |
+| `/problems` | Targets · Matrix · Timeline | What is open, where are the gaps, where are we? |
+| `/theorems/[id]` | Theorem card | The full specification of one result. |
+| `/api/registry` | JSON | The whole graph, for scripts and agents. |
 
----
+## 5. Editing the registry
 
-## 4. Contributor Workflows
+All content is typed TypeScript in `content/`. The registry is validated when it loads, so a broken reference fails `npm run build`.
 
-### 1-Click Browser Development (Zero Local Setup)
-Mathematicians can launch a complete Lean 4 cloud IDE directly from any theorem in the web UI or via GitHub Codespaces:
-- Click **"Codespace"** in the Node Inspector or Bounty Board.
-- The environment builds using `.devcontainer/devcontainer.json`, downloads Mathlib `.olean` cache files, and starts the Lean 4 Language Server Protocol (LSP).
-
-### Local Development:
-```bash
-# 1. Run the Next.js visualizer:
-npm run dev
-
-# 2. Run the Lean 4 kernel & axiom audit locally:
-cd lean
-lake exe cache get
-lake build
-lake env lean --run scripts/audit_axioms.lean
-
-# 3. Export blueprint graph for the visualizer:
-python3 scripts/export_blueprint.py
-```
+- **Add an assumption:** add a child in `content/assumptions.ts`. Its id is the dotted key path. List Mathlib declarations in `mathlib` when they exist.
+- **Add a result:** append to `content/results.ts`, with a new permanent id `<REGION>.<PILLAR>.<NNN>`, a `pillar`, a `status`, its `assumptions` (one per relevant axis, as specific as the result needs), `dependsOn`/`generalizes`, and `lean.decl`.
+  - `status: 'proved'` requires a `literature` entry with `role: 'proof'`.
+  - Empirical papers use `role: 'evidence'` and never change a status.
+  - Never author formal status here. It comes from the Lean core repo (see [lean-integration.md](lean-integration.md)).
+- **Add a stage:** add it to `content/stages.ts` with the task region it studies.
+- **Add a programme question:** add it to `content/open-problems.ts`.
