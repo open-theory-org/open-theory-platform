@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { STATUS_META, StatusGlyph, cn } from '@/components/ui';
-import { MapTreemap, EDGE_STYLE, type OverlayEdge, type OverlayKind } from './MapTreemap';
+import { MapCanvas, EDGE_STYLE, type OverlayEdge, type OverlayKind } from './MapCanvas';
 import { Inspector, type Selection } from './Inspector';
 import { indexTree, mapTree, pathTo, type TreeDatum } from '@/lib/trees';
 import { resultEdges } from '@/lib/dag';
@@ -28,8 +28,6 @@ import type { Pillar } from '@/lib/schema';
 const TREE = mapTree();
 const INDEX = indexTree(TREE);
 const ALL_EDGES = resultEdges();
-const SHARES = { assumptions: 0.5, theorems: 0.5 };
-const LEVELS = 2; // drawn inside the assumption space; deeper groups collapse
 const LEGEND: DisplayStatus[] = ['unexplored', 'conjectured', 'in-progress', 'proved', 'verified', 'definition'];
 const EDGE_LEGEND: OverlayKind[] = ['depends', 'generalizes', 'assumes'];
 
@@ -47,46 +45,18 @@ function parseSelection(v: string | null): Selection | null {
   return null;
 }
 
-/** The focus that shows `id` opened inside its space, unless the current focus already does. */
-function focusShowing(id: string, current: string): string {
-  const path = pathTo(INDEX, id).slice(1); // drop 'map'; path[0] is the space
-  const i = path.length - 1;
-  const f = path.indexOf(current);
-  if (f >= 0 && i - f <= LEVELS) return current;
-  // Zoom to the grandparent so the selection is drawn with its siblings around it.
-  return path[Math.max(0, i - 2)];
-}
-
 export function MapView() {
   const params = useSearchParams();
   const initial = parseSelection(params.get('select'));
   const [selection, setSelection] = useState<Selection | null>(initial);
-  const [focus, setFocus] = useState({
-    assumptions: initial?.type === 'assumption' ? focusShowing(initial.id, 'assumptions') : 'assumptions',
-    theorems: 'theorems',
-  });
+  const [flyTo, setFlyTo] = useState<{ id: string; n: number } | null>(initial ? { id: initial.id, n: 1 } : null);
   const [showAll, setShowAll] = useState(false);
 
-  const select = (s: Selection | null) => {
+  /** Select; `fly` moves the camera to it (used by search, the index and the inspector, not by clicks on the map). */
+  const select = (s: Selection | null, fly = false) => {
     setSelection(s);
-    if (s?.type === 'assumption') setFocus((f) => ({ ...f, assumptions: focusShowing(s.id, f.assumptions) }));
-    if (s?.type === 'result' && !pathTo(INDEX, s.id).includes(focus.theorems)) setFocus((f) => ({ ...f, theorems: 'theorems' }));
-    if (s?.type === 'pillar' && !pathTo(INDEX, s.id).includes(focus.theorems)) setFocus((f) => ({ ...f, theorems: 'theorems' }));
+    if (s && fly) setFlyTo((f) => ({ id: s.id, n: (f?.n ?? 0) + 1 }));
   };
-  const zoom = (id: string) => {
-    const b = INDEX.get(id)?.branch;
-    if (b) setFocus((f) => ({ ...f, [b]: INDEX.get(id)!.datum.children?.length ? id : (INDEX.get(id)!.parent ?? b) }));
-  };
-
-  /* Each space shows the children of its own focus, inside a fixed share of the canvas. */
-  const view = useMemo<TreeDatum>(() => {
-    const space = (b: 'assumptions' | 'theorems') => {
-      const base = INDEX.get(b)!.datum;
-      const f = INDEX.get(focus[b])!.datum;
-      return { ...base, children: f.children?.length ? f.children : [f] };
-    };
-    return { ...TREE, children: [space('assumptions'), space('theorems')] };
-  }, [focus]);
 
   /* What the selection lights up, and the graph drawn on the map. */
   const { related, edges, ring } = useMemo(() => {
@@ -126,89 +96,37 @@ export function MapView() {
     return { related: new Set([selection.id, ...inside, ...region(rs.flatMap((r) => r.assumptions))]), edges: [...faint, ...own], ring: null };
   }, [selection, showAll]);
 
-  const spaceHeader = (b: string) => {
-    const space = b as 'assumptions' | 'theorems';
-    const crumbs = pathTo(INDEX, focus[space]).slice(1);
-    return (
-      <nav aria-label={`${INDEX.get(b)!.datum.label} zoom`} className="flex min-w-0 items-center gap-1.5 text-[14px] tracking-[-0.02em]">
-        {crumbs.map((id, i) => {
-          const last = i === crumbs.length - 1;
-          return (
-            <span key={id} className="flex min-w-0 items-center gap-1.5">
-              {i > 0 ? <span className="text-ink-4" aria-hidden>›</span> : null}
-              <button
-                type="button"
-                onClick={() => setFocus((f) => ({ ...f, [space]: id }))}
-                aria-current={last ? 'location' : undefined}
-                className={cn('truncate', i === 0 ? 'font-heavy' : 'font-medium', last ? 'text-ink' : 'text-ink-3 hover:text-ink')}
-              >
-                {INDEX.get(id)!.datum.label}
-              </button>
-            </span>
-          );
-        })}
-        {crumbs.length === 1 ? <span className="truncate text-ink-3">{INDEX.get(b)!.datum.sublabel}</span> : null}
-      </nav>
-    );
-  };
-
-  const zoomIn = () => {
-    if (!selection) return;
-    const path = pathTo(INDEX, selection.id).slice(1);
-    const b = path[0] as 'assumptions' | 'theorems';
-    const next = path[path.indexOf(focus[b]) + 1];
-    if (next && INDEX.get(next)?.datum.children?.length) setFocus((f) => ({ ...f, [b]: next }));
-  };
-  const zoomOut = () =>
-    setFocus((f) => {
-      const up = (id: string, b: string) => (id === b ? id : (INDEX.get(id)!.parent ?? b));
-      const b = selection ? (pathTo(INDEX, selection.id)[1] as 'assumptions' | 'theorems') : null;
-      if (b) return { ...f, [b]: up(f[b], b) };
-      return { assumptions: up(f.assumptions, 'assumptions'), theorems: up(f.theorems, 'theorems') };
-    });
-
   return (
     <div className={cn('grid h-full min-h-0 grid-cols-1 lg:grid-cols-[250px_minmax(0,1fr)]', selection && 'xl:grid-cols-[250px_minmax(0,1fr)_400px]')}>
-      <Sidebar selection={selection} onSelect={(s) => select(s)} onZoom={zoom} />
+      <Sidebar selection={selection} onSelect={(s) => select(s, true)} />
 
       <section className="flex min-h-0 min-w-0 flex-col gap-3 px-4 pt-4 pb-5 lg:px-5">
-        <Toolbar
-          onPick={(s) => select(s)}
-          zoom={
-            <div className="flex" role="group" aria-label="Zoom">
-              <ZoomButton label="Zoom out" onClick={zoomOut}>
-                <path d="M1 7h12" />
-              </ZoomButton>
-              <ZoomButton label="Zoom into the selection" onClick={zoomIn} disabled={!selection}>
-                <path d="M7 1v12M1 7h12" />
-              </ZoomButton>
-              <ZoomButton label="Reset view" onClick={() => setFocus({ assumptions: 'assumptions', theorems: 'theorems' })}>
-                <circle cx="7" cy="7" r="5.5" fill="none" />
-                <circle cx="7" cy="7" r="1.8" className="fill-current" />
-              </ZoomButton>
-            </div>
-          }
-        />
-        <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-figure bg-well p-3">
-          <MapTreemap
-            data={view}
+        <Toolbar onPick={(s) => select(s, true)} />
+        <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-figure bg-well">
+          <MapCanvas
+            tree={TREE}
             index={INDEX}
-            onFocus={zoom}
-            shares={SHARES}
-            spaceHeader={spaceHeader}
             selected={selection?.id ?? null}
             related={related}
             onSelect={(d) => d.ref && select(d.ref)}
-            levels={LEVELS}
             edges={edges}
             ring={ring}
+            flyTo={flyTo}
             tooltip={tooltip}
-          />
-
+          >
+            <div className="absolute top-4 left-1/2 hidden -translate-x-1/2 items-center gap-x-4 border border-line-strong bg-paper px-3.5 py-2 text-[12.5px] whitespace-nowrap text-ink-2 xl:flex">
+              {LEGEND.map((s) => (
+                <span key={s} className="inline-flex items-center gap-1.5" title={STATUS_META[s].description}>
+                  <StatusGlyph status={s} size={11} />
+                  {STATUS_META[s].label}
+                </span>
+              ))}
+            </div>
+          </MapCanvas>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-ink-2">
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 xl:hidden">
             {LEGEND.map((s) => (
               <span key={s} className="inline-flex items-center gap-1.5">
                 <StatusGlyph status={s} size={11} />
@@ -238,7 +156,7 @@ export function MapView() {
 
       {selection ? (
         <aside className="min-h-0 overflow-y-auto border-l border-line-strong bg-paper px-6 py-6 max-xl:fixed max-xl:inset-y-16 max-xl:right-0 max-xl:z-20 max-xl:w-[min(420px,100vw)]">
-          <Inspector selection={selection} onSelect={(s) => select(s)} onClose={() => setSelection(null)} />
+          <Inspector selection={selection} onSelect={(s) => select(s, true)} onClose={() => setSelection(null)} />
         </aside>
       ) : null}
     </div>
@@ -298,24 +216,7 @@ function tooltip(d: TreeDatum) {
   return <p className="m-0 text-[14px] font-medium">{d.label}</p>;
 }
 
-function ZoomButton({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      disabled={disabled}
-      className="-ml-px flex size-11 items-center justify-center border border-line-strong bg-paper text-ink transition-colors hover:border-ink disabled:text-ink-4 disabled:hover:border-line-strong"
-    >
-      <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.4" fill="none" aria-hidden>
-        {children}
-      </svg>
-    </button>
-  );
-}
-
-function Sidebar({ selection, onSelect, onZoom }: { selection: Selection | null; onSelect: (s: Selection) => void; onZoom: (id: string) => void }) {
+function Sidebar({ selection, onSelect }: { selection: Selection | null; onSelect: (s: Selection) => void }) {
   const results = allResults();
   const Row = ({ active, label, count, onClick }: { active: boolean; label: string; count: number; onClick: () => void }) => (
     <li>
@@ -360,10 +261,7 @@ function Sidebar({ selection, onSelect, onZoom }: { selection: Selection | null;
             active={selection?.type === 'assumption' && selection.id === axis}
             label={getAssumption(axis)!.name.replace(' structure', '')}
             count={results.filter((r) => r.assumptions.some((a) => a.split('.')[0] === axis)).length}
-            onClick={() => {
-              onSelect({ type: 'assumption', id: axis });
-              onZoom(axis);
-            }}
+            onClick={() => onSelect({ type: 'assumption', id: axis })}
           />
         ))}
       </ul>
@@ -378,7 +276,7 @@ const SEARCHABLE = [
   ...PILLARS.map((p) => ({ sel: { type: 'pillar', id: p.id } as Selection, label: `${p.id} ${p.name}`, meta: 'Theorem family', status: null })),
 ];
 
-function Toolbar({ onPick, zoom }: { onPick: (s: Selection) => void; zoom: React.ReactNode }) {
+function Toolbar({ onPick }: { onPick: (s: Selection) => void }) {
   const [q, setQ] = useState('');
   const [help, setHelp] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -420,13 +318,12 @@ function Toolbar({ onPick, zoom }: { onPick: (s: Selection) => void; zoom: React
           </ul>
         ) : null}
       </div>
-      <div className="ml-auto">{zoom}</div>
       <button
         type="button"
         onClick={() => setHelp((v) => !v)}
         aria-expanded={help}
         aria-label="How to read the map"
-        className="flex size-11 shrink-0 items-center justify-center border border-line-strong bg-paper text-body hover:border-ink"
+        className="ml-auto flex size-11 shrink-0 items-center justify-center border border-line-strong bg-paper text-body hover:border-ink"
       >
         ?
       </button>
@@ -434,10 +331,10 @@ function Toolbar({ onPick, zoom }: { onPick: (s: Selection) => void; zoom: React
         <div className="absolute top-13 right-0 z-30 w-[360px] border border-line-strong bg-paper p-5 text-note text-ink-2">
           <p className="m-0 text-body text-ink">How to read the map</p>
           <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
-            <li>Left: the assumption space. Every learning problem is a point in it; nested blocks are stronger assumptions.</li>
-            <li>Right: the theorem space, T1–T6. Each result sits under the task assumptions it needs.</li>
+            <li>Top: the assumption space. Every learning problem is a point in it; nested blocks are stronger assumptions.</li>
+            <li>Bottom: the theorem space, one column per family T1–T6. Each result sits under the task assumptions it needs.</li>
             <li>Select a result to draw what it assumes and depends on. Select an assumption to draw every result that applies to it.</li>
-            <li>Click a block’s label to zoom into it; use the breadcrumb or − to zoom out.</li>
+            <li>Scroll to zoom, drag to pan, double-click a block to frame it. Labels appear as blocks grow.</li>
           </ul>
         </div>
       ) : null}

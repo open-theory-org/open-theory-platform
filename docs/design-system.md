@@ -128,21 +128,24 @@ The map (`/`) and the open-problem views (`/problems`) are all generated from on
 
 - It is an app shell that fills the viewport, with no hero and no footer. It has three columns: a 250px index on the left, the canvas, and a 400px inspector that appears only when something is selected.
 - The index lists the theorem families and the assumption axes as hairline rows with grey counts. The active row turns ink and gets the brand dot.
-- The toolbar sits above the canvas: search on a `well` field, zoom controls (−, +, reset) as joined 44px square buttons, and `?` for a short how-to-read popover.
-- The canvas is a 28px-radius `well` panel holding **one treemap with both spaces side by side** (the top split is always left/right). Each space keeps a fixed half of the canvas, whatever its zoom, so cross-space edges never disappear.
-- The legend (status glyphs, then edge kinds) sits under the canvas, with the "All dependencies" toggle on the right.
+- The toolbar above the canvas holds search on a `well` field and `?` for a short how-to-read popover.
+- The canvas is a 28px-radius `well` panel. The map floats on it like a document on a desk, with the status legend in a hairline `paper` box centred at the top and the camera controls (+, −, fit) as stacked 44px square buttons at the bottom right.
 
-### Treemap cells
+### One world, one camera
 
-- Each space has a 30px header strip in 14px heavy type, which doubles as its zoom breadcrumb (the root crumb is heavy, the current crumb is ink). Groups have a 24px strip in 12px medium; clicking the strip zooms in, clicking the body selects.
-- Fills alternate `paper` and `well-soft` by depth, with 3px gaps, no borders and square corners. The two spaces have a 1px `line-ink` outline.
-- The assumption space draws two levels below its focus. Deeper groups collapse into a single cell ending in `n inside →`. The theorem space is always drawn down to its results, which are nested as `+ <stronger assumption>` groups.
-- A result cell shows its `StatusGlyph`, then its mono id, then its title. An assumption cell shows its name, plus its Mathlib names in mono when there is room.
+- The whole map is laid out once, in world units. The **assumption space** sits on top (60% of the height) and the **theorem space** runs below it as a horizontal band, with T1–T6 and Foundations as side-by-side columns. Everything inside is squarified.
+- The camera (d3-zoom) pans and zooms freely, from a quarter of the fitted scale up to deep inside a cell. Scroll zooms, drag pans, double-clicking a block frames it, and "fit" frames the whole map.
+- Text never scales with the camera. Labels and markers are drawn at a constant screen size and **appear once their cell is large enough on screen**:
+  - A group label appears when its header strip is at least 12px tall on screen. The header strips are 30, 24, 16 and 12 world units by depth, so at the fitted scale you read the spaces, the axes and T1–T6, and zooming reveals the deeper families.
+  - A result always shows its `StatusGlyph` marker. Its id and title appear once the cell is about 86 × 44px on screen.
+  - An assumption leaf shows its name once the cell is about 48 × 18px, plus its Mathlib names when there is room.
+- Fills alternate `paper` and `well-soft` by depth, with 2px gaps, square corners and no borders. The two spaces have a 1px `line-ink` outline.
+- Search, the index and inspector links **fly** the camera (650ms, `ease-ot` timing) to frame the selection together with everything its edges reach. Clicking on the map selects without moving the camera.
 - Hovering a cell shows a hairline-bordered `paper` tooltip: the name or path, then one mono line of counts.
 
 ### The graph on the map
 
-The graph is drawn directly on the treemap, as straight lines between anchors, with 2.6px dots at the far ends and a target ring (a 9px ink circle with a 3.5px dot) on the selection.
+The graph is drawn directly on the map, as straight lines between anchors in screen space, with 2.6px dots at the far ends and a target ring (a 10px ink circle with a 3.6px dot) on the selection.
 
 | Edge | Stroke | Meaning |
 |---|---|---|
@@ -151,8 +154,9 @@ The graph is drawn directly on the treemap, as straight lines between anchors, w
 | assumes | `line-ink`, 1px | a result's assumption (it links the two spaces) |
 | stronger assumption | `line-ink`, 1px, dashed `2 3` | a result inside the selected region |
 
-- Results anchor on their status glyph (top left). Assumptions anchor on the top-right corner. An endpoint hidden by a collapsed group anchors on the deepest visible group that contains it.
-- When something is selected, unrelated cells fade to 30% opacity. A selected assumption lights its whole region (every stronger assumption inside it).
+- Results anchor on their status marker. Groups anchor on their label. Assumption leaves anchor on their centre.
+- The selected cell gets a 1.6px ink outline. When an assumption is selected, the theorem-space groups that stand for the same region get a dashed `line-ink` outline.
+- Unrelated leaves fade to 35% opacity. A selected assumption lights its whole region (every stronger assumption inside it).
 - "All dependencies" adds every result-to-result edge at 28% opacity.
 
 ### Inspector

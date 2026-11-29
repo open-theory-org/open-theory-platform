@@ -6,7 +6,7 @@ Proofs live in a separate Lean 4 core repository. This site reads the formal sta
 
 ## Views
 
-- **Map** (`/`): one D3 treemap holding both spaces side by side, with the proof graph drawn on it. Select a result to draw what it assumes and depends on. Select an assumption to draw every result that applies to it. Each space zooms independently.
+- **Map** (`/`): one D3 treemap with the assumption space on top and the theorem space (T1–T6 as columns) in a band below, and the proof graph drawn on it. Pan and zoom freely; labels appear as blocks grow. Select a result to draw what it assumes and depends on. Select an assumption to draw every result that applies to it.
 - **Open problems** (`/problems`): three views of what is still open. **Targets** lists open results and their unproved prerequisites. **Matrix** shows research stages × T1–T6. **Timeline** shows stages, milestones and the cited literature.
 - **Theorem cards** (`/theorems/[id]`): assumptions, statement, dependencies, generalization path, literature and Lean status.
 - **Design system** (`/design-system`): the living style guide.
@@ -30,7 +30,7 @@ content/            the knowledge graph (edit here)
   pillars.ts        T1–T6 and axis metadata
   formal/status.json  formal status, synced from the Lean core repo
 lib/                registry (indexes, validation, derived relations), tree and edge builders
-components/map      map treemap, graph overlay, inspector
+components/map      map canvas (layout, camera, graph overlay), inspector
 components/problems targets, matrix, timeline
 components/ui       design-system primitives
 app/(map)/          the map (full-height shell)

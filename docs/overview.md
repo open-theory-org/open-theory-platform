@@ -47,7 +47,7 @@ Prove T1–T5 for a stage, then use T6 to move outward: prime cyclic → cyclic 
 
 | Route | View | Answers |
 |---|---|---|
-| `/` | The map: both spaces in one treemap, with the proof graph drawn on it | What exists, where does a result apply, what does it depend on? |
+| `/` | The map: the assumption space above the theorem space in one zoomable treemap, with the proof graph drawn on it | What exists, where does a result apply, what does it depend on? |
 | `/problems` | Targets · Matrix · Timeline | What is open, where are the gaps, where are we? |
 | `/theorems/[id]` | Theorem card | The full specification of one result. |
 | `/api/registry` | JSON | The whole graph, for scripts and agents. |
