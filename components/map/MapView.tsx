@@ -8,7 +8,6 @@ import { Inspector, type Selection } from './Inspector';
 import { indexTree, mapTree, pathTo, type TreeDatum } from '@/lib/trees';
 import { resultEdges } from '@/lib/dag';
 import {
-  AXIS_IDS,
   PILLARS,
   allAssumptions,
   allResults,
@@ -97,9 +96,7 @@ export function MapView() {
   }, [selection, showAll]);
 
   return (
-    <div className={cn('grid h-full min-h-0 grid-cols-1 lg:grid-cols-[250px_minmax(0,1fr)]', selection && 'xl:grid-cols-[250px_minmax(0,1fr)_400px]')}>
-      <Sidebar selection={selection} onSelect={(s) => select(s, true)} />
-
+    <div className={cn('grid h-full min-h-0 grid-cols-1', selection && 'xl:grid-cols-[minmax(0,1fr)_400px]')}>
       <section className="flex min-h-0 min-w-0 flex-col gap-3 px-4 pt-4 pb-5 lg:px-5">
         <Toolbar onPick={(s) => select(s, true)} />
         <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-figure bg-well">
@@ -114,43 +111,35 @@ export function MapView() {
             flyTo={flyTo}
             tooltip={tooltip}
           >
-            <div className="absolute top-4 left-1/2 hidden -translate-x-1/2 items-center gap-x-4 border border-line-strong bg-paper px-3.5 py-2 text-[12.5px] whitespace-nowrap text-ink-2 xl:flex">
+            {/* One floating legend: statuses, edge kinds, and the context toggle. */}
+            <div className="absolute top-4 left-1/2 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border border-line-strong bg-paper px-3.5 py-2 text-[12.5px] text-ink-2">
               {LEGEND.map((s) => (
-                <span key={s} className="inline-flex items-center gap-1.5" title={STATUS_META[s].description}>
+                <span key={s} className="inline-flex items-center gap-1.5 whitespace-nowrap" title={STATUS_META[s].description}>
                   <StatusGlyph status={s} size={11} />
                   {STATUS_META[s].label}
                 </span>
               ))}
+              <span className="h-3.5 w-px bg-line-strong" aria-hidden />
+              {EDGE_LEGEND.map((k) => (
+                <span key={k} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <svg width="22" height="8" aria-hidden>
+                    <line x1="3" y1="4" x2="20" y2="4" stroke={EDGE_STYLE[k].stroke} strokeWidth={EDGE_STYLE[k].width} strokeDasharray={EDGE_STYLE[k].dash} />
+                    <circle cx="3" cy="4" r="2.2" fill={EDGE_STYLE[k].stroke} />
+                  </svg>
+                  {EDGE_STYLE[k].label}
+                </span>
+              ))}
+              <span className="h-3.5 w-px bg-line-strong" aria-hidden />
+              <button
+                type="button"
+                aria-pressed={showAll}
+                onClick={() => setShowAll((v) => !v)}
+                className={cn('whitespace-nowrap transition-colors', showAll ? 'text-ink' : 'text-ink-3 hover:text-ink')}
+              >
+                {showAll ? '● ' : '○ '}All dependencies
+              </button>
             </div>
           </MapCanvas>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-ink-2">
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 xl:hidden">
-            {LEGEND.map((s) => (
-              <span key={s} className="inline-flex items-center gap-1.5">
-                <StatusGlyph status={s} size={11} />
-                {STATUS_META[s].label}
-              </span>
-            ))}
-          </span>
-          {EDGE_LEGEND.map((k) => (
-            <span key={k} className="inline-flex items-center gap-1.5">
-              <svg width="24" height="8" aria-hidden>
-                <line x1="3" y1="4" x2="21" y2="4" stroke={EDGE_STYLE[k].stroke} strokeWidth={EDGE_STYLE[k].width} strokeDasharray={EDGE_STYLE[k].dash} />
-                <circle cx="3" cy="4" r="2.2" fill={EDGE_STYLE[k].stroke} />
-              </svg>
-              {EDGE_STYLE[k].label}
-            </span>
-          ))}
-          <button
-            type="button"
-            aria-pressed={showAll}
-            onClick={() => setShowAll((v) => !v)}
-            className={cn('ml-auto transition-colors', showAll ? 'text-ink' : 'text-ink-3 hover:text-ink')}
-          >
-            {showAll ? '● ' : '○ '}All dependencies
-          </button>
         </div>
       </section>
 
@@ -214,60 +203,6 @@ function tooltip(d: TreeDatum) {
     );
   }
   return <p className="m-0 text-[14px] font-medium">{d.label}</p>;
-}
-
-function Sidebar({ selection, onSelect }: { selection: Selection | null; onSelect: (s: Selection) => void }) {
-  const results = allResults();
-  const Row = ({ active, label, count, onClick }: { active: boolean; label: string; count: number; onClick: () => void }) => (
-    <li>
-      <button
-        type="button"
-        onClick={onClick}
-        aria-pressed={active}
-        className={cn(
-          'relative flex w-full items-baseline justify-between gap-4 border-b border-line-strong py-3 text-left text-body transition-colors',
-          active ? 'text-ink' : 'text-ink-2 hover:text-ink',
-        )}
-      >
-        <span className="flex items-center gap-2">
-          {active ? <span className="block size-1.5 rounded-full bg-ink" aria-hidden /> : null}
-          {label}
-        </span>
-        <span className="text-note text-ink-3 tabular-nums">{count}</span>
-      </button>
-    </li>
-  );
-
-  return (
-    <nav aria-label="Map index" className="hidden min-h-0 overflow-y-auto border-r border-line-strong px-6 py-5 lg:block">
-      <h2 className="m-0 text-note font-medium text-ink-3">Theorem families</h2>
-      <ul className="m-0 mt-1 list-none p-0">
-        {PILLARS.map((p) => (
-          <Row
-            key={p.id}
-            active={selection?.type === 'pillar' && selection.id === p.id}
-            label={`${p.id} ${p.name}`}
-            count={resultsInPillar(p.id as Pillar).length}
-            onClick={() => onSelect({ type: 'pillar', id: p.id })}
-          />
-        ))}
-      </ul>
-
-      <h2 className="m-0 mt-8 text-note font-medium text-ink-3">Assumption space</h2>
-      <ul className="m-0 mt-1 list-none p-0">
-        {AXIS_IDS.map((axis) => (
-          <Row
-            key={axis}
-            active={selection?.type === 'assumption' && selection.id === axis}
-            label={getAssumption(axis)!.name.replace(' structure', '')}
-            count={results.filter((r) => r.assumptions.some((a) => a.split('.')[0] === axis)).length}
-            onClick={() => onSelect({ type: 'assumption', id: axis })}
-          />
-        ))}
-      </ul>
-      <p className="mt-6 mb-0 text-note text-ink-3">Counts are registered results that use each family or axis.</p>
-    </nav>
-  );
 }
 
 const SEARCHABLE = [

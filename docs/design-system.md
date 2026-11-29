@@ -126,10 +126,9 @@ The map (`/`) and the open-problem views (`/problems`) are all generated from on
 
 ### The map
 
-- It is an app shell that fills the viewport, with no hero and no footer. It has three columns: a 250px index on the left, the canvas, and a 400px inspector that appears only when something is selected.
-- The index lists the theorem families and the assumption axes as hairline rows with grey counts. The active row turns ink and gets the brand dot.
+- It is an app shell that fills the viewport, with no hero, no footer and no side index: the map is the index. The only other column is a 400px inspector that appears only when something is selected.
 - The toolbar above the canvas holds search on a `well` field and `?` for a short how-to-read popover.
-- The canvas is a 28px-radius `well` panel. The map floats on it like a document on a desk, with the status legend in a hairline `paper` box centred at the top and the camera controls (+, −, fit) as stacked 44px square buttons at the bottom right.
+- The canvas is a 28px-radius `well` panel. The map floats on it like a document on a desk, with a single legend (statuses, edge kinds and the "All dependencies" toggle) in a hairline `paper` box centred at the top and the camera controls (+, −, fit) as stacked 44px square buttons at the bottom right.
 
 ### One world, one camera
 
@@ -140,7 +139,7 @@ The map (`/`) and the open-problem views (`/problems`) are all generated from on
   - A result always shows its `StatusGlyph` marker. Its id and title appear once the cell is about 86 × 44px on screen.
   - An assumption leaf shows its name once the cell is about 48 × 18px, plus its Mathlib names when there is room.
 - Fills alternate `paper` and `well-soft` by depth, with 2px gaps, square corners and no borders. The two spaces have a 1px `line-ink` outline.
-- Search, the index and inspector links **fly** the camera (650ms, `ease-ot` timing) to frame the selection together with everything its edges reach. Clicking on the map selects without moving the camera.
+- Search and inspector links **fly** the camera (650ms, `ease-ot` timing) to frame the selection together with everything its edges reach. Clicking on the map selects without moving the camera.
 - Hovering a cell shows a hairline-bordered `paper` tooltip: the name or path, then one mono line of counts.
 
 ### The graph on the map
