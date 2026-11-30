@@ -85,7 +85,7 @@ function validate() {
     [...(r.dependsOn ?? []), ...(r.generalizes ?? []), ...(r.contradicts ?? [])].forEach(
       (d) => !results.has(d) && errors.push(`${r.id}: unknown result "${d}"`),
     );
-    if (r.kind !== 'definition' && !r.pillar) errors.push(`${r.id}: non-definition without a pillar`);
+    if (r.kind !== 'definition' && !r.pillar && !r.chapter) errors.push(`${r.id}: a result needs a pillar (atlas card) or a chapter (proof library)`);
     if (
       r.status === 'proved' &&
       r.kind !== 'definition' &&
@@ -158,7 +158,8 @@ export function taskAssumption(r: Result): string | null {
 
 /** Assign a result to the most specific stage whose region contains its task assumption. */
 export function stageOf(r: Result): Stage | null {
-  if (r.kind === 'definition' && !r.pillar) return null;
+  // Stages place atlas cards; proof-library entries record no region, so no stage.
+  if (!r.pillar) return null;
   const t = taskAssumption(r) ?? 'task';
   const candidates = STAGES.filter((s) => s.region && isAncestorOrSelf(s.region, t));
   candidates.sort((a, b) => b.region!.split('.').length - a.region!.split('.').length);

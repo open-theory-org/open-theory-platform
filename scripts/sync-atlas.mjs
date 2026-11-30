@@ -164,9 +164,9 @@ function run() {
       root.children.push(group);
     }
 
-    /* Generated primitives (one per case found in Mathlib/TorchLean). Like the core's map.md and
-     * blueprint, the map shows one tile per generated family, grouped by source: one tile per
-     * primitive (about a thousand) would bury the hand-written cards that results assume. */
+    /* Generated primitives (one per case found in Mathlib/TorchLean), grouped by source and family.
+     * The map folds a family into one tile until it is zoomed into, so they do not bury the
+     * hand-written cards that results assume. */
     const gen = new Map();
     for (const path of list(`atlas/assumptions/${axis}/generated`).filter((f) => f.endsWith('.toml'))) {
       for (const c of parseToml(readText(path)).card ?? []) {
@@ -188,17 +188,19 @@ function run() {
         const library = source.startsWith('torch') ? 'TorchLean' : 'Mathlib';
         const group = { key: key(source), name: SOURCE_NAMES[source] ?? titleCase(source), generated: true, children: [] };
         for (const [family, cards] of [...fams].sort(([a], [b]) => a.localeCompare(b))) {
-          const names = cards.map((c) => c.key).sort();
-          const shown = names.slice(0, 12).join(', ') + (names.length > 12 ? `, and ${names.length - 12} more` : '');
-          const leaf = {
+          const fam = {
             key: key(family),
             name: titleCase(family),
-            summary: `${cards.length} primitive${cards.length === 1 ? '' : 's'} generated from ${library}: ${shown}.`,
+            summary: `${cards.length} primitive${cards.length === 1 ? '' : 's'} generated from ${library}.`,
             generated: true,
+            children: [],
           };
-          group.children.push(leaf);
-          const path = `${axis}.generated.${group.key}.${leaf.key}`;
-          cards.forEach((c) => register(c.id, path));
+          for (const c of cards.sort((a, b) => a.key.localeCompare(b.key))) {
+            const leaf = { key: key(c.id), name: c.key, summary: c.title, lean: c.lean, generated: true };
+            fam.children.push(leaf);
+            register(c.id, `${axis}.generated.${group.key}.${fam.key}.${leaf.key}`);
+          }
+          group.children.push(fam);
         }
         generated.children.push(group);
       }
@@ -219,19 +221,13 @@ function run() {
   const theorems = mdIn('atlas/theorems').map(card);
   const byLabel = new Map(theorems.filter((t) => t.blueprint).map((t) => [t.blueprint, t.id]));
 
-  /** Atlas theorems a blueprint node uses, through any chain of blueprint lemmas and definitions. */
-  const usesTheorems = (label) => {
-    const out = new Set();
-    const seen = new Set([label]);
-    const stack = [...(nodes.get(label)?.dependencies ?? [])];
-    while (stack.length) {
-      const d = stack.pop();
-      if (seen.has(d)) continue;
-      seen.add(d);
-      if (byLabel.has(d)) out.add(byLabel.get(d));
-      else stack.push(...(nodes.get(d)?.dependencies ?? []));
-    }
-    return [...out];
+  const chapterOf = chapters(readText('blueprint/src/content.tex') ?? '');
+  /** Result id of a blueprint entry: its atlas card when it has one, else the label (`lem:x` → `lem-x`). */
+  const rid = (label) => byLabel.get(label) ?? label.replace(/:/g, '-');
+  /** What a blueprint entry uses, as result ids. */
+  const deps = (label) => {
+    const out = [...new Set((nodes.get(label)?.dependencies ?? []).filter((d) => nodes.has(d) && d !== label).map(rid))];
+    return out.length ? out : undefined;
   };
 
   const MATH = { proved: 'proved', published: 'proved', sorry: 'in-progress', open: 'conjectured' };
@@ -263,7 +259,8 @@ function run() {
       summary: t.paragraphs.join('\n\n'),
       regionLean: t.region_lean === 'statement' || t.region_lean === 'informal' ? t.region_lean : undefined,
       assumptions,
-      dependsOn: t.blueprint ? usesTheorems(t.blueprint) : undefined,
+      dependsOn: t.blueprint ? deps(t.blueprint) : undefined,
+      blueprint: t.blueprint ?? undefined,
       proofSketch: node?.informalSketch ?? undefined,
       literature: literature.length ? literature : undefined,
       lean: t.lean?.length ? { decl: t.lean[0] } : undefined,
@@ -277,6 +274,35 @@ function run() {
       const decl = t.lean[0];
       declarations[t.id] = { decl, status: formal, axioms: [], ...locate(decl) };
     }
+  }
+
+  /* ───────────────────────────── Proof library ─────────────────────────────
+   * Every other blueprint entry (the full proof graph behind the atlas cards), placed by its
+   * blueprint chapter. Only the atlas cards say which pillar and region a result covers, so library
+   * entries carry neither: nothing is guessed. */
+  const KIND = { theorem: 'theorem', lemma: 'lemma', corollary: 'corollary', definition: 'definition' };
+  for (const n of blueprint.nodes) {
+    if (byLabel.has(n.id)) continue;
+    const kind = KIND[n.kind] ?? 'lemma';
+    const definition = kind === 'definition';
+    const proved = Boolean(n.proofFormalized && n.isVerified);
+    const id = rid(n.id);
+    results.push({
+      id,
+      title: n.title || n.id,
+      kind,
+      status: definition || proved ? 'proved' : 'conjectured',
+      summary: '',
+      chapter: chapterOf.get(n.id) ?? 'Other',
+      blueprint: n.id,
+      assumptions: [],
+      dependsOn: deps(n.id),
+      proofSketch: n.informalSketch ?? undefined,
+      lean: n.leanName ? { decl: n.leanName } : undefined,
+    });
+    /* A definition is verified once its statement elaborates; a result once its proof does. */
+    const formal = definition ? (n.statementFormalized && n.isVerified ? 'verified' : null) : proved ? 'verified' : n.statementFormalized ? 'statement' : null;
+    if (formal && n.leanName) declarations[id] = { decl: n.leanName, status: formal, axioms: [], ...locate(n.leanName) };
   }
 
   /* An empty atlas means the core at this commit has none (or the layout moved): keep the current map. */
@@ -333,6 +359,17 @@ function run() {
     const dates = git(gitDir, 'log', '--diff-filter=A', '--format=%cs', commit === 'worktree' ? 'HEAD' : commit, '--', path).split('\n').filter(Boolean);
     return (dates.at(-1) ?? committedAt).slice(0, 7);
   }
+}
+
+/** Blueprint label → the \chapter it sits in (blueprint/src/content.tex). */
+function chapters(tex) {
+  const out = new Map();
+  let chapter = null;
+  for (const m of tex.matchAll(/\\chapter\{([^}]*)\}|\\label\{([^}]*)\}/g)) {
+    if (m[1] !== undefined) chapter = m[1].trim();
+    else if (chapter) out.set(m[2].trim(), chapter);
+  }
+  return out;
 }
 
 function reused(list) {

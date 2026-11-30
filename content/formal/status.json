@@ -144,6 +144,3430 @@
    "axioms": [],
    "file": "formal/core/Theory/Function/Expressivity.lean",
    "line": 81
+  },
+  "def-space_algorithm": {
+   "decl": "OpenTheory.Assumptions.Algorithm",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Basic.lean",
+   "line": 46
+  },
+  "def-space_setting": {
+   "decl": "OpenTheory.Assumptions.Setting",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Basic.lean",
+   "line": 68
+  },
+  "lem-space_disintegration": {
+   "decl": "OpenTheory.Assumptions.exists_population_task",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Basic.lean",
+   "line": 85
+  },
+  "def-space_region": {
+   "decl": "OpenTheory.Assumptions.Region",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Basic.lean",
+   "line": 91
+  },
+  "lem-space_mono": {
+   "decl": "OpenTheory.Assumptions.Holds.mono",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Logic.lean",
+   "line": 129
+  },
+  "def-space_risks": {
+   "decl": "OpenTheory.Assumptions.Setting.pointLoss",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Basic.lean",
+   "line": 118
+  },
+  "thm-canonical_population": {
+   "decl": "OpenTheory.Assumptions.Canonical.population_canonical",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Canonical.lean",
+   "line": 48
+  },
+  "thm-canonical_task": {
+   "decl": "OpenTheory.Assumptions.Canonical.task_canonical",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Canonical.lean",
+   "line": 55
+  },
+  "thm-canonical_example": {
+   "decl": "OpenTheory.Assumptions.Canonical.example_canonical",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Canonical.lean",
+   "line": 62
+  },
+  "def-canonical_chain": {
+   "decl": "OpenTheory.Assumptions.Canonical.Chain",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Canonical.lean",
+   "line": 84
+  },
+  "thm-canonical_sampling": {
+   "decl": "OpenTheory.Assumptions.Canonical.sampling_canonical",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Canonical.lean",
+   "line": 150
+  },
+  "cor-canonical_sampling_noise": {
+   "decl": "OpenTheory.Assumptions.Canonical.sampling_noise_canonical",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Canonical.lean",
+   "line": 177
+  },
+  "def-canonical_chain_dimensions": {
+   "decl": "OpenTheory.Assumptions.Canonical.Chain.IgnoresPast",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Canonical.lean",
+   "line": 228
+  },
+  "lem-canonical_ignores_past": {
+   "decl": "OpenTheory.Assumptions.Canonical.chainLaw_const",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Canonical.lean",
+   "line": 205
+  },
+  "thm-canonical_iid": {
+   "decl": "OpenTheory.Assumptions.Canonical.exists_iid_iff_exists_chain",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Canonical.lean",
+   "line": 272
+  },
+  "def-logic_axis_regions": {
+   "decl": "OpenTheory.Assumptions.Region.satisfies",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Logic.lean",
+   "line": 38
+  },
+  "def-logic_via_noise": {
+   "decl": "OpenTheory.Assumptions.Task.ViaNoise",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Logic.lean",
+   "line": 124
+  },
+  "lem-logic_via_noise": {
+   "decl": "OpenTheory.Assumptions.Task.ViaNoise.mono",
+   "status": "verified",
+   "axioms": []
+  },
+  "lem-logic_holds_set": {
+   "decl": "OpenTheory.Assumptions.Holds.satisfies_iff",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Logic.lean",
+   "line": 148
+  },
+  "lem-logic_holds_ops": {
+   "decl": "OpenTheory.Assumptions.Holds.diff",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Logic.lean",
+   "line": 186
+  },
+  "def-logic_stream": {
+   "decl": "OpenTheory.Assumptions.StreamSampling",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Extensions.lean",
+   "line": 127
+  },
+  "lem-logic_stream_iid": {
+   "decl": "OpenTheory.Assumptions.Stream.prefix_iid_eq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Extensions.lean",
+   "line": 167
+  },
+  "def-logic_random_size": {
+   "decl": "OpenTheory.Assumptions.RandomSizeSampling",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Extensions.lean",
+   "line": 322
+  },
+  "lem-logic_random_size": {
+   "decl": "OpenTheory.Assumptions.RandomSize.sizeLaw_ofFixed",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Extensions.lean",
+   "line": 421
+  },
+  "def-logic_adaptive": {
+   "decl": "OpenTheory.Assumptions.AdaptiveProtocol",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Extensions.lean",
+   "line": 489
+  },
+  "lem-logic_adaptive_nonadaptive": {
+   "decl": "OpenTheory.Assumptions.AdaptiveProtocol.exampleStream_eq_ofKernels",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Extensions.lean",
+   "line": 556
+  },
+  "def-pillars": {
+   "decl": "OpenTheory.Pillars.Pillar",
+   "status": "verified",
+   "axioms": []
+  },
+  "lem-pillars_mono": {
+   "decl": "OpenTheory.Pillars.Identifiable.mono",
+   "status": "verified",
+   "axioms": []
+  },
+  "lem-regions_zero_one": {
+   "decl": "OpenTheory.Assumptions.Task.Deterministic.measurable",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/ZeroOne.lean",
+   "line": 31
+  },
+  "def-grammar-arch": {
+   "decl": "OpenTheory.Grammar.Atom",
+   "status": "verified",
+   "axioms": []
+  },
+  "def-grammar-combinators": {
+   "decl": "OpenTheory.Grammar.Arch.residual",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Syntax.lean",
+   "line": 264
+  },
+  "lem-grammar-eval": {
+   "decl": "OpenTheory.Grammar.Arch.eval_seq_append",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Syntax.lean",
+   "line": 216
+  },
+  "lem-grammar-size": {
+   "decl": "OpenTheory.Grammar.Arch.numParams_append",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Syntax.lean",
+   "line": 411
+  },
+  "thm-grammar-feedforward": {
+   "decl": "OpenTheory.Grammar.Zoo.mlp_spec_eq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Feedforward.lean",
+   "line": 41
+  },
+  "thm-grammar-transformer": {
+   "decl": "OpenTheory.Grammar.Zoo.encoderLayer_spec_eq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Transformer.lean",
+   "line": 52
+  },
+  "thm-grammar-recurrent": {
+   "decl": "OpenTheory.Grammar.Zoo.gruCell_eval",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Recurrent.lean",
+   "line": 100
+  },
+  "def-grammar-features": {
+   "decl": "OpenTheory.Grammar.Arch.needIn",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Syntax.lean",
+   "line": 510
+  },
+  "lem-grammar-features-zoo": {
+   "decl": "OpenTheory.Grammar.Zoo.mlp_depth",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Features.lean",
+   "line": 96
+  },
+  "def-grammar-architecture-primitives": {
+   "decl": "OpenTheory.Assumptions.Architecture.ArchitectureIs",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 131
+  },
+  "lem-grammar-architecture-relations": {
+   "decl": "OpenTheory.Assumptions.Architecture.ArchitectureExactly.architectureIs",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 155
+  },
+  "thm-grammar-transformer-decoder": {
+   "decl": "OpenTheory.Grammar.Zoo.decoderLayer",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Zoo2.lean",
+   "line": 82
+  },
+  "thm-grammar-seq2seq": {
+   "decl": "OpenTheory.Grammar.Zoo.eval_scan_stateless",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Zoo2.lean",
+   "line": 332
+  },
+  "thm-grammar-vae": {
+   "decl": "OpenTheory.Grammar.Zoo.reparameterize",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Zoo2.lean",
+   "line": 527
+  },
+  "thm-grammar-selective-mamba": {
+   "decl": "OpenTheory.Grammar.Zoo.padHistory",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Zoo2.lean",
+   "line": 609
+  },
+  "def-grammar-analytic-properties": {
+   "decl": "OpenTheory.Grammar.Properties.IsPiecewiseAffine",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Properties.lean",
+   "line": 53
+  },
+  "thm-relu-mlp-piecewise-affine": {
+   "decl": "OpenTheory.Grammar.Properties.linearSpec_isPiecewiseAffine",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Properties.lean",
+   "line": 241
+  },
+  "thm-relu-mlp-pos-hom": {
+   "decl": "OpenTheory.Grammar.Properties.linearSpec_isPositivelyHomogeneous",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Grammar/Properties.lean",
+   "line": 247
+  },
+  "def-bridge-near": {
+   "decl": "OpenTheory.Assumptions.taskDist",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Near.lean",
+   "line": 38
+  },
+  "def-bridge-near-population": {
+   "decl": "OpenTheory.Assumptions.TestClass",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Near.lean",
+   "line": 157
+  },
+  "def-bridge-check": {
+   "decl": "OpenTheory.Bridge.rej",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Basic.lean",
+   "line": 42
+  },
+  "lem-bridge-checks": {
+   "decl": "OpenTheory.Bridge.linearityCheck_of_isAddHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Basic.lean",
+   "line": 94
+  },
+  "lem-bridge-count-tails": {
+   "decl": "OpenTheory.Bridge.count_upper_tail",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Tester.lean",
+   "line": 50
+  },
+  "thm-bridge-tester": {
+   "decl": "OpenTheory.Bridge.accept_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Tester.lean",
+   "line": 135
+  },
+  "thm-bridge-locate": {
+   "decl": "OpenTheory.Bridge.locate_of_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Tester.lean",
+   "line": 176
+  },
+  "lem-bridge-counting": {
+   "decl": "OpenTheory.Bridge.uniformOn_univ_setOf",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Basic.lean",
+   "line": 147
+  },
+  "thm-bridge-linearity": {
+   "decl": "OpenTheory.Bridge.linearity_localToGlobal",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Tester.lean",
+   "line": 234
+  },
+  "thm-bridge-invariance": {
+   "decl": "OpenTheory.Bridge.Invariance.distToSet_le_rej",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Invariance.lean",
+   "line": 198
+  },
+  "lem-bridge-risk-integral": {
+   "decl": "OpenTheory.Assumptions.Task.Deterministic.measurable",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/ZeroOne.lean",
+   "line": 31
+  },
+  "thm-bridge-holds-near": {
+   "decl": "OpenTheory.Bridge.abs_risk_sub_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Transfer.lean",
+   "line": 52
+  },
+  "lem-bridge-holds-near-example": {
+   "decl": "OpenTheory.Bridge.exampleSetting",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Transfer.lean",
+   "line": 258
+  },
+  "thm-blr-linearity": {
+   "decl": "OpenTheory.Bridge.Linearity.blr",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Linearity.lean",
+   "line": 193
+  },
+  "def-w11-blr-rates": {
+   "decl": "OpenTheory.Bridge.LinearityZMod.rej",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/LinearityZMod.lean",
+   "line": 58
+  },
+  "thm-w11-blr-complete": {
+   "decl": "OpenTheory.Bridge.LinearityZMod.rej_eq_zero_of_isAddHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/LinearityZMod.lean",
+   "line": 67
+  },
+  "thm-w11-blr-sound": {
+   "decl": "OpenTheory.Bridge.LinearityZMod.blr",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/LinearityZMod.lean",
+   "line": 377
+  },
+  "thm-w11-modular-complete": {
+   "decl": "OpenTheory.Bridge.LinearityZMod.modularAddition_complete",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/LinearityZMod.lean",
+   "line": 402
+  },
+  "thm-w11-modular-sound": {
+   "decl": "OpenTheory.Bridge.LinearityZMod.modularAddition_sound",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/LinearityZMod.lean",
+   "line": 420
+  },
+  "def-junta-flip-rej": {
+   "decl": "OpenTheory.Bridge.Junta.flipRej",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Junta.lean",
+   "line": 43
+  },
+  "lem-junta-complete": {
+   "decl": "OpenTheory.Bridge.Junta.flipRej_eq_zero_of_junta",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Junta.lean",
+   "line": 74
+  },
+  "thm-junta-sound": {
+   "decl": "OpenTheory.Bridge.Junta.exists_junta_dist_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Junta.lean",
+   "line": 220
+  },
+  "cor-junta-check": {
+   "decl": "OpenTheory.Bridge.Junta.flipRej_eq_zero_iff",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Junta.lean",
+   "line": 260
+  },
+  "def-bridge-flip-check": {
+   "decl": "OpenTheory.Bridge.flipCheck",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Instances.lean",
+   "line": 60
+  },
+  "thm-bridge-junta": {
+   "decl": "OpenTheory.Bridge.junta_localToGlobal",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Instances.lean",
+   "line": 103
+  },
+  "thm-bridge-locate-lt": {
+   "decl": "OpenTheory.Bridge.locate_of_lt",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Instances.lean",
+   "line": 146
+  },
+  "thm-bridge-zmod": {
+   "decl": "OpenTheory.Bridge.rej_linearityCheck_eq_zmod",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Instances.lean",
+   "line": 184
+  },
+  "thm-bridge-modular-addition": {
+   "decl": "OpenTheory.Bridge.modularAddition_localToGlobal_of_lt",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Instances.lean",
+   "line": 232
+  },
+  "lem-bridge-perm-invariant": {
+   "decl": "OpenTheory.Bridge.instMeasurableConstSMulDomMulActPerm",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Instances.lean",
+   "line": 288
+  },
+  "thm-bridge-symmetry": {
+   "decl": "OpenTheory.Bridge.symmetricSet",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Instances.lean",
+   "line": 284
+  },
+  "def-w16-sampling-distance": {
+   "decl": "OpenTheory.Assumptions.ipmDist",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Near.lean",
+   "line": 199
+  },
+  "def-w16-two-sample": {
+   "decl": "OpenTheory.Bridge.Sampling.sampleMean",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Sampling.lean",
+   "line": 23
+  },
+  "thm-w16-two-sample-soundness": {
+   "decl": "OpenTheory.Bridge.Sampling.soundness",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Sampling.lean",
+   "line": 131
+  },
+  "thm-w16-two-sample-completeness": {
+   "decl": "OpenTheory.Bridge.Sampling.completeness",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Sampling.lean",
+   "line": 149
+  },
+  "thm-w16-risk-transfer": {
+   "decl": "OpenTheory.Bridge.Sampling.risk_gap_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Sampling.lean",
+   "line": 166
+  },
+  "thm-w8-mixture-undetectable": {
+   "decl": "OpenTheory.Bridge.Limits.mixtureOfIID_undetectable",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 60
+  },
+  "thm-w12-measurable-sample-law": {
+   "decl": "OpenTheory.Bridge.Limits.measurable_sampleLaw",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 24
+  },
+  "thm-w12-mixture-undetectable": {
+   "decl": "OpenTheory.Bridge.Limits.mixtureOfIID_undetectable'",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 78
+  },
+  "thm-w8-ae-untestable": {
+   "decl": "OpenTheory.Bridge.Limits.untestable_of_ae_eq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 99
+  },
+  "thm-w8-ae-discontinuous": {
+   "decl": "OpenTheory.Bridge.Limits.exists_ae_eq_not_continuous",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 112
+  },
+  "thm-w8-ae-not-lipschitz": {
+   "decl": "OpenTheory.Bridge.Limits.exists_ae_eq_not_lipschitz",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 135
+  },
+  "thm-w8-fixed-design": {
+   "decl": "OpenTheory.Bridge.Limits.labelled_eq_of_eqOn",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 142
+  },
+  "thm-w8-random-design": {
+   "decl": "OpenTheory.Bridge.Limits.labelled_eq_of_ae_eq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 153
+  },
+  "thm-w8-design-marginals": {
+   "decl": "OpenTheory.Bridge.Limits.labelled_eq_of_ae_eq_of_marginals",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 161
+  },
+  "lem-chain-locate-below": {
+   "decl": "OpenTheory.Bridge.Chain.locate_below",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/Chain.lean",
+   "line": 57
+  },
+  "lem-chain-risk-dist": {
+   "decl": "OpenTheory.Bridge.Chain.risk_eq_taskDist",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/Chain.lean",
+   "line": 101
+  },
+  "thm-chain-erm-near": {
+   "decl": "OpenTheory.Bridge.Chain.erm_risk_le_of_near",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/Chain.lean",
+   "line": 131
+  },
+  "thm-chain": {
+   "decl": "OpenTheory.Bridge.Chain.chain",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/Chain.lean",
+   "line": 220
+  },
+  "thm-chain-sparse-parity": {
+   "decl": "OpenTheory.Bridge.Demo.sparseParity_chain",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/SparseParity.lean",
+   "line": 103
+  },
+  "thm-chain-modular-addition": {
+   "decl": "OpenTheory.Bridge.Demo.modularAddition_chain",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/ModularAddition.lean",
+   "line": 83
+  },
+  "thm-chain-real-world": {
+   "decl": "OpenTheory.Bridge.Demo.heldout_certificate",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/RealWorld.lean",
+   "line": 49
+  },
+  "def-w15-first-accepts": {
+   "decl": "OpenTheory.Bridge.Demo.FirstAccepts",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/Thresholds.lean",
+   "line": 17
+  },
+  "thm-w15-locate-thresholds": {
+   "decl": "OpenTheory.Bridge.Demo.locate_thresholds",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/Thresholds.lean",
+   "line": 22
+  },
+  "thm-w15-chain-adaptive": {
+   "decl": "OpenTheory.Bridge.Demo.chain_adaptive",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/Thresholds.lean",
+   "line": 43
+  },
+  "thm-w15-parity-adaptive": {
+   "decl": "OpenTheory.Bridge.Demo.sparseParity_chain_adaptive",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/Thresholds.lean",
+   "line": 113
+  },
+  "def-w15-generator-test": {
+   "decl": "OpenTheory.Bridge.Demo.generatorCheck",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/GroupLaw.lean",
+   "line": 18
+  },
+  "thm-w15-generator-tail": {
+   "decl": "OpenTheory.Bridge.Demo.generator_accept_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/GroupLaw.lean",
+   "line": 23
+  },
+  "thm-w15-locate-group-law": {
+   "decl": "OpenTheory.Bridge.Demo.locate_groupLaw",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/GroupLaw.lean",
+   "line": 55
+  },
+  "thm-w15-group-law-chain": {
+   "decl": "OpenTheory.Bridge.Demo.modularAddition_chain_exact",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/GroupLaw.lean",
+   "line": 96
+  },
+  "atlas-task-group-law": {
+   "decl": "OpenTheory.Assumptions.Task.GroupLaw",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 123
+  },
+  "atlas-task-computable": {
+   "decl": "OpenTheory.Assumptions.Task.IsComputable",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 152
+  },
+  "atlas-task-dfa-recognizable": {
+   "decl": "OpenTheory.Assumptions.Task.RecognizedByDFA",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 155
+  },
+  "atlas-task-factors-through": {
+   "decl": "OpenTheory.Assumptions.Task.FactorsThrough",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 105
+  },
+  "atlas-task-junta": {
+   "decl": "OpenTheory.Assumptions.Task.Junta",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 101
+  },
+  "atlas-task-multi-index": {
+   "decl": "OpenTheory.Assumptions.Task.MultiIndex",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 109
+  },
+  "atlas-task-fourier-sparse": {
+   "decl": "OpenTheory.Assumptions.Task.FourierSparse",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 118
+  },
+  "atlas-task-polynomial-degree": {
+   "decl": "OpenTheory.Assumptions.Task.PolynomialDegree",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 114
+  },
+  "atlas-task-composed-of": {
+   "decl": "OpenTheory.Assumptions.Task.ComposedOf",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 62
+  },
+  "atlas-task-is-hom": {
+   "decl": "OpenTheory.Assumptions.Task.IsHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 50
+  },
+  "atlas-task-respects": {
+   "decl": "OpenTheory.Assumptions.Task.Respects",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 53
+  },
+  "atlas-task-sparse": {
+   "decl": "OpenTheory.Assumptions.Task.Sparse",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 56
+  },
+  "atlas-task-add-hom": {
+   "decl": "OpenTheory.Assumptions.Task.IsAddHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 67
+  },
+  "atlas-task-continuous": {
+   "decl": "OpenTheory.Assumptions.Task.IsContinuous",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 81
+  },
+  "atlas-task-equivariant-hom": {
+   "decl": "OpenTheory.Assumptions.Task.IsEquivariantHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 85
+  },
+  "atlas-task-graph-hom": {
+   "decl": "OpenTheory.Assumptions.Task.IsGraphHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 88
+  },
+  "atlas-task-lattice-hom": {
+   "decl": "OpenTheory.Assumptions.Task.IsLatticeHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 79
+  },
+  "atlas-task-linear-map": {
+   "decl": "OpenTheory.Assumptions.Task.IsLinear",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 73
+  },
+  "atlas-task-monoid-hom": {
+   "decl": "OpenTheory.Assumptions.Task.IsMonoidHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 69
+  },
+  "atlas-task-order-hom": {
+   "decl": "OpenTheory.Assumptions.Task.IsOrderHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 77
+  },
+  "atlas-task-ring-hom": {
+   "decl": "OpenTheory.Assumptions.Task.IsRingHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 71
+  },
+  "atlas-task-additive-noise": {
+   "decl": "OpenTheory.Assumptions.Task.AdditiveNoise",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 168
+  },
+  "atlas-task-deterministic": {
+   "decl": "OpenTheory.Assumptions.Task.Deterministic",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 164
+  },
+  "atlas-task-kernel-factors-through": {
+   "decl": "OpenTheory.Assumptions.Task.KernelFactorsThrough",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 187
+  },
+  "atlas-task-kernel-invariant": {
+   "decl": "OpenTheory.Assumptions.Task.KernelInvariant",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 191
+  },
+  "atlas-task-latent-composition": {
+   "decl": "OpenTheory.Assumptions.Task.LatentComposition",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 181
+  },
+  "atlas-task-no-signal": {
+   "decl": "OpenTheory.Assumptions.Task.NoSignal",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 172
+  },
+  "atlas-task-symmetric-label-noise": {
+   "decl": "OpenTheory.Assumptions.Task.SymmetricLabelNoise",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 176
+  },
+  "atlas-task-analytic": {
+   "decl": "OpenTheory.Assumptions.Task.Analytic",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 141
+  },
+  "atlas-task-holder": {
+   "decl": "OpenTheory.Assumptions.Task.Holder",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 132
+  },
+  "atlas-task-isometric": {
+   "decl": "OpenTheory.Assumptions.Task.IsometricTarget",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 146
+  },
+  "atlas-task-lipschitz": {
+   "decl": "OpenTheory.Assumptions.Task.Lipschitz",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 128
+  },
+  "atlas-task-smooth": {
+   "decl": "OpenTheory.Assumptions.Task.Smooth",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 136
+  },
+  "atlas-task-equivariant": {
+   "decl": "OpenTheory.Assumptions.Task.Equivariant",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 97
+  },
+  "atlas-task-invariant": {
+   "decl": "OpenTheory.Assumptions.Task.Invariant",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 93
+  },
+  "atlas-task-gen-hom-algebra": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAbsoluteValue",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Algebra.lean",
+   "line": 26
+  },
+  "atlas-task-gen-hom-analysis": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAddGroupNorm",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Analysis.lean",
+   "line": 22
+  },
+  "atlas-task-gen-hom-basic": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsSetRelHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Basic.lean",
+   "line": 16
+  },
+  "atlas-task-gen-hom-category-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsActionHomSubtype",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/CategoryTheory.lean",
+   "line": 20
+  },
+  "atlas-task-gen-hom-combinatorics": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsIncidenceAlgebra",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Combinatorics.lean",
+   "line": 23
+  },
+  "atlas-task-gen-hom-data": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsFinsupp",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Data.lean",
+   "line": 19
+  },
+  "atlas-task-gen-hom-dynamics": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsCircleDeg1Lift",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Dynamics.lean",
+   "line": 15
+  },
+  "atlas-task-gen-hom-field-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsFieldEmb",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/FieldTheory.lean",
+   "line": 17
+  },
+  "atlas-task-gen-hom-geometry": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsContMDiffAddMonoidMorphism",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Geometry.lean",
+   "line": 17
+  },
+  "atlas-task-gen-hom-group-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAddActionHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/GroupTheory.lean",
+   "line": 19
+  },
+  "atlas-task-gen-hom-init": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsSubtypeOfInstFunLike",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Init.lean",
+   "line": 24
+  },
+  "atlas-task-gen-hom-linear-algebra": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAffineBasis",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/LinearAlgebra.lean",
+   "line": 18
+  },
+  "atlas-task-gen-hom-logic": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsEquiv",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Logic.lean",
+   "line": 16
+  },
+  "atlas-task-gen-hom-measure-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAddContent",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/MeasureTheory.lean",
+   "line": 19
+  },
+  "atlas-task-gen-hom-model-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsFirstOrderLanguageElementaryEmbedding",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/ModelTheory.lean",
+   "line": 17
+  },
+  "atlas-task-gen-hom-number-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAbstractMeasure",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/NumberTheory.lean",
+   "line": 24
+  },
+  "atlas-task-gen-hom-order": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsBiheytingHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Order.lean",
+   "line": 18
+  },
+  "atlas-task-gen-hom-probability": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsKernel",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Probability.lean",
+   "line": 17
+  },
+  "atlas-task-gen-hom-representation-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsContIntertwiningMap",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/RepresentationTheory.lean",
+   "line": 17
+  },
+  "atlas-task-gen-hom-ring-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAddValuation",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/RingTheory.lean",
+   "line": 23
+  },
+  "atlas-task-gen-hom-topology": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsBoundedContinuousFunction",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Hom/Topology.lean",
+   "line": 33
+  },
+  "atlas-task-gen-kernel-predicate-probability": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatIsDeterministic",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/KernelPredicate/Probability.lean",
+   "line": 20
+  },
+  "atlas-task-gen-kernel-probability": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsCondDistrib",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Kernel/Probability.lean",
+   "line": 18
+  },
+  "atlas-task-gen-predicate-algebra": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAddMonoidAlgebraMonic",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Algebra.lean",
+   "line": 25
+  },
+  "atlas-task-gen-predicate-algebraic-geometry": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatWeierstrassCurveJacobianEquation",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/AlgebraicGeometry.lean",
+   "line": 17
+  },
+  "atlas-task-gen-predicate-algebraic-topology": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatSSetSubcomplexMulticoequalizerDiagram",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/AlgebraicTopology.lean",
+   "line": 16
+  },
+  "atlas-task-gen-predicate-analysis": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAbsolutelyMonotoneOn",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Analysis.lean",
+   "line": 35
+  },
+  "atlas-task-gen-predicate-basic": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatExistsUnique",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Basic.lean",
+   "line": 16
+  },
+  "atlas-task-gen-predicate-category-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatCategoryTheoryEnrichedHasConicalProduct",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/CategoryTheory.lean",
+   "line": 22
+  },
+  "atlas-task-gen-predicate-combinatorics": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatCombinatoricsLineIsMono",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Combinatorics.lean",
+   "line": 20
+  },
+  "atlas-task-gen-predicate-computability": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAkraBazziRecurrenceGrowsPolynomially",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Computability.lean",
+   "line": 20
+  },
+  "atlas-task-gen-predicate-control": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatFunctorLiftp",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Control.lean",
+   "line": 16
+  },
+  "atlas-task-gen-predicate-data": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatComputationBisimO",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Data.lean",
+   "line": 27
+  },
+  "atlas-task-gen-predicate-dynamics": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatConservative",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Dynamics.lean",
+   "line": 21
+  },
+  "atlas-task-gen-predicate-geometry": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatChartedSpaceLiftProp",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Geometry.lean",
+   "line": 21
+  },
+  "atlas-task-gen-predicate-group-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAddConGenRel",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/GroupTheory.lean",
+   "line": 20
+  },
+  "atlas-task-gen-predicate-init": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAcc",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Init.lean",
+   "line": 15
+  },
+  "atlas-task-gen-predicate-linear-algebra": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAffineIndependent",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/LinearAlgebra.lean",
+   "line": 21
+  },
+  "atlas-task-gen-predicate-logic": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatCompTriple",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Logic.lean",
+   "line": 18
+  },
+  "atlas-task-gen-predicate-measure-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAbsolutelyContinuousOnInterval",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/MeasureTheory.lean",
+   "line": 41
+  },
+  "atlas-task-gen-predicate-model-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatFirstOrderLanguageBoundedFormulaRealize",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/ModelTheory.lean",
+   "line": 16
+  },
+  "atlas-task-gen-predicate-number-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatBoundingSieveIsUpperMoebius",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/NumberTheory.lean",
+   "line": 22
+  },
+  "atlas-task-gen-predicate-order": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAntisymmRel",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Order.lean",
+   "line": 30
+  },
+  "atlas-task-gen-predicate-probability": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatCondIndepFun",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Probability.lean",
+   "line": 24
+  },
+  "atlas-task-gen-predicate-representation-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatGroupCohomologyIsCoboundary",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/RepresentationTheory.lean",
+   "line": 16
+  },
+  "atlas-task-gen-predicate-ring-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAdicCompletionIsAdicCauchy",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/RingTheory.lean",
+   "line": 25
+  },
+  "atlas-task-gen-predicate-set-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatOrdinalIsFundamentalSeq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/SetTheory.lean",
+   "line": 17
+  },
+  "atlas-task-gen-predicate-tactic": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatTacticComputeAsymptoticsMajorized",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Tactic.lean",
+   "line": 16
+  },
+  "atlas-task-gen-predicate-topology": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAntilipschitzWith",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Predicate/Topology.lean",
+   "line": 34
+  },
+  "atlas-task-gen-quotient-algebra": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsAssociatedSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/Algebra.lean",
+   "line": 18
+  },
+  "atlas-task-gen-quotient-algebraic-geometry": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsWeierstrassCurveJacobianInstSetoidForallFinOfNatNat",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/AlgebraicGeometry.lean",
+   "line": 18
+  },
+  "atlas-task-gen-quotient-batteries": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsCharBeqCaseInsensitiveAsciiOnlyIsSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/Batteries.lean",
+   "line": 17
+  },
+  "atlas-task-gen-quotient-category-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsCategoryTheoryAbelianPseudoelementSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/CategoryTheory.lean",
+   "line": 17
+  },
+  "atlas-task-gen-quotient-combinatorics": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsQuiverStronglyConnectedSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/Combinatorics.lean",
+   "line": 18
+  },
+  "atlas-task-gen-quotient-computability": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsTuringBlankRelSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/Computability.lean",
+   "line": 17
+  },
+  "atlas-task-gen-quotient-data": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsIndexedPartitionSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/Data.lean",
+   "line": 20
+  },
+  "atlas-task-gen-quotient-field-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsIsConjRootSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/FieldTheory.lean",
+   "line": 17
+  },
+  "atlas-task-gen-quotient-group-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsAddActionOrbitRel",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/GroupTheory.lean",
+   "line": 18
+  },
+  "atlas-task-gen-quotient-init": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsSetoidTrivial",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/Init.lean",
+   "line": 16
+  },
+  "atlas-task-gen-quotient-linear-algebra": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsMatrixRowEquivalentSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/LinearAlgebra.lean",
+   "line": 18
+  },
+  "atlas-task-gen-quotient-logic": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsRelationEqvGenSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/Logic.lean",
+   "line": 16
+  },
+  "atlas-task-gen-quotient-measure-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsMeasureAeEqSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/MeasureTheory.lean",
+   "line": 16
+  },
+  "atlas-task-gen-quotient-model-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsFirstOrderLanguageDirectLimitSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/ModelTheory.lean",
+   "line": 18
+  },
+  "atlas-task-gen-quotient-number-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsHeckeCosetSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/NumberTheory.lean",
+   "line": 17
+  },
+  "atlas-task-gen-quotient-order": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsAntisymmRelSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/Order.lean",
+   "line": 19
+  },
+  "atlas-task-gen-quotient-ring-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsValuativeRelValueSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/RingTheory.lean",
+   "line": 17
+  },
+  "atlas-task-gen-quotient-std": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsStdDHashMapIsSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/Std.lean",
+   "line": 16
+  },
+  "atlas-task-gen-quotient-topology": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.RespectsConnectedComponentSetoid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Quotient/Topology.lean",
+   "line": 18
+  },
+  "atlas-implies-task-gen-hom-algebra": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAbsoluteValue.isMulHom",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-analysis": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAddGroupNorm.isZeroHom",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-combinatorics": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsNumbering.isFunctionEmbedding",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-data": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsFinsupp.satFunctionHasFiniteSupport",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-dynamics": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsCircleDeg1Lift.isInfHom",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-field-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsFieldEmb.isAddHom",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-geometry": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsContMDiffAddMonoidMorphism.isAddHom",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-group-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAddGroupExtensionEquiv.isAddEquiv",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-init": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsSubtypeOfInstFunLike_2.isAddHom",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-linear-algebra": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAffineBasis.satAffineIndependent",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/LinearAlgebra.lean",
+   "line": 30
+  },
+  "atlas-implies-task-gen-hom-logic": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsEquiv.isFunctionEmbedding",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-measure-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsMeasurableEquiv.isEquiv",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-model-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsFirstOrderLanguageElementaryEmbedding.satFunctionInjective",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-number-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsAbstractMeasure.isAddHom",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-order": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsBiheytingHom.isBotHom",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-probability": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsKernel.satMeasurable",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-representation-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsContIntertwiningMap.isAddHom",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-ring-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsBialgEquivOfInstEquivLike.isAddEquiv",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-hom-topology": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.IsBoundedContinuousFunction.isContinuousMap",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-kernel-predicate-probability": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatIsDeterministic.satIsSFiniteKernel",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/Probability.lean",
+   "line": 184
+  },
+  "atlas-implies-task-gen-predicate-algebra": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatContravariantClass.satContravariant",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/Algebra.lean",
+   "line": 496
+  },
+  "atlas-implies-task-gen-predicate-analysis": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAnalyticAt.satAnalyticWithinAt",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-predicate-category-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatCategoryTheoryLimitsHasBiproduct.satCategoryTheoryLimitsHasCoproduct",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/CategoryTheory.lean",
+   "line": 19
+  },
+  "atlas-implies-task-gen-predicate-combinatorics": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatCombinatoricsLineIsMono.satCombinatoricsSubspaceIsMono",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/Combinatorics.lean",
+   "line": 75
+  },
+  "atlas-implies-task-gen-predicate-computability": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatComputable.satComputableIn",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/Computability.lean",
+   "line": 21
+  },
+  "atlas-implies-task-gen-predicate-data": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatNatIsStrongDvdSequence.satIsDvdSequence",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/Data.lean",
+   "line": 61
+  },
+  "atlas-implies-task-gen-predicate-dynamics": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatErgodic.satMeasurePreserving",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-predicate-geometry": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatContMDiff.satContDiff",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-predicate-group-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatEckmannHiltonIsUnital.satStdLawfulIdentity",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/GroupTheory.lean",
+   "line": 78
+  },
+  "atlas-implies-task-gen-predicate-init": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatEquivalence.satIsEquiv",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/Init.lean",
+   "line": 42
+  },
+  "atlas-implies-task-gen-predicate-linear-algebra": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAffineIndependent.satFunctionInjective",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-predicate-logic": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatCompTripleIsId.satCompTriple",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-predicate-measure-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAbsolutelyContinuousOnInterval.satBoundedVariationOn",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/MeasureTheory.lean",
+   "line": 599
+  },
+  "atlas-implies-task-gen-predicate-number-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatIsEllipticNet.satIsEllipticSequence",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/NumberTheory.lean",
+   "line": 55
+  },
+  "atlas-implies-task-gen-predicate-order": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAntisymmRel.satRelationSymmGen",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-predicate-probability": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatHasCondDistrib.satAEMeasurable",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-predicate-representation-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatGroupCohomologyIsMulCocycle.satGroupCohomologyIsMulCoboundary",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/RepresentationTheory.lean",
+   "line": 71
+  },
+  "atlas-implies-task-gen-predicate-ring-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAlgebraicIndependent.satFunctionInjective",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-predicate-set-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatOrdinalIsFundamentalSeq.satStrictMono",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-predicate-tactic": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatTacticComputeAsymptoticsMajorized.satFilterTendsto",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-gen-predicate-topology": {
+   "decl": "OpenTheory.Assumptions.Generated.Task.SatAntilipschitzWith.satFilterTendsto",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-group-law-add-hom": {
+   "decl": "OpenTheory.Assumptions.Task.GroupLaw.isAddHom",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-task-factors-through-respects": {
+   "decl": "OpenTheory.Assumptions.Task.factorsThrough_iff_respects",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 231
+  },
+  "atlas-implies-task-factors-through-composed-of": {
+   "decl": "OpenTheory.Assumptions.Task.factorsThrough_iff_composedOf",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 245
+  },
+  "atlas-implies-task-junta-respects": {
+   "decl": "OpenTheory.Assumptions.Task.junta_iff_respects",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 222
+  },
+  "atlas-implies-task-junta-factors-through": {
+   "decl": "OpenTheory.Assumptions.Task.Junta.factorsThrough",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 254
+  },
+  "atlas-implies-task-fourier-sparse-sparse": {
+   "decl": "OpenTheory.Assumptions.Task.FourierSparse.sparse",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 272
+  },
+  "atlas-implies-task-deterministic-invariant-kernel-invariant": {
+   "decl": "OpenTheory.Assumptions.Task.Deterministic.kernelInvariant",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 289
+  },
+  "atlas-implies-task-deterministic-factors-through-kernel-factors-through": {
+   "decl": "OpenTheory.Assumptions.Task.Deterministic.kernelFactorsThrough",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 297
+  },
+  "atlas-implies-task-equivariant-equivariant-hom": {
+   "decl": "OpenTheory.Assumptions.Task.equivariant_iff_isEquivariantHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 213
+  },
+  "atlas-implies-task-invariant-respects": {
+   "decl": "OpenTheory.Assumptions.Task.invariant_iff_respects",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 203
+  },
+  "atlas-implies-task-invariant-equivariant": {
+   "decl": "OpenTheory.Assumptions.Task.invariant_iff_equivariant_id",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Task.lean",
+   "line": 199
+  },
+  "atlas-population-conditioned": {
+   "decl": "OpenTheory.Assumptions.Population.Conditioned",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 123
+  },
+  "atlas-population-iid-coordinates": {
+   "decl": "OpenTheory.Assumptions.Population.IIDCoordinates",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 107
+  },
+  "atlas-population-mixture": {
+   "decl": "OpenTheory.Assumptions.Population.Mixture",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 117
+  },
+  "atlas-population-product": {
+   "decl": "OpenTheory.Assumptions.Population.Product",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 102
+  },
+  "atlas-population-pushforward": {
+   "decl": "OpenTheory.Assumptions.Population.Pushforward",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 112
+  },
+  "atlas-population-with-density": {
+   "decl": "OpenTheory.Assumptions.Population.WithDensity",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 120
+  },
+  "atlas-population-bernoulli": {
+   "decl": "OpenTheory.Assumptions.Population.Bernoulli",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 61
+  },
+  "atlas-population-beta": {
+   "decl": "OpenTheory.Assumptions.Population.Beta",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 85
+  },
+  "atlas-population-binomial": {
+   "decl": "OpenTheory.Assumptions.Population.Binomial",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 63
+  },
+  "atlas-population-cauchy": {
+   "decl": "OpenTheory.Assumptions.Population.Cauchy",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 87
+  },
+  "atlas-population-continuous-uniform": {
+   "decl": "OpenTheory.Assumptions.Population.ContinuousUniform",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 55
+  },
+  "atlas-population-dirac": {
+   "decl": "OpenTheory.Assumptions.Population.Dirac",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 49
+  },
+  "atlas-population-exponential": {
+   "decl": "OpenTheory.Assumptions.Population.Exponential",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 81
+  },
+  "atlas-population-gamma": {
+   "decl": "OpenTheory.Assumptions.Population.Gamma",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 83
+  },
+  "atlas-population-gaussian-real": {
+   "decl": "OpenTheory.Assumptions.Population.GaussianReal",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 69
+  },
+  "atlas-population-geometric": {
+   "decl": "OpenTheory.Assumptions.Population.Geometric",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 67
+  },
+  "atlas-population-multivariate-gaussian": {
+   "decl": "OpenTheory.Assumptions.Population.MultivariateGaussian",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 77
+  },
+  "atlas-population-of-pmf": {
+   "decl": "OpenTheory.Assumptions.Population.OfPMF",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 58
+  },
+  "atlas-population-pareto": {
+   "decl": "OpenTheory.Assumptions.Population.Pareto",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 89
+  },
+  "atlas-population-poisson": {
+   "decl": "OpenTheory.Assumptions.Population.Poisson",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 65
+  },
+  "atlas-population-random-graph": {
+   "decl": "OpenTheory.Assumptions.Population.RandomGraph",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 96
+  },
+  "atlas-population-set-bernoulli": {
+   "decl": "OpenTheory.Assumptions.Population.SetBernoulli",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 92
+  },
+  "atlas-population-std-gaussian": {
+   "decl": "OpenTheory.Assumptions.Population.StdGaussian",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 72
+  },
+  "atlas-population-uniform": {
+   "decl": "OpenTheory.Assumptions.Population.Uniform",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 52
+  },
+  "atlas-population-bounded-support": {
+   "decl": "OpenTheory.Assumptions.Population.BoundedSupport",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 136
+  },
+  "atlas-population-finite-moment": {
+   "decl": "OpenTheory.Assumptions.Population.FiniteMoment",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 146
+  },
+  "atlas-population-finite-support": {
+   "decl": "OpenTheory.Assumptions.Population.FiniteSupport",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 139
+  },
+  "atlas-population-gaussian": {
+   "decl": "OpenTheory.Assumptions.Population.Gaussian",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 131
+  },
+  "atlas-population-has-density": {
+   "decl": "OpenTheory.Assumptions.Population.HasDensity",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 159
+  },
+  "atlas-population-invariant-law": {
+   "decl": "OpenTheory.Assumptions.Population.Invariant",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 151
+  },
+  "atlas-population-low-dimensional": {
+   "decl": "OpenTheory.Assumptions.Population.LowDimensional",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 154
+  },
+  "atlas-population-probability": {
+   "decl": "OpenTheory.Assumptions.Population.Probability",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 128
+  },
+  "atlas-population-subgaussian-coordinates": {
+   "decl": "OpenTheory.Assumptions.Population.SubGaussianCoordinates",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 142
+  },
+  "atlas-population-gen-law-probability": {
+   "decl": "OpenTheory.Assumptions.Generated.Population.IsBrownianRealProjectiveFamily",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/Law/Probability.lean",
+   "line": 18
+  },
+  "atlas-population-gen-measure-predicate-analysis": {
+   "decl": "OpenTheory.Assumptions.Generated.Population.SatMeasureHasTemperateGrowth",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/MeasurePredicate/Analysis.lean",
+   "line": 16
+  },
+  "atlas-population-gen-measure-predicate-dynamics": {
+   "decl": "OpenTheory.Assumptions.Generated.Population.SatErgodicSMul",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/MeasurePredicate/Dynamics.lean",
+   "line": 16
+  },
+  "atlas-population-gen-measure-predicate-measure-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Population.SatAddQuotientMeasureEqMeasurePreimage",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/MeasurePredicate/MeasureTheory.lean",
+   "line": 30
+  },
+  "atlas-population-gen-measure-predicate-probability": {
+   "decl": "OpenTheory.Assumptions.Generated.Population.SatIsGaussian",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/MeasurePredicate/Probability.lean",
+   "line": 19
+  },
+  "atlas-implies-population-gen-measure-predicate-dynamics": {
+   "decl": "OpenTheory.Assumptions.Generated.Population.SatErgodicSMul.satSMulInvariantMeasure",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-population-gen-measure-predicate-measure-theory": {
+   "decl": "OpenTheory.Assumptions.Generated.Population.SatAddQuotientMeasureEqMeasurePreimage.satIsFiniteMeasure",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/PredEdges/MeasureTheory.lean",
+   "line": 83
+  },
+  "atlas-implies-population-gen-measure-predicate-probability": {
+   "decl": "OpenTheory.Assumptions.Generated.Population.SatIsGaussian.satIsProbabilityMeasure",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-population-continuous-uniform-conditioned": {
+   "decl": "OpenTheory.Assumptions.Population.continuousUniform_iff_conditioned",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 184
+  },
+  "atlas-implies-population-dirac-finite-support": {
+   "decl": "OpenTheory.Assumptions.Population.Dirac.finiteSupport",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 170
+  },
+  "atlas-implies-population-dirac-probability": {
+   "decl": "OpenTheory.Assumptions.Population.Dirac.probability",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 164
+  },
+  "atlas-implies-population-std-gaussian-gaussian": {
+   "decl": "OpenTheory.Assumptions.Population.StdGaussian.gaussian",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 188
+  },
+  "atlas-implies-population-uniform-probability": {
+   "decl": "OpenTheory.Assumptions.Population.Uniform.probability",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 164
+  },
+  "atlas-implies-population-uniform-finite-support": {
+   "decl": "OpenTheory.Assumptions.Population.Uniform.finiteSupport",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Population.lean",
+   "line": 170
+  },
+  "atlas-sampling-contaminated": {
+   "decl": "OpenTheory.Assumptions.Sampling.Contaminated",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 69
+  },
+  "atlas-sampling-shifted": {
+   "decl": "OpenTheory.Assumptions.Sampling.Shifted",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 73
+  },
+  "atlas-sampling-without-replacement": {
+   "decl": "OpenTheory.Assumptions.Sampling.WithoutReplacement",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 60
+  },
+  "atlas-sampling-fixed-design": {
+   "decl": "OpenTheory.Assumptions.Sampling.FixedDesign",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 55
+  },
+  "atlas-sampling-iid": {
+   "decl": "OpenTheory.Assumptions.Sampling.IID",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 38
+  },
+  "atlas-sampling-independent": {
+   "decl": "OpenTheory.Assumptions.Sampling.Independent",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 42
+  },
+  "atlas-sampling-exchangeable": {
+   "decl": "OpenTheory.Assumptions.Sampling.Exchangeable",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 65
+  },
+  "atlas-sampling-mixture-of-iid": {
+   "decl": "OpenTheory.Assumptions.Sampling.MixtureOfIID",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 47
+  },
+  "atlas-implies-sampling-iid-exchangeable": {
+   "decl": "OpenTheory.Assumptions.Sampling.IID.exchangeable",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 81
+  },
+  "atlas-implies-sampling-iid-independent": {
+   "decl": "OpenTheory.Assumptions.Sampling.iid_iff_independent",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 51
+  },
+  "atlas-implies-sampling-iid-contaminated": {
+   "decl": "OpenTheory.Assumptions.Sampling.contaminated_zero",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Sampling.lean",
+   "line": 76
+  },
+  "atlas-architecture-countable-class": {
+   "decl": "OpenTheory.Assumptions.Architecture.CountableClass",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 84
+  },
+  "atlas-architecture-depth-le": {
+   "decl": "OpenTheory.Assumptions.Architecture.DepthLE",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 181
+  },
+  "atlas-architecture-finite-class": {
+   "decl": "OpenTheory.Assumptions.Architecture.FiniteClass",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 80
+  },
+  "atlas-architecture-realizes": {
+   "decl": "OpenTheory.Assumptions.Architecture.Realizes",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 76
+  },
+  "atlas-architecture-width-le": {
+   "decl": "OpenTheory.Assumptions.Architecture.WidthLE",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 185
+  },
+  "atlas-architecture-autoencoder": {
+   "decl": "OpenTheory.Assumptions.Architecture.Autoencoder",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 249
+  },
+  "atlas-architecture-cnn": {
+   "decl": "OpenTheory.Assumptions.Architecture.CNN",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 254
+  },
+  "atlas-architecture-gcn": {
+   "decl": "OpenTheory.Assumptions.Architecture.GCN",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 266
+  },
+  "atlas-architecture-grammar-mlp": {
+   "decl": "OpenTheory.Assumptions.Architecture.GrammarMLP",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 241
+  },
+  "atlas-architecture-gru": {
+   "decl": "OpenTheory.Assumptions.Architecture.GRU",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 274
+  },
+  "atlas-architecture-lstm": {
+   "decl": "OpenTheory.Assumptions.Architecture.LSTM",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 278
+  },
+  "atlas-architecture-mamba": {
+   "decl": "OpenTheory.Assumptions.Architecture.Mamba",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 288
+  },
+  "atlas-architecture-residual-mlp": {
+   "decl": "OpenTheory.Assumptions.Architecture.ResidualMLP",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 245
+  },
+  "atlas-architecture-rnn": {
+   "decl": "OpenTheory.Assumptions.Architecture.RNN",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 270
+  },
+  "atlas-architecture-s4": {
+   "decl": "OpenTheory.Assumptions.Architecture.S4",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 283
+  },
+  "atlas-architecture-selective-mamba": {
+   "decl": "OpenTheory.Assumptions.Architecture.SelectiveMamba",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 314
+  },
+  "atlas-architecture-seq2seq": {
+   "decl": "OpenTheory.Assumptions.Architecture.Seq2Seq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 301
+  },
+  "atlas-architecture-torch-mlp": {
+   "decl": "OpenTheory.Assumptions.Architecture.TorchMLP",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 108
+  },
+  "atlas-architecture-transformer": {
+   "decl": "OpenTheory.Assumptions.Architecture.TransformerEncoder",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 260
+  },
+  "atlas-architecture-transformer-decoder": {
+   "decl": "OpenTheory.Assumptions.Architecture.TransformerEncoderDecoder",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 294
+  },
+  "atlas-architecture-two-layer": {
+   "decl": "OpenTheory.Assumptions.Architecture.TwoLayer",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 113
+  },
+  "atlas-architecture-vae": {
+   "decl": "OpenTheory.Assumptions.Architecture.MlpVAE",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 308
+  },
+  "atlas-architecture-has-residual": {
+   "decl": "OpenTheory.Assumptions.Architecture.HasResidual",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 189
+  },
+  "atlas-architecture-recurrent": {
+   "decl": "OpenTheory.Assumptions.Architecture.Recurrent",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 232
+  },
+  "atlas-architecture-uses-attention": {
+   "decl": "OpenTheory.Assumptions.Architecture.UsesAttention",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 193
+  },
+  "atlas-architecture-weight-tied": {
+   "decl": "OpenTheory.Assumptions.Architecture.WeightTied",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 198
+  },
+  "atlas-architecture-architecture-exactly": {
+   "decl": "OpenTheory.Assumptions.Architecture.ArchitectureExactly",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 137
+  },
+  "atlas-architecture-architecture-exactly-pack": {
+   "decl": "OpenTheory.Assumptions.Architecture.ArchitectureExactlyPack",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 148
+  },
+  "atlas-architecture-architecture-is": {
+   "decl": "OpenTheory.Assumptions.Architecture.ArchitectureIs",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 131
+  },
+  "atlas-architecture-architecture-is-pack": {
+   "decl": "OpenTheory.Assumptions.Architecture.ArchitectureIsPack",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 143
+  },
+  "atlas-architecture-input-lipschitz": {
+   "decl": "OpenTheory.Assumptions.Architecture.InputLipschitz",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 102
+  },
+  "atlas-architecture-lipschitz-in-params": {
+   "decl": "OpenTheory.Assumptions.Architecture.LipschitzInParams",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 97
+  },
+  "atlas-architecture-piecewise-affine": {
+   "decl": "OpenTheory.Assumptions.Architecture.PiecewiseAffine",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 410
+  },
+  "atlas-architecture-positively-homogeneous": {
+   "decl": "OpenTheory.Assumptions.Architecture.PositivelyHomogeneous",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 404
+  },
+  "atlas-architecture-equivariant-model": {
+   "decl": "OpenTheory.Assumptions.Architecture.EquivariantModel",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 92
+  },
+  "atlas-architecture-model-is-hom": {
+   "decl": "OpenTheory.Assumptions.Architecture.ModelIsHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 394
+  },
+  "atlas-architecture-model-respects": {
+   "decl": "OpenTheory.Assumptions.Architecture.ModelRespects",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 399
+  },
+  "atlas-architecture-gen-torch-activation-torch-lean": {
+   "decl": "OpenTheory.Assumptions.Generated.Architecture.IsActivationGelu",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/TorchActivation/TorchLean.lean",
+   "line": 14
+  },
+  "atlas-architecture-gen-torch-op-torch-lean": {
+   "decl": "OpenTheory.Assumptions.Generated.Architecture.UsesOpAbs",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/TorchOp/TorchLean.lean",
+   "line": 14
+  },
+  "atlas-implies-architecture-finite-class-countable-class": {
+   "decl": "OpenTheory.Assumptions.Architecture.FiniteClass.countableClass",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 87
+  },
+  "atlas-implies-architecture-grammar-mlp-torch-mlp": {
+   "decl": "OpenTheory.Assumptions.Architecture.GrammarMLP.torchMLP",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 344
+  },
+  "atlas-implies-architecture-grammar-mlp-input-lipschitz": {
+   "decl": "OpenTheory.Assumptions.Architecture.GrammarMLP.inputLipschitz",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 118
+  },
+  "atlas-implies-architecture-grammar-mlp-piecewise-affine": {
+   "decl": "OpenTheory.Assumptions.Architecture.GrammarMLP.piecewiseAffine",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 415
+  },
+  "atlas-implies-architecture-residual-mlp-has-residual": {
+   "decl": "OpenTheory.Assumptions.Architecture.ResidualMLP.hasResidual",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 354
+  },
+  "atlas-implies-architecture-residual-mlp-piecewise-affine": {
+   "decl": "OpenTheory.Assumptions.Architecture.ResidualMLP.piecewiseAffine",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 415
+  },
+  "atlas-implies-architecture-rnn-recurrent": {
+   "decl": "OpenTheory.Assumptions.Architecture.RNN.recurrent",
+   "status": "verified",
+   "axioms": []
+  },
+  "atlas-implies-architecture-torch-mlp-input-lipschitz": {
+   "decl": "OpenTheory.Assumptions.Architecture.TorchMLP.inputLipschitz",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 118
+  },
+  "atlas-implies-architecture-architecture-exactly-architecture-is": {
+   "decl": "OpenTheory.Assumptions.Architecture.ArchitectureExactly.architectureIs",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 155
+  },
+  "atlas-implies-architecture-architecture-exactly-pack-architecture-is-pack": {
+   "decl": "OpenTheory.Assumptions.Architecture.ArchitectureExactlyPack.architectureIsPack",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 161
+  },
+  "atlas-implies-architecture-equivariant-model-model-is-hom": {
+   "decl": "OpenTheory.Assumptions.Architecture.equivariantModel_iff_modelIsHom",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Architecture.lean",
+   "line": 425
+  },
+  "atlas-algorithm-deterministic-dynamics": {
+   "decl": "OpenTheory.Assumptions.Algorithm.Deterministic",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Algorithm.lean",
+   "line": 40
+  },
+  "atlas-algorithm-gradient-descent": {
+   "decl": "OpenTheory.Assumptions.Algorithm.GradientDescent",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Algorithm.lean",
+   "line": 45
+  },
+  "atlas-algorithm-sgd": {
+   "decl": "OpenTheory.Assumptions.Algorithm.SGD",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Algorithm.lean",
+   "line": 51
+  },
+  "atlas-algorithm-deterministic-init": {
+   "decl": "OpenTheory.Assumptions.Algorithm.DeterministicInit",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Algorithm.lean",
+   "line": 33
+  },
+  "atlas-algorithm-gaussian-init": {
+   "decl": "OpenTheory.Assumptions.Algorithm.GaussianInit",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Algorithm.lean",
+   "line": 36
+  },
+  "atlas-algorithm-init-law": {
+   "decl": "OpenTheory.Assumptions.Algorithm.InitLaw",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Algorithm.lean",
+   "line": 30
+  },
+  "atlas-algorithm-gen-torch-optimizer-torch-lean": {
+   "decl": "OpenTheory.Assumptions.Generated.Algorithm.IsOptimAdaGradUpdate",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Generated/TorchOptimizer/TorchLean.lean",
+   "line": 15
+  },
+  "atlas-implies-algorithm-gradient-descent-deterministic-dynamics": {
+   "decl": "OpenTheory.Assumptions.Algorithm.GradientDescent.deterministic",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Algorithm.lean",
+   "line": 58
+  },
+  "atlas-objective-log-loss": {
+   "decl": "OpenTheory.Assumptions.Objective.LogLoss",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Objective.lean",
+   "line": 34
+  },
+  "atlas-objective-squared": {
+   "decl": "OpenTheory.Assumptions.Objective.Squared",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Objective.lean",
+   "line": 29
+  },
+  "atlas-objective-zero-one": {
+   "decl": "OpenTheory.Assumptions.Objective.ZeroOne",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Objective.lean",
+   "line": 31
+  },
+  "atlas-objective-bounded01": {
+   "decl": "OpenTheory.Assumptions.Objective.Bounded01",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Objective.lean",
+   "line": 25
+  },
+  "atlas-objective-nonneg": {
+   "decl": "OpenTheory.Assumptions.Objective.Nonneg",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Objective.lean",
+   "line": 27
+  },
+  "atlas-objective-convex-in-output": {
+   "decl": "OpenTheory.Assumptions.Objective.ConvexInOutput",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Objective.lean",
+   "line": 36
+  },
+  "atlas-objective-lipschitz-in-output": {
+   "decl": "OpenTheory.Assumptions.Objective.LipschitzInOutput",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Objective.lean",
+   "line": 39
+  },
+  "atlas-implies-objective-squared-nonneg": {
+   "decl": "OpenTheory.Assumptions.Objective.Squared.nonneg",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Objective.lean",
+   "line": 42
+  },
+  "atlas-implies-objective-zero-one-bounded01": {
+   "decl": "OpenTheory.Assumptions.Objective.ZeroOne.bounded01",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Objective.lean",
+   "line": 45
+  },
+  "atlas-implies-objective-bounded01-nonneg": {
+   "decl": "OpenTheory.Assumptions.Objective.Bounded01.nonneg",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Objective.lean",
+   "line": 42
+  },
+  "atlas-instance-modular-addition": {
+   "decl": "OpenTheory.Assumptions.Instances.ModularAddition.target",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Instances/ModularAddition.lean",
+   "line": 24
+  },
+  "atlas-instance-facts-modular-addition": {
+   "decl": "OpenTheory.Assumptions.Instances.ModularAddition.task_deterministic",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Instances/ModularAddition.lean",
+   "line": 41
+  },
+  "atlas-instance-sparse-parity": {
+   "decl": "OpenTheory.Assumptions.Instances.Parity.target",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Instances/Parity.lean",
+   "line": 19
+  },
+  "atlas-instance-facts-sparse-parity": {
+   "decl": "OpenTheory.Assumptions.Instances.Parity.task_deterministic",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Instances/Parity.lean",
+   "line": 37
+  },
+  "atlas-instance-xor": {
+   "decl": "OpenTheory.Assumptions.Instances.Parity.xor",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Instances/Parity.lean",
+   "line": 33
+  },
+  "atlas-bridge-bridge-population-distance": {
+   "decl": "OpenTheory.Assumptions.TestClass",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Near.lean",
+   "line": 157
+  },
+  "atlas-bridge-bridge-sampling-distance": {
+   "decl": "OpenTheory.Assumptions.ipmDist",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Near.lean",
+   "line": 199
+  },
+  "atlas-bridge-bridge-task-distance": {
+   "decl": "OpenTheory.Assumptions.taskDist",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Assumptions/Near.lean",
+   "line": 38
+  },
+  "atlas-bridge-bridge-invariance": {
+   "decl": "OpenTheory.Bridge.Invariance.distToSet_le_rej",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Invariance.lean",
+   "line": 198
+  },
+  "atlas-bridge-bridge-junta": {
+   "decl": "OpenTheory.Bridge.Junta.exists_junta_dist_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Junta.lean",
+   "line": 220
+  },
+  "atlas-bridge-bridge-linearity": {
+   "decl": "OpenTheory.Bridge.Linearity.blr",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Linearity.lean",
+   "line": 193
+  },
+  "atlas-bridge-bridge-lipschitz": {
+   "decl": "OpenTheory.Bridge.Lipschitz.exists_lipschitz_card_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Lipschitz.lean",
+   "line": 44
+  },
+  "atlas-bridge-bridge-symmetry": {
+   "decl": "OpenTheory.Bridge.symmetry_distToSet_le_rej",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Instances.lean",
+   "line": 390
+  },
+  "atlas-bridge-bridge-tester": {
+   "decl": "OpenTheory.Bridge.count_upper_tail",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Tester.lean",
+   "line": 50
+  },
+  "atlas-bridge-bridge-two-sample": {
+   "decl": "OpenTheory.Bridge.Sampling.statistic",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Sampling.lean",
+   "line": 27
+  },
+  "atlas-bridge-bridge-risk-transfer": {
+   "decl": "OpenTheory.Bridge.risk_eq_integral",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Transfer.lean",
+   "line": 44
+  },
+  "atlas-bridge-bridge-limit-ae-version": {
+   "decl": "OpenTheory.Bridge.Limits.untestable_of_ae_eq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 99
+  },
+  "atlas-bridge-bridge-limit-mixture": {
+   "decl": "OpenTheory.Bridge.Limits.mixtureOfIID_undetectable",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Limits.lean",
+   "line": 60
+  },
+  "def-sample": {
+   "decl": "OpenTheory.Sample",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Data/Sample.lean",
+   "line": 10
+  },
+  "def-spectral_gap": {
+   "decl": "OpenTheory.SpectralGap",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Data/Spectrum.lean",
+   "line": 8
+  },
+  "def-spiked_model": {
+   "decl": "OpenTheory.SpikedModel",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Data/Model.lean",
+   "line": 9
+  },
+  "def-activation": {
+   "decl": "OpenTheory.ActivationFunction",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Basic.lean",
+   "line": 13
+  },
+  "def-two_layer_net": {
+   "decl": "OpenTheory.TwoLayerNet",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Basic.lean",
+   "line": 22
+  },
+  "def-residual": {
+   "decl": "OpenTheory.ResidualBranch",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Residual.lean",
+   "line": 8
+  },
+  "def-approx_error": {
+   "decl": "OpenTheory.coordinateLift",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Function/Expressivity.lean",
+   "line": 16
+  },
+  "lem-approx_error_pointwise": {
+   "decl": "OpenTheory.empiricalApproxError_le_of_pointwise",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Function/Expressivity.lean",
+   "line": 37
+  },
+  "def-mup_scaling": {
+   "decl": "OpenTheory.MuPScaling",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Parameterization/MuP.lean",
+   "line": 15
+  },
+  "def-ntk_scaling": {
+   "decl": "OpenTheory.NTKScaling",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Parameterization/NTK.lean",
+   "line": 12
+  },
+  "def-features": {
+   "decl": "OpenTheory.hiddenFeatures",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Representation/Features.lean",
+   "line": 9
+  },
+  "def-gram": {
+   "decl": "OpenTheory.dataGram",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Representation/Gram.lean",
+   "line": 8
+  },
+  "def-alignment": {
+   "decl": "OpenTheory.frobeniusSq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Representation/Alignment.lean",
+   "line": 13
+  },
+  "lem-alignment_nonneg": {
+   "decl": "OpenTheory.alignment_nonneg",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Representation/Alignment.lean",
+   "line": 32
+  },
+  "lem-alignment_le_one": {
+   "decl": "OpenTheory.alignment_le_one",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Representation/Alignment.lean",
+   "line": 112
+  },
+  "lem-alignment_certificate": {
+   "decl": "OpenTheory.alignment_feature_distance",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Representation/Alignment.lean",
+   "line": 125
+  },
+  "def-empirical_risk": {
+   "decl": "OpenTheory.EmpiricalRisk",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Optimization/Loss.lean",
+   "line": 8
+  },
+  "def-descent": {
+   "decl": "OpenTheory.DescentPath",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Optimization/GradientFlow.lean",
+   "line": 10
+  },
+  "lem-lipschitz_gelu": {
+   "decl": "OpenTheory.ActivationFunction.lipschitz_bound",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Basic.lean",
+   "line": 35
+  },
+  "lem-layer_lipschitz": {
+   "decl": "OpenTheory.dotProduct",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/Bounds.lean",
+   "line": 9
+  },
+  "lem-forward_lipschitz": {
+   "decl": "OpenTheory.forward_lipschitz_explicit",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/Bounds.lean",
+   "line": 83
+  },
+  "lem-bounded_mean": {
+   "decl": "OpenTheory.abs_mean_le_of_abs_le_one",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/Rademacher.lean",
+   "line": 14
+  },
+  "lem-rademacher_bound": {
+   "decl": "OpenTheory.rademacherAvg",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/Rademacher.lean",
+   "line": 70
+  },
+  "lem-gaussian_operator_norm": {
+   "decl": "OpenTheory.matVec_l2Norm_le_frobenius",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/OperatorNorm.lean",
+   "line": 31
+  },
+  "lem-spectral_bias_mup": {
+   "decl": "OpenTheory.spectral_bias_mup_gap_alignment_cont",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/SpectralBias.lean",
+   "line": 18
+  },
+  "lem-representation_contraction": {
+   "decl": "OpenTheory.resnet_step_contraction_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/Contraction.lean",
+   "line": 12
+  },
+  "def-reuse_data": {
+   "decl": "OpenTheory.Dataset",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Data/Foundation.lean",
+   "line": 15
+  },
+  "lem-reuse_ridge": {
+   "decl": "OpenTheory.Dataset.ridgeLoss_eq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Optimization/FiniteRidge.lean",
+   "line": 30
+  },
+  "lem-reuse_mlp": {
+   "decl": "OpenTheory.Torch.legacy_correspondence",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Torch.lean",
+   "line": 63
+  },
+  "lem-reuse_attention": {
+   "decl": "OpenTheory.Attention.weight_nonneg",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Attention.lean",
+   "line": 21
+  },
+  "def-reuse_transformer": {
+   "decl": "OpenTheory.Transformer.Config",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Transformer.lean",
+   "line": 12
+  },
+  "lem-reuse_risk_envelopes": {
+   "decl": "OpenTheory.Population.risk_le_envelope",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/PopulationBounds.lean",
+   "line": 41
+  },
+  "lem-reuse_erm_bridge": {
+   "decl": "OpenTheory.Dataset.empiricalRisk_eq_foml",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/StatisticalBridge.lean",
+   "line": 11
+  },
+  "lem-reuse_ridge_objective": {
+   "decl": "OpenTheory.Ridge.objective_gap_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Optimization/Ridge.lean",
+   "line": 122
+  },
+  "lem-finite_learning": {
+   "decl": "OpenTheory.FiniteLearning.select",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/FiniteLearning.lean",
+   "line": 15
+  },
+  "lem-loss_cover": {
+   "decl": "OpenTheory.Covering.risk_close",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/Covering.lean",
+   "line": 13
+  },
+  "lem-ridge_radius": {
+   "decl": "OpenTheory.Ridge.minimizer_norm_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Optimization/Ridge.lean",
+   "line": 209
+  },
+  "lem-kernel_ridge": {
+   "decl": "OpenTheory.KernelRidge.prediction_eq_kernelRidge",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/KernelRidge.lean",
+   "line": 116
+  },
+  "lem-feature_step": {
+   "decl": "OpenTheory.FeatureStep.preactivation_step",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/FeatureStep.lean",
+   "line": 200
+  },
+  "lem-tangent_step": {
+   "decl": "OpenTheory.TangentStep.tangentUpdate_eq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/TangentStep.lean",
+   "line": 45
+  },
+  "lem-mlp_single_trajectory": {
+   "decl": "OpenTheory.MLPTrajectory.preShift_step",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/MLPTrajectory.lean",
+   "line": 80
+  },
+  "lem-mlp_batch_risk": {
+   "decl": "OpenTheory.MLPFixedDesign.predict_flatten",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/MLPFixedDesign.lean",
+   "line": 33
+  },
+  "lem-mlp_contractive": {
+   "decl": "OpenTheory.MLPContractive.nonlinearBatchStep_norm_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/MLPContractive.lean",
+   "line": 139
+  },
+  "lem-feature_learning_advantage": {
+   "decl": "OpenTheory.FeatureLearningAdvantage.feature_learning_preactivation_shift_exact",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Representation/FeatureLearningAdvantage.lean",
+   "line": 62
+  },
+  "lem-attention_ablation": {
+   "decl": "OpenTheory.AttentionAblation.headContribution_norm_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Function/AttentionAblation.lean",
+   "line": 83
+  },
+  "lem-local_sharpness_descent": {
+   "decl": "OpenTheory.LocalSharpnessDescent.local_sharpness_descent",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/LocalSharpnessDescent.lean",
+   "line": 68
+  },
+  "lem-trajectory_generalization": {
+   "decl": "OpenTheory.TrajectoryGeneralization.forward_param_diff_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/TrajectoryGeneralization.lean",
+   "line": 76
+  },
+  "lem-attention_logit_stability": {
+   "decl": "OpenTheory.AttentionLogitStability.rowOutput_sub_eq_centered_sum",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Function/AttentionLogitStability.lean",
+   "line": 139
+  },
+  "lem-mlp_derived_sharpness": {
+   "decl": "OpenTheory.MLPLocalSharpness.nonlinearBatchStep_eq_sub_batchGrad",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/MLPLocalSharpness.lean",
+   "line": 94
+  },
+  "lem-preconditioned_descent": {
+   "decl": "OpenTheory.PreconditionedDescent.anisotropic_sharpness_descent",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/PreconditionedDescent.lean",
+   "line": 100
+  },
+  "lem-in_context_retrieval": {
+   "decl": "OpenTheory.InContextRetrieval.logitMargin_after_step",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/InContextRetrieval.lean",
+   "line": 132
+  },
+  "lem-transformer_generalization": {
+   "decl": "OpenTheory.TransformerGeneralization.transformerPerturbationEnvelope_smul",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/TransformerGeneralization.lean",
+   "line": 104
+  },
+  "lem-convolutional_generalization": {
+   "decl": "OpenTheory.ConvolutionalGeneralization.cyclicPatch_shift",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/ConvolutionalGeneralization.lean",
+   "line": 113
+  },
+  "lem-quantized_mlp_certificate": {
+   "decl": "OpenTheory.QuantizedMLP.uniform_code_tail",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Specs/QuantizedMLP/Occam.lean",
+   "line": 23
+  },
+  "lem-pacbayes_mlp_certificate": {
+   "decl": "OpenTheory.QuantizedMLP.mlp_pacBayes",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Specs/QuantizedMLP/PACBayes.lean",
+   "line": 75
+  },
+  "lem-binomial_mlp_certificate": {
+   "decl": "OpenTheory.BinomialMLPDigits.tailNumerator_le",
+   "status": "verified",
+   "axioms": []
+  },
+  "lem-kronecker_dot": {
+   "decl": "OpenTheory.Kronecker.ofDigits_conv",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Arithmetic/Kronecker.lean",
+   "line": 54
+  },
+  "thm-packed_mlp_inference": {
+   "decl": "OpenTheory.QuantizedMLP.dot_packed",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/QuantizedMLP/Packed.lean",
+   "line": 139
+  },
+  "thm-pool_rate_sound": {
+   "decl": "OpenTheory.DesignSampling.rate_sound",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Probability/DesignSampling.lean",
+   "line": 158
+  },
+  "cor-selective_publication": {
+   "decl": "OpenTheory.DesignSampling.selective_sound",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Probability/DesignSampling.lean",
+   "line": 194
+  },
+  "lem-chernoff_witness": {
+   "decl": "OpenTheory.ChernoffWitness.binomCdf_le_witness",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Probability/ChernoffWitness.lean",
+   "line": 19
+  },
+  "def-pool_rate_claim": {
+   "decl": "OpenTheory.PoolRate.Claim",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Specs/PoolRate.lean",
+   "line": 32
+  },
+  "lem-pool_check": {
+   "decl": "OpenTheory.Checks.poolCheck",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Checks/PoolRate.lean",
+   "line": 30
+  },
+  "lem-rectifier": {
+   "decl": "OpenTheory.DesignSampling.poolRate_rectify",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Probability/JudgedSampling.lean",
+   "line": 92
+  },
+  "thm-judged_rate": {
+   "decl": "OpenTheory.JudgedRate.Claim",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Specs/JudgedRate.lean",
+   "line": 68
+  },
+  "thm-rate_gap": {
+   "decl": "OpenTheory.DesignSampling.seedFrac_restrict",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Probability/SeedBlocks.lean",
+   "line": 23
+  },
+  "thm-plateau_modes": {
+   "decl": "OpenTheory.Plateau.mode_zero",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/PlateauModes.lean",
+   "line": 43
+  },
+  "thm-bayes_scale_invariant": {
+   "decl": "OpenTheory.BayesToy.integrable_abs_rpow_mul_exp",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/ScaleInvariantPrior.lean",
+   "line": 34
+  },
+  "lem-rrr_rlct_gain": {
+   "decl": "OpenTheory.RRR.rlct8",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/RRRLearningCoefficient.lean",
+   "line": 22
+  },
+  "lem-truncation_second_order": {
+   "decl": "OpenTheory.HilbertSchmidt.hs",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/LinearAlgebra/HilbertSchmidt.lean",
+   "line": 32
+  },
+  "lem-gaussian_trace": {
+   "decl": "OpenTheory.GaussianQuadratic.integral_inner_mul_inner",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Probability/GaussianQuadratic.lean",
+   "line": 51
+  },
+  "thm-truncation_risk": {
+   "decl": "OpenTheory.TruncationRisk.tendsto_risk",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/TruncationRisk.lean",
+   "line": 240
+  },
+  "lem-truncation_good_event": {
+   "decl": "OpenTheory.TruncationEvent.le_inner_of_mem'",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/TruncationEvent.lean",
+   "line": 40
+  },
+  "thm-gd_plateau_end_to_end": {
+   "decl": "OpenTheory.Plateau.trunc_eq_svd",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/PlateauEstimator.lean",
+   "line": 130
+  },
+  "thm-stopping_rule": {
+   "decl": "OpenTheory.Plateau.trainLoss",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/StoppingRule.lean",
+   "line": 31
+  },
+  "lem-riccati_closed_form": {
+   "decl": "OpenTheory.Riccati.expS",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/Riccati.lean",
+   "line": 56
+  },
+  "lem-riccati_window": {
+   "decl": "OpenTheory.Riccati.inner_Q_sq_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/Riccati.lean",
+   "line": 331
+  },
+  "thm-balanced_plateau": {
+   "decl": "OpenTheory.Plateau.gap_const",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/BalancedFlow.lean",
+   "line": 48
+  },
+  "def-rlct": {
+   "decl": "OpenTheory.Singular.zetaIntegral",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
+   "line": 41
+  },
+  "thm-hironaka_monomial_bounds": {
+   "decl": "OpenTheory.Singular.chartMonomial",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/Resolution.lean",
+   "line": 33
+  },
+  "lem-lintegral_fin_prod": {
+   "decl": "OpenTheory.Singular.lintegral_fin_prod_eq_prod",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
+   "line": 61
+  },
+  "thm-normal_crossing_rlct": {
+   "decl": "OpenTheory.Singular.cube",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
+   "line": 114
+  },
+  "thm-normal_crossing_zeta": {
+   "decl": "OpenTheory.Singular.monomialLoss_rpow_mul",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
+   "line": 131
+  },
+  "thm-normal_crossing_free_energy": {
+   "decl": "OpenTheory.Singular.lintegral_Ioo_pow",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
+   "line": 102
+  },
+  "cor-toy_rlct": {
+   "decl": "OpenTheory.Singular.isRLCT_toy",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
+   "line": 360
+  },
+  "lem-monomial_box": {
+   "decl": "OpenTheory.Singular.intervalIntegrable_abs_rpow",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/MonomialBox.lean",
+   "line": 26
+  },
+  "def-exact_net": {
+   "decl": "OpenTheory.Exact.Prim",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Exact/Basic.lean",
+   "line": 50
+  },
+  "thm-exact_agrees": {
+   "decl": "OpenTheory.Exact.Net.agrees",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Exact/Basic.lean",
+   "line": 119
+  },
+  "def-interval_rule": {
+   "decl": "OpenTheory.Exact.InBox",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Exact/Interval.lean",
+   "line": 23
+  },
+  "lem-exact_primitives": {
+   "decl": "OpenTheory.Exact.linear_agrees",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Exact/Linear.lean",
+   "line": 62
+  },
+  "thm-box_sound": {
+   "decl": "OpenTheory.Exact.Net.box_sound",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Models/Exact/Interval.lean",
+   "line": 60
+  },
+  "thm-region_certificate": {
+   "decl": "OpenTheory.Predicts",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Properties/Prediction.lean",
+   "line": 16
+  },
+  "def-spec": {
+   "decl": "OpenTheory.Property",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Properties/Basic.lean",
+   "line": 17
+  },
+  "thm-sound_exact": {
+   "decl": "OpenTheory.sound_exact_iff",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Scopes/Basic.lean",
+   "line": 63
+  },
+  "thm-spec_instances": {
+   "decl": "OpenTheory.onRegion_sound",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Specs/Instances.lean",
+   "line": 32
   }
  }
 }

@@ -145,6 +145,11 @@ export function MapView() {
                 </span>
               ))}
               <span className="h-3.5 w-px bg-line-strong" aria-hidden />
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title="Bright tiles hold at least one result; outlined ones have none yet. Groups unfold as you zoom in.">
+                <span className="size-3 border border-line bg-paper" aria-hidden />
+                Holds results
+              </span>
+              <span className="h-3.5 w-px bg-line-strong" aria-hidden />
               <button
                 type="button"
                 aria-pressed={showAll}

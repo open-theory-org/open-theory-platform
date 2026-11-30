@@ -1,4 +1,4 @@
-import { allAssumptions, allResults, assumptionPath, displayStatus, getAssumption, PILLARS, resultsInPillar, taskAssumption, type DisplayStatus } from './registry';
+import { allAssumptions, allResults, assumptionPath, displayStatus, getAssumption, isAncestorOrSelf, PILLARS, resultsInPillar, taskAssumption, type DisplayStatus } from './registry';
 import type { Pillar, Result } from './schema';
 
 /** Node shape consumed by the map treemap. */
@@ -9,23 +9,34 @@ export interface TreeDatum {
   sublabel?: string;
   kind: 'root' | 'group' | 'leaf' | 'empty';
   status?: DisplayStatus;
+  /** Area of a leaf relative to an ordinary one (default 1). Keeps large generated or definition-heavy
+   *  groups from crowding out the cards that results are stated with. */
+  weight?: number;
+  /** Results in this cell: for an assumption, those that assume it or something inside it; for a
+   *  theorem-space group, the results it holds. Lets the map show where theorems actually are. */
+  count?: number;
   /** What a click selects. Theorem-space groups select the assumption they add. */
   ref?: { type: 'assumption' | 'result' | 'pillar'; id: string };
   children?: TreeDatum[];
 }
 
-export type Branch = 'assumptions' | 'theorems';
+export type Branch = 'assumptions' | 'theorems' | 'library';
 
 /* ───────────────────────── Assumption space ───────────────────────── */
 
 function assumptionTree(): TreeDatum {
+  const results = allResults();
   const build = (id: string): TreeDatum => {
     const a = getAssumption(id)!;
     const children = a.children.map(build);
+    /* A generated family (often dozens of Mathlib cases) gets half the area of one hand-written card. */
+    const weight = a.generated && !children.length ? 0.5 / Math.max(1, getAssumption(a.parent!)?.children.length ?? 1) : undefined;
     return {
       id: a.id,
       label: a.name,
+      weight,
       sublabel: a.mathlib?.join(' · '),
+      count: results.filter((r) => r.assumptions.some((x) => isAncestorOrSelf(a.id, x))).length,
       kind: children.length ? 'group' : 'leaf',
       ref: { type: 'assumption', id: a.id },
       children: children.length ? children : undefined,
@@ -68,13 +79,15 @@ function familyTree(id: string, label: string, sublabel: string, rs: Result[], r
   const collapse = (t: Trie, chain: string[]): TreeDatum => {
     const names = [...chain, getAssumption(t.aid!)!.name];
     if (t.leaves.length === 0 && t.children.size === 1) return collapse([...t.children.values()][0], names);
+    const children = toDatum(t);
     return {
       id: `${id}:${t.aid}`,
-      label: '+ ' + names[names.length - 1],
+      label: '+\u00a0' + names[names.length - 1], // no break after the +
+      count: countLeaves(children),
       sublabel: names.length > 1 ? names.join(' › ') : undefined,
       kind: 'group',
       ref: { type: 'assumption', id: t.aid! },
-      children: toDatum(t),
+      children,
     };
   };
 
@@ -83,14 +96,19 @@ function familyTree(id: string, label: string, sublabel: string, rs: Result[], r
     id,
     label,
     sublabel,
+    count: rs.length,
     kind: 'group',
     ref,
     children: children.length ? children : [{ id: `${id}:empty`, label: 'No registered results', kind: 'empty', ref }],
   };
 }
 
+function countLeaves(ds: TreeDatum[]): number {
+  return ds.reduce((n, d) => n + (d.children ? countLeaves(d.children) : d.status ? 1 : 0), 0);
+}
+
 function theoremTree(): TreeDatum {
-  const foundations = allResults().filter((r) => !r.pillar);
+  const foundations = allResults().filter((r) => !r.pillar && !r.chapter);
   return {
     id: 'theorems',
     label: 'Theorem space',
@@ -98,16 +116,55 @@ function theoremTree(): TreeDatum {
     kind: 'group',
     children: [
       ...PILLARS.map((p) => familyTree(p.id, `${p.id} · ${p.name}`, p.question, resultsInPillar(p.id as Pillar), { type: 'pillar', id: p.id })),
-      familyTree('F', 'Foundations', 'Definitions every family uses', foundations),
+      ...(foundations.length ? [familyTree('F', 'Foundations', 'Definitions every family uses', foundations)] : []),
     ],
   };
 }
 
+/* ──────────────────────────── Proof library ──────────────────────────── */
+
+const KIND_GROUPS: { kinds: Result['kind'][]; label: string }[] = [
+  { kinds: ['theorem', 'corollary'], label: 'Theorems' },
+  { kinds: ['lemma', 'counterexample'], label: 'Lemmas' },
+  { kinds: ['definition'], label: 'Definitions' },
+];
+
+/** Every blueprint entry that is not an atlas card, by blueprint chapter, then by kind. */
+function libraryTree(): TreeDatum {
+  const byChapter = new Map<string, Result[]>();
+  allResults()
+    .filter((r) => r.chapter && !r.pillar)
+    .forEach((r) => {
+      if (!byChapter.has(r.chapter!)) byChapter.set(r.chapter!, []);
+      byChapter.get(r.chapter!)!.push(r);
+    });
+  const chapters = [...byChapter].map(([chapter, rs], i): TreeDatum => {
+    const id = `library:${i}`;
+    const groups = KIND_GROUPS.map(({ kinds, label }) => ({ label, rs: rs.filter((r) => kinds.includes(r.kind)) })).filter((g) => g.rs.length);
+    return {
+      id,
+      label: chapter,
+      count: rs.filter((r) => r.kind !== 'definition').length,
+      kind: 'group',
+      children: groups.map(({ label, rs: grs }) => ({
+        id: `${id}:${label}`,
+        label,
+        count: grs.filter((r) => r.kind !== 'definition').length,
+        kind: 'group',
+        // Definitions are many and small: a third of the area of a theorem or lemma.
+        children: grs.map((r) => (r.kind === 'definition' ? { ...leaf(r), weight: 1 / 3 } : leaf(r))),
+      })),
+    };
+  });
+  return { id: 'library', label: 'Proof library', sublabel: 'Everything in the Lean blueprint, by chapter', kind: 'group', children: chapters };
+}
+
 /* ─────────────────────────────── The map ─────────────────────────────── */
 
-/** One tree holding both spaces. The map gives each a fixed share of the canvas. */
+/** One tree holding the two spaces and the proof library. The map gives each a fixed share of the canvas. */
 export function mapTree(): TreeDatum {
-  return { id: 'map', label: 'Map', kind: 'root', children: [assumptionTree(), theoremTree()] };
+  const library = libraryTree();
+  return { id: 'map', label: 'Map', kind: 'root', children: [assumptionTree(), theoremTree(), ...(library.children?.length ? [library] : [])] };
 }
 
 export interface IndexEntry {

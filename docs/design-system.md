@@ -134,11 +134,14 @@ The map (`/`) and the open-problem views (`/problems`) are all generated from on
 
 - The whole map is laid out once, in world units. The **assumption space** sits on top (60% of the height) and the **theorem space** runs below it as a horizontal band, with T1–T6 and Foundations as side-by-side columns. Everything inside is squarified.
 - The camera (d3-zoom) pans and zooms freely, from a quarter of the fitted scale up to deep inside a cell. Scroll zooms, drag pans, double-clicking a block frames it, and "fit" frames the whole map.
-- Text never scales with the camera. Labels and markers are drawn at a constant screen size and **appear once their cell is large enough on screen**:
-  - A group label appears when its header strip is at least 12px tall on screen. The header strips are 30, 24, 16 and 12 world units by depth, so at the fitted scale you read the spaces, the axes and T1–T6, and zooming reveals the deeper families.
-  - A result always shows its `StatusGlyph` marker. Its id and title appear once the cell is about 86 × 44px on screen.
-  - An assumption leaf shows its name once the cell is about 48 × 18px, plus its Mathlib names when there is room.
-- Fills alternate `paper` and `well-soft` by depth, with 2px gaps, square corners and no borders. The two spaces have a 1px `line-ink` outline.
+- Text never scales with the camera. Labels and markers are drawn at a constant screen size.
+- **Only the levels that fit are drawn.** The two spaces and their cards (the six axes, T1–T6 and Foundations) are always open. A deeper group opens once it is at least 150 × 84px on screen, its header strip is at least 15px tall, and each child would get about 2,600px². Until then it is one **folded tile** with its name in medium weight and a mono line such as `4 kinds · 2 results`. Zooming in unfolds it. A selection inside a folded tile outlines the tile, and edges attach to the tile.
+- **Space titles** (16px heavy, with the muted sublabel) sit above their cards, with no box around the space. Gutters are 30 world units between the spaces, 10 between cards and 4 inside.
+- **Cards and containers.** Axis and family cards are `well-soft` with a `line-strong` hairline and a 28-unit header holding the name (13px medium) and its result count (11px mono) on the right. Deeper open groups alternate `well` and `well-soft`, with no border, and use a 12px `ink-2` header.
+- **Tiles show where theorems are.** A tile (an assumption, or a folded group) that holds at least one result is `paper` with a `line` hairline and an `ink` name. A tile with none is transparent with a `line-strong` hairline and an `ink-3` name. The legend calls this "Holds results".
+- **A label is shown whole or not at all.** Widths are measured with the page's font. A name wraps onto the lines that fit, and is never cut mid-word or to a short stub. If the longest word does not fit, the name is shown on one line with an ellipsis only when at least eight characters fit; otherwise the tile stays unlabelled until zoomed (its tooltip still names it). Headers drop their count before truncating their name.
+- **A result** becomes a card once there is a 84px-wide line for it: the `StatusGlyph` and mono id, then as many title lines as fit (15px each). Smaller, it is just the marker.
+- **Pinned headers.** Zoomed in, an open group's header stays pinned 60px from the top (under the legend) while its group is on screen, with nested headers 22px lower, on a `well-soft` hairline bar. It also slides in horizontally, so you always see which axis and family you are in.
 - Search and inspector links **fly** the camera (650ms, `ease-ot` timing) to frame the selection together with everything its edges reach. Clicking on the map selects without moving the camera.
 - Hovering a cell shows a hairline-bordered `paper` tooltip: the name or path, then one mono line of counts.
 
@@ -153,7 +156,7 @@ The graph is drawn directly on the map, as straight lines between anchors in scr
 | assumes | `line-ink`, 1px | a result's assumption (it links the two spaces) |
 | stronger assumption | `line-ink`, 1px, dashed `2 3` | a result inside the selected region |
 
-- Results anchor on their status marker. Groups anchor on their label. Assumption leaves anchor on their centre.
+- Results anchor on their status marker. Open groups anchor on their label. Tiles anchor on their centre. An edge whose endpoints fold into the same tile is not drawn.
 - The selected cell gets a 1.6px ink outline. When an assumption is selected, the theorem-space groups that stand for the same region get a dashed `line-ink` outline.
 - Unrelated leaves fade to 35% opacity. A selected assumption lights its whole region (every stronger assumption inside it).
 - "All dependencies" adds every result-to-result edge at 28% opacity.

@@ -54,7 +54,7 @@ export interface Assumption {
   children: string[];
 }
 
-export type ResultKind = 'definition' | 'lemma' | 'theorem' | 'counterexample';
+export type ResultKind = 'definition' | 'lemma' | 'theorem' | 'corollary' | 'counterexample';
 
 /** Mathematical status. Orthogonal to formal (Lean) status. */
 export type MathStatus = 'unexplored' | 'conjectured' | 'in-progress' | 'proved' | 'refuted';
@@ -81,8 +81,12 @@ export interface Result {
   id: string;
   title: string;
   kind: ResultKind;
-  /** Definitions in the foundations layer have no pillar. */
+  /** Atlas cards have a pillar. Proof-library entries (blueprint lemmas, definitions…) do not. */
   pillar?: Pillar;
+  /** Blueprint chapter of a proof-library entry (no pillar or region: only atlas cards carry those). */
+  chapter?: string;
+  /** Label in the core's blueprint, e.g. `lem:ridge_risk`. */
+  blueprint?: string;
   status: MathStatus;
   /** One-paragraph plain statement. Inline math as $…$. */
   summary: string;
@@ -106,8 +110,8 @@ export interface Result {
   literature?: Citation[];
   /** Planned declaration name in the Lean core repo. */
   lean?: { decl: string };
-  /** YYYY-MM the entry was registered. */
-  registered: string;
+  /** YYYY-MM the atlas card was added. */
+  registered?: string;
 }
 
 export interface Stage {

@@ -44,7 +44,7 @@ export type FinderState = ReturnType<typeof useFinder>;
 /* ─────────────────────────────── Dialog ─────────────────────────────── */
 
 const NEARBY_PREVIEW = 6;
-const KIND_LABEL = { theorem: 'Theorem', lemma: 'Lemma', counterexample: 'Counterexample', definition: 'Definition' } as const;
+const KIND_LABEL = { theorem: 'Theorem', lemma: 'Lemma', corollary: 'Corollary', counterexample: 'Counterexample', definition: 'Definition' } as const;
 const axisIndex = (id: string) => AXIS_IDS.indexOf(id.split('.')[0] as never);
 
 /* How many results say something about each assumption (apply there, or need something inside it). */

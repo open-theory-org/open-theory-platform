@@ -80,18 +80,20 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
               Map
             </Link>
             <span aria-hidden>/</span>
-            <span>{r.pillar ? `${r.pillar} · ${pillarMeta(r.pillar).name}` : 'Foundations'}</span>
+            <span>{r.pillar ? `${r.pillar} · ${pillarMeta(r.pillar).name}` : r.chapter ? `Proof library · ${r.chapter}` : 'Foundations'}</span>
           </nav>
-          <p className="m-0 text-index text-ink-4">Theorem {r.id}</p>
+          <p className="m-0 text-index text-ink-4 capitalize">{r.kind} {r.id}</p>
           <h1 className="m-0 max-w-4xl text-headline font-heavy">{r.title}</h1>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <StatusMark status={st} />
             <span className="text-note text-ink-3">Lean: {FORMAL_LABEL[fs]}</span>
             <Chip tone="outline" className="capitalize">{r.kind}</Chip>
           </div>
-          <p className="m-0 max-w-3xl text-lead text-ink-2">
-            <RichText>{r.summary}</RichText>
-          </p>
+          {r.summary ? (
+            <p className="m-0 max-w-3xl text-lead text-ink-2">
+              <RichText>{r.summary}</RichText>
+            </p>
+          ) : null}
         </header>
 
         {r.statement ? (
@@ -132,7 +134,7 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
             </table>
           ) : (
             <p className="m-0 text-note text-ink-3">
-              {r.kind === 'definition' ? 'None: a definition of the foundations layer.' : 'None: it holds in every setting.'}
+              {r.chapter && !r.pillar ? 'Not stated: only atlas cards record the region a result covers.' : r.kind === 'definition' ? 'None: a definition of the foundations layer.' : 'None: it holds in every setting.'}
             </p>
           )}
           {r.regionLean === 'statement' ? (
@@ -297,11 +299,21 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
 
         <dl className="m-0 grid grid-cols-[110px_minmax(0,1fr)] gap-x-4 gap-y-2 text-note">
           <dt className="text-ink-3">Family</dt>
-          <dd className="m-0">{r.pillar ? `${r.pillar} · ${pillarMeta(r.pillar).name}` : 'Foundations'}</dd>
+          <dd className="m-0">{r.pillar ? `${r.pillar} · ${pillarMeta(r.pillar).name}` : r.chapter ? `Proof library · ${r.chapter}` : 'Foundations'}</dd>
           <dt className="text-ink-3">Stage</dt>
           <dd className="m-0">{stage ? `${stage.id} · ${stage.name}` : '—'}</dd>
-          <dt className="text-ink-3">Registered</dt>
-          <dd className="m-0 font-mono text-[12px]">{r.registered}</dd>
+          {r.blueprint ? (
+            <>
+              <dt className="text-ink-3">Blueprint</dt>
+              <dd className="m-0 font-mono text-[12px]">{r.blueprint}</dd>
+            </>
+          ) : null}
+          {r.registered ? (
+            <>
+              <dt className="text-ink-3">Registered</dt>
+              <dd className="m-0 font-mono text-[12px]">{r.registered}</dd>
+            </>
+          ) : null}
         </dl>
 
         <ButtonLink href={`/?select=${encodeURIComponent(r.id)}`} variant="well" size="sm" arrow>

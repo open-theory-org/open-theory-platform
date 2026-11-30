@@ -74,7 +74,8 @@ const STATUS_ORDER: DisplayStatus[] = ['verified', 'proved', 'in-progress', 'con
 export function findTheorems(setting: string[]): { applies: Match[]; nearby: Match[] } {
   if (!setting.length) return { applies: [], nearby: [] };
   const matches = allResults()
-    .filter((r) => r.kind !== 'definition')
+    /* Only atlas cards state a region; proof-library entries have none and would match everything. */
+    .filter((r) => r.kind !== 'definition' && r.pillar)
     .map((r) => matchResult(r, setting));
 
   const applies = matches

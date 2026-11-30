@@ -20,10 +20,10 @@ The core's CI checks every input: `tests/regression/check_atlas.py` checks the c
 | Core file | Becomes |
 |---|---|
 | `atlas/assumptions/<axis>/<id>.md` | An assumption at `<axis>.<family>.<id>`, named by the card's title. `reuses = ["Mathlib: …"]` fills its Mathlib names. |
-| `atlas/assumptions/<axis>/generated/*.toml` | One tile per generated family at `<axis>.generated.<source>.<family>`, as in the core's `map.md`. |
+| `atlas/assumptions/<axis>/generated/*.toml` | One tile per generated primitive at `<axis>.generated.<source>.<family>.<id>`. The map folds each family into one tile until you zoom into it, and gives a family the area of half a hand-written card. |
 | `atlas/instances/<id>.md` | An instance at `task.instances.<id>`. |
 | `atlas/theorems/<id>.md` | A result with id `<id>`, its `pillar`, its `region` as assumptions and its first Lean name as `lean.decl`. |
-| `blueprint/blueprint.json` | A theorem's informal proof sketch (from its `blueprint` label), and its dependencies: the other atlas theorems its blueprint node uses, through any chain of lemmas. |
+| `blueprint/blueprint.json` | A theorem's informal proof sketch (from its `blueprint` label) and its dependencies. Every other blueprint entry (theorem, lemma, corollary, definition) becomes a **proof-library** result with id `<label>` (`lem:x` → `lem-x`), placed by its `\chapter` in `blueprint/src/content.tex`. Library entries carry no pillar or region: only atlas cards say that. |
 | `blueprint/src/references.bib` | Literature. `formalizes` is shown as the proof source; `background` and `implements` as background. |
 
 Theorem status:

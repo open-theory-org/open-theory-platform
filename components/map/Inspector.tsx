@@ -201,7 +201,11 @@ function ResultPanel({ id, onSelect }: { id: string; onSelect: Select }) {
               <span>{getAssumption(a)?.name}</span>
             </button>
           ))}
-          {!assumptions.length ? <p className="m-0 text-note text-ink-3">None: a foundations definition.</p> : null}
+          {!assumptions.length ? (
+            <p className="m-0 text-note text-ink-3">
+              {r.chapter && !r.pillar ? 'Not stated: only atlas cards record the region a result covers.' : r.kind === 'definition' ? 'None: a foundations definition.' : 'None: it holds in every setting.'}
+            </p>
+          ) : null}
         </div>
       </Fold>
       <Fold title="Depends on" count={deps.length}>
