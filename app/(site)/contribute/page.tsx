@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ButtonLink, CodeBlock, Statement } from '@/components/ui';
+import { BASE_PATH } from '@/lib/site';
 
 export const metadata: Metadata = { title: 'Contribute — OpenTheory' };
 
@@ -103,7 +104,7 @@ with check_proof. When it passes, commit it with commit_proof, with agent
 set to your model name.`}</CodeBlock>
         <p className="m-0 text-note text-ink-3">
           Every theorem card also has a ready-made prompt. To browse without cloning,{' '}
-          <a href="/api/tasks?ready=1" className="ot-link-line text-ink-2 hover:text-ink">
+          <a href={`${BASE_PATH}/api/tasks?ready=1`} className="ot-link-line text-ink-2 hover:text-ink">
             <code className="font-mono text-[12px]">GET /api/tasks?ready=1</code>
           </a>{' '}
           returns the open targets as JSON, with the same fields as <code className="font-mono text-[12px]">list_targets</code>.

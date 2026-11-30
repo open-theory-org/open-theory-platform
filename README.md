@@ -14,9 +14,18 @@ Proofs live in a separate Lean 4 core repository. This site reads the formal sta
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev        # http://localhost:3000/platform
 npm run build      # also validates every reference in the registry
 ```
+
+## Deploy
+
+The platform is served at **open-theory.org/platform**. It is its own Vercel project, built with `basePath: '/platform'` (`lib/site.ts`). The website's Vercel project (`open-theory-website`, `vercel.json`) rewrites `/platform` and `/platform/*` to this project's production domain, so both share one domain.
+
+- Vercel project: import this repo, framework Next.js, default build command.
+- Environment: `SITE_URL=https://open-theory.org`, so absolute links in `/api/tasks` point to the public site rather than this project's own domain.
+- If this project's production domain is not `open-theory-platform.vercel.app`, update the two rewrites in the website's `vercel.json`.
+- Links to the website from here are plain `<a href="https://open-theory.org/…">`, not `<Link>`: it is a different app.
 
 ## Layout
 

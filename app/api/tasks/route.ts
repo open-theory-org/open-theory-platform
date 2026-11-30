@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+import { BASE_PATH, siteOrigin } from '@/lib/site';
 import { TASKS_SCHEMA, TASKS_SOURCE, agentPrompt, allTasks, counts, type TaskState } from '@/lib/tasks';
 
 /**
@@ -31,7 +32,7 @@ export function GET(request: NextRequest) {
     .filter((t) => !state || t.state === state)
     .map((t) => ({
       ...t,
-      url: new URL(`/theorems/${encodeURIComponent(t.id)}`, request.nextUrl.origin).toString(),
+      url: new URL(`${BASE_PATH}/theorems/${encodeURIComponent(t.id)}`, siteOrigin(request.nextUrl.origin)).toString(),
       prompt: t.target ? agentPrompt(t.target) : null,
     }));
 
