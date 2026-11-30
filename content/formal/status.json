@@ -22,7 +22,9 @@
   "catoni-pac-bayes": {
    "decl": "OpenTheory.Regions.catoni_pacBayes",
    "status": "verified",
-   "axioms": []
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Statistics.lean",
+   "line": 75
   },
   "demo-heldout-certificate": {
    "decl": "OpenTheory.Bridge.Demo.heldout_certificate",
@@ -48,7 +50,9 @@
   "excess-risk-split": {
    "decl": "OpenTheory.Assumptions.Setting.excessRisk_le",
    "status": "verified",
-   "axioms": []
+   "axioms": [],
+   "file": "formal/core/Theory/Pillars.lean",
+   "line": 112
   },
   "finite-class-deviation": {
    "decl": "OpenTheory.Regions.uniformDeviation_le",
@@ -74,7 +78,9 @@
   "occam-binomial": {
    "decl": "OpenTheory.Regions.occam_binomial",
    "status": "verified",
-   "axioms": []
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Statistics.lean",
+   "line": 90
   },
   "plateau-flow": {
    "decl": "OpenTheory.Plateau.flow_plateau",

@@ -319,7 +319,14 @@ function run() {
       const m = re.exec(text);
       if (m) hits.push({ file, line: text.slice(0, m.index + m[0].length - m[0].trimStart().length).split('\n').length });
     }
-    return hits.length === 1 ? hits[0] : {};
+    if (hits.length <= 1) return hits[0] ?? {};
+    /* Same short name in several files: keep the one that opens the declaration's namespace. */
+    const ns = decl.split('.').slice(0, -1).join('.');
+    const inNs = hits.filter(({ file }) => {
+      const text = leanFiles.find(([f]) => f === file)[1];
+      return [...text.matchAll(/^\s*namespace\s+([\w.]+)/gm)].some((m) => ns === m[1] || ns.endsWith('.' + m[1]));
+    });
+    return inNs.length === 1 ? inNs[0] : {};
   }
 
   function firstCommitMonth(path) {
