@@ -112,7 +112,7 @@ export function MapView() {
 
   return (
     <div className={cn('grid h-full min-h-0 grid-cols-1', selection && 'xl:grid-cols-[minmax(0,1fr)_400px]')}>
-      <section className="flex min-h-0 min-w-0 flex-col gap-3 px-4 pt-4 pb-5 lg:px-5">
+      <section className="flex min-h-0 min-w-0 flex-col gap-3 ot-pad pt-4 pb-5">
         <Toolbar onPick={(s) => select(s, true)} onFind={(text) => finder.show({ text })} />
         <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-figure bg-well">
           <MapCanvas
@@ -159,7 +159,7 @@ export function MapView() {
       </section>
 
       {selection ? (
-        <aside className="min-h-0 overflow-y-auto border-l border-line-strong bg-paper px-6 py-6 max-xl:fixed max-xl:inset-y-16 max-xl:right-0 max-xl:z-20 max-xl:w-[min(420px,100vw)]">
+        <aside className="min-h-0 overflow-y-auto border-l border-line-strong bg-paper px-6 py-6 max-xl:fixed max-xl:top-21 max-xl:bottom-0 max-xl:right-0 max-xl:z-20 max-xl:w-[min(420px,100vw)]">
           <Inspector selection={selection} onSelect={(s) => select(s, true)} onClose={() => setSelection(null)} onFind={(id) => finder.show({ add: id })} />
         </aside>
       ) : null}

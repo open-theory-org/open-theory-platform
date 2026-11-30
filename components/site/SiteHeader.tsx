@@ -11,7 +11,7 @@ export function SiteHeader({ formal }: { formal: { linked: boolean; commit: stri
 
   return (
     <header className="sticky top-0 z-30 bg-nav backdrop-blur-[16px]">
-      <div className="ot-pad flex h-16 items-center gap-7">
+      <div className="ot-pad flex h-21 items-center gap-7">
         <Brand suffix="Theory map" />
 
         <nav aria-label="Main navigation" className="ml-auto hidden items-center gap-8 md:flex">
