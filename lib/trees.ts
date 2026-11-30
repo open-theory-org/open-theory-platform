@@ -55,7 +55,8 @@ interface Trie {
 }
 
 function leaf(r: Result): TreeDatum {
-  return { id: r.id, label: r.title, sublabel: r.id, kind: 'leaf', status: displayStatus(r), ref: { type: 'result', id: r.id } };
+  // On the map a definition is coloured as a definition: green means a proof, not an elaborated statement.
+  return { id: r.id, label: r.title, sublabel: r.id, kind: 'leaf', status: r.kind === 'definition' ? 'definition' : displayStatus(r), ref: { type: 'result', id: r.id } };
 }
 
 /**

@@ -12,14 +12,21 @@ export const H = 820;
 const SHARES: Record<string, number> = { assumptions: 0.44, theorems: 0.24, library: 0.32 };
 
 /**
- * Header strip height of a group of height `h`, in world units: a fixed size near the top, but
- * never more than a fifth of the group. Deep groups are tiny in world units; a fixed strip would
- * eat their whole box and leave no area for what is inside, however far you zoom.
+ * Header band of a group of size w × h, in world units: proportional to the box (as in the
+ * structure-ui map), capped near the top. Every level keeps room for its children, so even the
+ * smallest groups are drawn as their parts at every zoom. Shared by layout, drawing and hit tests.
  */
-export function strip(depth: number, h = Infinity) {
-  const base = depth === 0 ? 0 : depth === 1 ? 36 : depth === 2 ? 28 : depth === 3 ? 20 : 16;
-  return Math.min(base, h * 0.2);
+export function strip(depth: number, w = Infinity, h = Infinity) {
+  if (depth === 0) return 0;
+  // Bands (assumptions, theorems, library) are large: a fixed title band.
+  if (depth === 1) return 36;
+  const prop = Math.min(w, h * 1.6) * 0.075;
+  // Cards (axes, T1–T6, chapters) keep a readable band even when narrow, within a quarter of their height.
+  if (depth === 2) return Math.min(28, Math.max(18, prop), h * 0.25);
+  return Math.min(22, prop);
 }
+const inner = (w: number, h: number) => Math.min(w, h) * 0.006;
+const outer = (w: number, h: number) => Math.min(w, h) * 0.004;
 
 type Cell = HierarchyRectangularNode<TreeDatum>;
 
@@ -53,17 +60,16 @@ export function layout(tree: TreeDatum): Map<string, Rect> {
     });
   });
   // Padding scales with the box, so every level keeps room for its children (see strip).
-  const small = (n: Cell) => Math.min(n.x1 - n.x0, n.y1 - n.y0);
-  const edge = (n: Cell) => (n.depth <= 1 ? 0 : Math.min(n.depth === 2 ? 6 : 4, small(n) * 0.03));
+  const dims = (n: Cell) => [n.x1 - n.x0, n.y1 - n.y0] as const;
   treemap<TreeDatum>()
     .size([W, H])
     .tile(tile)
-    .paddingTop((n) => strip(n.depth, n.y1 - n.y0))
-    .paddingRight(edge)
-    .paddingBottom(edge)
-    .paddingLeft(edge)
-    // Wide gutters between the bands and between the axis/family cards; tight inside them.
-    .paddingInner((n) => (n.depth === 0 ? 30 : Math.min(n.depth === 1 ? 10 : 4, small(n) * 0.02)))
+    .paddingTop((n) => strip(n.depth, ...dims(n)))
+    .paddingRight((n) => (n.depth <= 1 ? 0 : outer(...dims(n))))
+    .paddingBottom((n) => (n.depth <= 1 ? 0 : outer(...dims(n))))
+    .paddingLeft((n) => (n.depth <= 1 ? 0 : outer(...dims(n))))
+    // Wide gutters between the bands; proportional inside them.
+    .paddingInner((n) => (n.depth === 0 ? 30 : Math.max(n.depth === 1 ? 6 : 0, inner(...dims(n)))))
     .round(false)(root);
   const out = new Map<string, Rect>();
   (root as Cell).each((n) => out.set(n.data.id, { x0: n.x0, y0: n.y0, x1: n.x1, y1: n.y1 }));

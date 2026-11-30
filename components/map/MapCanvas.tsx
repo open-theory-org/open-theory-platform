@@ -1,21 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { select } from 'd3-selection';
 import 'd3-transition';
 import { zoom as d3zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { strip } from '@/lib/maplayout';
 import type { DisplayStatus } from '@/lib/registry';
-import { KIND, type MapModel } from './model';
+import { KIND, STATUS_CODES, type MapModel } from './model';
 
 /**
- * The map, drawn on one <canvas> from the skeleton's numbers (components/map/model.ts).
+ * The map, drawn on one <canvas> from the skeleton's numbers (components/map/model.ts), in the
+ * manner of the structure-ui map and Axiom's CFSG proof map: every part is drawn at every zoom.
  *
- * Like a slippy map, cost follows the screen, not the library: each frame walks the tree in
- * preorder and skips every subtree that is folded at this zoom or off screen. Spaces and their
- * cards are always open; a deeper group opens once it has room on screen (opensAt), and until
- * then is one labelled tile. Text never scales with the camera, and a label is drawn whole or
- * not at all.
+ * - Every leaf (a result, a lemma, a definition, an assumption, a generated primitive) is a tile
+ *   coloured by its status, filled in one path per colour, so the top view is a mosaic of the
+ *   whole library and zooming in reveals its text.
+ * - Groups are frames whose ink grows with their size, and headers whose type scales with them.
+ * - Zoom only decides text: a label is drawn once its box can hold it, whole or cut with an ellipsis.
+ * - Cost follows the screen: subtrees off screen are skipped, and a group smaller than a few pixels
+ *   is filled with the colour most of its leaves have instead of drawing them one by one.
  */
 
 export type OverlayKind = 'depends' | 'generalizes' | 'assumes' | 'specializes';
@@ -38,22 +41,18 @@ export const EDGE_STYLE: Record<OverlayKind, { stroke: string; width: number; da
 
 const MIN_K = 0.25;
 /** Deep enough to read the smallest groups of a very large library. */
-const MAX_K = 600;
-/** Screen y under the floating legend where group headers pin when zoomed in. */
-const STICKY_TOP = 60;
+const MAX_K = 2000;
 const TOP = 64; // room for the floating legend
 const SIDE = 76; // room for the camera buttons, mirrored on the left
+/** A group smaller than this on screen (px) is filled with its leaves' main colour. */
+const AGGREGATE = 2.5;
 
-function opensAt(m: MapModel, i: number, k: number): boolean {
-  if (!m.hasChildren(i)) return false;
-  const d = m.sk.depth[i];
-  if (d <= 2) return true;
-  const w = (m.x1(i) - m.x0(i)) * k;
-  const h = (m.y1(i) - m.y0(i)) * k;
-  return w >= 150 && h >= 84 && strip(d, m.y1(i) - m.y0(i)) * k >= 15 && (w * h) / m.childCount(i) >= 2600;
-}
-
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+/* Leaf colours: the seven statuses, then assumptions that hold results, that hold none, and
+   generated primitives. */
+const B_HOLDS = STATUS_CODES.length;
+const B_EMPTY = B_HOLDS + 1;
+const B_GENERATED = B_HOLDS + 2;
+const BUCKETS = B_HOLDS + 3;
 
 /* ───────────────────────────── Paint helpers ───────────────────────────── */
 
@@ -223,6 +222,45 @@ function glyph(ctx: CanvasRenderingContext2D, status: DisplayStatus, cx: number,
   ctx.restore();
 }
 
+function hexRgb(c: string): [number, number, number] {
+  const h = c.replace('#', '');
+  const v = h.length === 3 ? h.split('').map((x) => x + x).join('') : h.slice(0, 6);
+  return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
+}
+/** a over b, with a's share t. */
+function mix(a: string, b: string, t: number) {
+  const [r1, g1, b1] = hexRgb(a);
+  const [r2, g2, b2] = hexRgb(b);
+  return `rgb(${Math.round(r1 * t + r2 * (1 - t))},${Math.round(g1 * t + g2 * (1 - t))},${Math.round(b1 * t + b2 * (1 - t))})`;
+}
+
+function bucketColors(t: Theme): string[] {
+  const st = STATUS_CODES.map((s) => mix(t.status[s], t.wellSoft, s === 'definition' || s === 'unexplored' ? 0.38 : 0.62));
+  return [...st, t.paper, mix(t.ink3, t.wellSoft, 0.22), mix(t.ink3, t.wellSoft, 0.12)];
+}
+
+/** Colour bucket of each leaf, and the main bucket of each group (for groups drawn as one tile). */
+function computeBuckets(m: MapModel): Uint8Array {
+  const sk = m.sk;
+  const out = new Uint8Array(m.n);
+  const counts = new Int32Array(m.n * BUCKETS);
+  for (let i = m.n - 1; i >= 0; i--) {
+    if (!m.hasChildren(i)) {
+      const b =
+        sk.status[i] >= 0 ? sk.status[i] : sk.kind[i] === KIND.empty ? B_EMPTY : sk.id[i].includes('.generated.') ? B_GENERATED : sk.count[i] > 0 ? B_HOLDS : B_EMPTY;
+      out[i] = b;
+      counts[i * BUCKETS + b]++;
+    } else {
+      let best = 0;
+      for (let b = 1; b < BUCKETS; b++) if (counts[i * BUCKETS + b] > counts[i * BUCKETS + best]) best = b;
+      out[i] = best;
+    }
+    const p = sk.parent[i];
+    if (p >= 0) for (let b = 0; b < BUCKETS; b++) counts[p * BUCKETS + b] += counts[i * BUCKETS + b];
+  }
+  return out;
+}
+
 /* ─────────────────────────────── Component ─────────────────────────────── */
 
 interface Props {
@@ -251,11 +289,11 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
   const sizeRef = useRef({ w: 0, h: 0 });
   const frameReq = useRef(0);
   const themeRef = useRef<Theme | null>(null);
+  const colorsRef = useRef<string[]>([]);
   const typeRef = useRef<Typesetter | null>(null);
-  /** Nodes drawn at the current zoom (parent drawn and open), recomputed when the zoom level changes. */
-  const lodRef = useRef<{ k: number; drawn: Uint8Array; open: Uint8Array } | null>(null);
   const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const bucket = useMemo(() => computeBuckets(m), [m]);
 
   /* Everything the draw needs, readable from the rAF callback without re-subscribing. */
   const props = useRef({ selected, litPrefix, edges, ring, echo });
@@ -263,6 +301,10 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
 
   const W = m.sk.W;
   const H = m.sk.H;
+  const ww = useCallback((i: number) => m.x1(i) - m.x0(i), [m]);
+  const wh = useCallback((i: number) => m.y1(i) - m.y0(i), [m]);
+  /** Header band of group i, in world units. */
+  const hdr = useCallback((i: number) => strip(m.sk.depth[i], ww(i), wh(i)), [m, ww, wh]);
 
   const fitTransform = useCallback(
     (w: number, h: number) => {
@@ -272,36 +314,18 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
     [W, H],
   );
 
-  /** Which nodes are drawn and open at zoom k. Folding depends on the zoom only, not the pan. */
-  const lod = useCallback(
-    (k: number) => {
-      const cur = lodRef.current;
-      if (cur && cur.k === k) return cur;
-      const drawn = cur && cur.drawn.length === m.n ? cur.drawn.fill(0) : new Uint8Array(m.n);
-      const open = cur && cur.open.length === m.n ? cur.open.fill(0) : new Uint8Array(m.n);
-      open[0] = 1;
-      for (let i = 1; i < m.n; ) {
-        drawn[i] = 1;
-        if (opensAt(m, i, k)) {
-          open[i] = 1;
-          i++;
-        } else i = m.end[i];
-      }
-      const next = { k, drawn, open };
-      lodRef.current = next;
-      return next;
-    },
-    [m],
-  );
+  /** A group drawn as one tile at zoom k. */
+  const aggregated = useCallback((i: number, k: number) => m.hasChildren(i) && m.sk.depth[i] > 2 && Math.min(ww(i), wh(i)) * k < AGGREGATE, [m, ww, wh]);
 
-  /** The drawn node standing for i: itself, or the folded group it is in. */
+  /** The drawn tile standing for i at zoom k: the outermost group holding it that is drawn as one tile, or i. */
   const tileOf = useCallback(
-    (i: number, drawn: Uint8Array) => {
-      let c = i;
-      while (c > 0 && !drawn[c]) c = m.sk.parent[c];
-      return c > 0 ? c : -1;
+    (i: number, k: number) => {
+      const chain: number[] = [];
+      for (let c = i; c > 0; c = m.sk.parent[c]) chain.push(c);
+      for (let j = chain.length - 1; j >= 0; j--) if (aggregated(chain[j], k)) return chain[j];
+      return i;
     },
-    [m],
+    [m, aggregated],
   );
 
   /* ───────────────────────────── Draw ───────────────────────────── */
@@ -320,236 +344,203 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
     const t = tRef.current;
     const k = t.k;
     const { selected, litPrefix, edges, ring, echo } = props.current;
-    const { drawn, open } = lod(k);
     const sk = m.sk;
+    const colors = colorsRef.current;
     const sx = (x: number) => x * k + t.x;
     const sy = (y: number) => y * k + t.y;
     const lit = (i: number) => !litPrefix || litPrefix[m.end[i]] - litPrefix[i] > 0;
-    const isSel = (i: number) => selected !== null && (i === selected || (!open[i] && m.hasChildren(i) && m.contains(i, selected)));
-    const isEcho = (i: number) => echo !== null && sk.id[i] !== echo && sk.refId[i] === echo;
 
-    /* Visible drawn nodes, in preorder (parents before children). */
-    const shown: number[] = [];
+    /* 1 · Walk the visible tree: groups to frame, tiles to fill (per colour, lit or faded). */
+    const groups: number[] = [];
+    const tiles: number[] = [];
+    const fills: number[][] = Array.from({ length: BUCKETS * 2 }, () => []);
     for (let i = 1; i < m.n; ) {
-      if (!drawn[i] || sx(m.x1(i)) < -20 || sx(m.x0(i)) > SW + 20 || sy(m.y1(i)) < -20 || sy(m.y0(i)) > SH + 20) {
+      const x0 = sx(m.x0(i));
+      const y0 = sy(m.y0(i));
+      const x1 = sx(m.x1(i));
+      const y1 = sy(m.y1(i));
+      if (x1 < 0 || x0 > SW || y1 < 0 || y0 > SH) {
         i = m.end[i];
         continue;
       }
-      shown.push(i);
-      i = open[i] ? i + 1 : m.end[i];
+      if (m.hasChildren(i) && !aggregated(i, k)) {
+        groups.push(i);
+        i++;
+        continue;
+      }
+      tiles.push(i);
+      fills[bucket[i] * 2 + (lit(i) ? 0 : 1)].push(i);
+      i = m.end[i];
     }
 
-    /* Fills and outlines. */
-    for (const i of shown) {
-      const d = sk.depth[i];
-      if (d === 1) continue;
-      const x = sx(m.x0(i));
-      const y = sy(m.y0(i));
-      const w = (m.x1(i) - m.x0(i)) * k;
-      const h = (m.y1(i) - m.y0(i)) * k;
-      if (w < 0.6 || h < 0.6) continue;
-      let fill: string | null = null;
-      let stroke: string | null = null;
-      let dash: number[] = [];
-      if (open[i]) {
-        if (d === 2) {
-          fill = theme.wellSoft;
-          stroke = theme.lineStrong;
-        } else fill = d % 2 ? theme.well : theme.wellSoft;
-      } else if (sk.kind[i] === KIND.empty) {
-        stroke = theme.lineStrong;
-        dash = [3, 3];
-      } else {
-        const full = sk.status[i] >= 0 || sk.count[i] > 0;
-        fill = full ? theme.paper : null;
-        stroke = full ? theme.line : theme.lineStrong;
+    /* 2 · Cards (axes, T1–T6, chapters) are lightly filled, so their headers read as bands. */
+    ctx.fillStyle = theme.wellSoft;
+    for (const i of groups) {
+      if (sk.depth[i] !== 2) continue;
+      ctx.fillRect(sx(m.x0(i)), sy(m.y0(i)), ww(i) * k, wh(i) * k);
+    }
+
+    /* 3 · Tiles, one path per colour. A hairline gap separates tiles that have room for one. */
+    for (let f = 0; f < fills.length; f++) {
+      const list = fills[f];
+      if (!list.length) continue;
+      const b = f >> 1;
+      ctx.fillStyle = colors[b];
+      ctx.globalAlpha = f & 1 ? 0.3 : 1;
+      ctx.beginPath();
+      for (const i of list) {
+        const x0 = sx(m.x0(i));
+        const y0 = sy(m.y0(i));
+        const w = ww(i) * k;
+        const h = wh(i) * k;
+        if (w > 3 && h > 3) ctx.rect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+        else ctx.rect(x0, y0, Math.max(w, 0.5), Math.max(h, 0.5));
       }
-      const sel = isSel(i);
-      const echoed = isEcho(i);
-      ctx.globalAlpha = !open[i] && !lit(i) ? 0.35 : 1;
-      if (fill) {
-        ctx.fillStyle = fill;
-        ctx.fillRect(x + 0.5, y + 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
-      }
-      if (sel || echoed || stroke) {
-        ctx.strokeStyle = sel ? theme.ink : echoed ? theme.lineInk : stroke!;
-        ctx.lineWidth = sel ? 1.6 : 1;
-        ctx.setLineDash(echoed ? [4, 3] : sel ? [] : dash);
-        ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
-        ctx.setLineDash([]);
-      }
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    /* Labels. Pinned headers are drawn last, over everything. */
+    /* 4 · Group frames and headers. Frames darken with size; header type scales with the band. */
     ctx.textBaseline = 'middle';
-    const pinned: (() => void)[] = [];
-    for (const i of shown) {
+    for (const i of groups) {
       const d = sk.depth[i];
-      const x = sx(m.x0(i));
-      const y = sy(m.y0(i));
-      const w = (m.x1(i) - m.x0(i)) * k;
-      const h = (m.y1(i) - m.y0(i)) * k;
+      const x0 = sx(m.x0(i));
+      const y0 = sy(m.y0(i));
+      const w = ww(i) * k;
+      const h = wh(i) * k;
+      const minDim = Math.min(w, h);
+      const hs = hdr(i) * k;
       const on = lit(i);
-      const n = sk.count[i];
-      const label = sk.label[i];
-
-      // A band: its title above its cards, no box.
       if (d === 1) {
-        const sh = strip(1, m.y1(i) - m.y0(i)) * k;
-        if (sh < 14) continue;
-        const ty = y + Math.max(0, sh - 26) + 12;
-        ctx.font = ts.font(16, 800);
+        // A band: its title in its header band, no frame.
+        const fs = Math.min(16, hs * 0.55);
+        if (fs < 8) continue;
+        const ty = y0 + hs / 2;
+        ctx.font = ts.font(fs, 800);
         ctx.fillStyle = theme.ink;
-        const title = ts.fit(label, w, 16, 800);
-        ctx.fillText(title, x, ty);
-        const sub = sk.sub[i];
-        if (sub) {
-          const tw = ts.width(title, 16, 800) + 10;
-          ctx.font = ts.font(13);
+        const title = ts.fit(sk.label[i], w, fs, 800);
+        ctx.fillText(title, x0, ty);
+        if (sk.sub[i]) {
+          const tw = ts.width(title, fs, 800) + fs * 0.6;
+          const ss = fs * 0.8;
+          ctx.font = ts.font(ss);
           ctx.fillStyle = theme.ink3;
-          ctx.fillText(ts.fit(sub, w - tw, 13), x + tw, ty + 1);
+          ctx.fillText(ts.fit(sk.sub[i], w - tw, ss), x0 + tw, ty + 1);
         }
         continue;
       }
-
-      // An open group: a header strip with its name, and its result count when there is room.
-      if (open[i]) {
-        const sh = strip(d, m.y1(i) - m.y0(i)) * k;
-        const card = d === 2;
-        const px = card ? 13 : 12;
-        const fw = card ? 500 : 400;
-        const need = Math.min(ts.width(label, px, fw), ts.width(label.slice(0, 9), px, fw));
-        let countText = n ? (card ? plural(n, 'result') : String(n)) : '';
-        if (countText && w - 26 - ts.width(countText, 11, 400, true) < ts.width(label, px, fw)) countText = n && card ? String(n) : '';
-        if (countText && w - 26 - ts.width(countText, 11, 400, true) < need) countText = '';
-        const room = w - 16 - (countText ? ts.width(countText, 11, 400, true) + 10 : 0);
-        if (sh < 14 || room < need) continue;
-        const home = y + (sh - 18) / 2;
-        const pin = STICKY_TOP + (d - 2) * 22;
-        const top = Math.min(Math.max(home, pin), y + h - 26);
-        const stuck = top > home + 1;
-        const left = Math.max(x + 8, 8);
-        const right = Math.min(x + w - 8, SW - 8);
-        if (right - left < need) continue;
-        const paint = () => {
-          const hh = stuck ? 20 : 18;
-          let cx = left;
-          if (stuck) {
-            ctx.fillStyle = theme.wellSoft;
-            ctx.globalAlpha = 0.95;
-            ctx.fillRect(left, top, right - left, hh);
-            ctx.globalAlpha = 1;
-            ctx.strokeStyle = theme.line;
-            ctx.lineWidth = 1;
-            ctx.strokeRect(left + 0.5, top + 0.5, right - left - 1, hh - 1);
-            cx += 6;
-          }
-          const avail = right - cx - (stuck ? 6 : 0) - (countText ? ts.width(countText, 11, 400, true) + 8 : 0);
-          const name = ts.fit(label, avail, px, fw);
-          ctx.font = ts.font(px, fw);
-          ctx.fillStyle = !on ? theme.ink4 : card ? theme.ink : theme.ink2;
-          ctx.fillText(name, cx, top + hh / 2);
-          const sub = sk.sub[i];
-          const nw = ts.width(name, px, fw);
-          if (card && sub && avail - nw > 140) {
-            ctx.font = ts.font(12);
-            ctx.fillStyle = theme.ink3;
-            ctx.fillText(ts.fit(sub, avail - nw - 8, 12), cx + nw + 8, top + hh / 2);
-          }
-          if (countText) {
-            ctx.font = ts.font(11, 400, true);
-            ctx.fillStyle = theme.ink3;
-            ctx.textAlign = 'right';
-            ctx.fillText(countText, right - (stuck ? 6 : 0), top + hh / 2);
-            ctx.textAlign = 'left';
-          }
-        };
-        if (stuck) pinned.push(paint);
-        else paint();
-        continue;
+      if (minDim < 8) continue;
+      if (minDim >= 20) {
+        const a = Math.min(0.5, 0.08 + (minDim / 700) * 0.5);
+        ctx.strokeStyle = `rgba(1,1,1,${a.toFixed(3)})`;
+        ctx.lineWidth = minDim > 300 ? 1.25 : 1;
+        ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
       }
-
-      ctx.globalAlpha = on ? 1 : 0.35;
-      const status = m.status(i);
-
-      // A result: a card once there is room for its title, otherwise its status marker.
-      if (status) {
-        const rows = Math.floor((h - 10) / 15);
-        if (w >= 84 && rows >= 1) {
-          glyph(ctx, status, x + 12, y + 12, 10, theme);
-          if (rows >= 2) {
-            if (w >= 110 && sk.sub[i]) {
-              ctx.font = ts.font(10.5, 400, true);
-              ctx.fillStyle = theme.ink3;
-              ctx.fillText(ts.fit(sk.sub[i], w - 30, 10.5, 400, true), x + 21, y + 12);
-            }
-            ctx.font = ts.font(12.5);
-            ctx.fillStyle = theme.ink;
-            ts.wrap(label, w - 14, rows - 1, 12.5).forEach((line, r) => ctx.fillText(line, x + 7, y + 28 + r * 15));
-          } else {
-            ctx.font = ts.font(12);
-            ctx.fillStyle = theme.ink;
-            ctx.fillText(ts.fit(label, w - 30, 12), x + 21, y + 12);
-          }
-        } else if (w >= 24 && h >= 24) glyph(ctx, status, x + 12, y + 13, 10, theme);
-        else glyph(ctx, status, x + w / 2, y + h / 2, Math.max(4, Math.min(10, Math.min(w, h) - 2)), theme);
-        ctx.globalAlpha = 1;
-        continue;
-      }
-
-      // A tile (an assumption, or a group folded at this zoom): its whole name or nothing.
-      const room = w - 14;
-      const rows = Math.floor((h - 8) / 15);
-      const folded = m.hasChildren(i);
-      const weight = folded ? 500 : 400;
-      const wraps = room >= ts.longestWord(label, 12, weight);
-      if (rows < 1 || !(wraps || room >= ts.width(label.slice(0, 8), 12, weight))) {
-        ctx.globalAlpha = 1;
-        continue;
-      }
-      const meta = folded ? [plural(m.childCount(i), 'kind'), n ? plural(n, 'result') : ''].filter(Boolean).join(' · ') : n ? plural(n, 'result') : '';
-      const needRows = wraps ? Math.ceil(ts.width(label, 12, weight) / room) : 1;
-      const metaRow = meta && rows > needRows && room >= ts.width(meta, 10.5, 400, true) ? 1 : 0;
-      const sub = !folded && sk.sub[i] && rows > needRows + metaRow ? sk.sub[i] : null;
-      const quiet = sk.kind[i] === KIND.empty || (sk.status[i] < 0 && n === 0);
-      ctx.font = ts.font(12, weight);
-      ctx.fillStyle = quiet ? theme.ink3 : theme.ink;
-      const lines = wraps ? ts.wrap(label, room, Math.max(1, rows - metaRow), 12, weight) : [ts.fit(label, room, 12, weight)];
-      lines.forEach((line, r) => ctx.fillText(line, x + 7, y + 11.5 + r * 15));
-      let ly = y + 11.5 + lines.length * 15 - 1;
-      if (metaRow) {
-        ctx.font = ts.font(10.5, 400, true);
+      const card = d === 2;
+      const fs = Math.min(card ? 13.5 : 12.5, hs * 0.66);
+      if (fs < 7.5 || w < 36) continue;
+      const pad = Math.max(4, fs * 0.45);
+      const n = sk.count[i];
+      const meta = w > 200 && n ? (card ? `${n} ${n === 1 ? 'result' : 'results'}` : String(n)) : '';
+      const ms = fs * 0.84;
+      const metaW = meta ? ts.width(meta, ms, 400, true) : 0;
+      const avail = w - 2 * pad - (metaW ? metaW + 10 : 0);
+      const weight = card ? 500 : 400;
+      ctx.globalAlpha = on ? 1 : 0.45;
+      ctx.font = ts.font(fs, weight);
+      ctx.fillStyle = card ? theme.ink : theme.ink2;
+      const label = ts.fit(sk.label[i], avail, fs, weight);
+      ctx.fillText(label, x0 + pad, y0 + hs / 2 + 0.5);
+      const lw = ts.width(label, fs, weight);
+      if (card && sk.sub[i] && avail - lw > 120) {
+        ctx.font = ts.font(fs * 0.9);
         ctx.fillStyle = theme.ink3;
-        ctx.fillText(ts.fit(meta, room, 10.5, 400, true), x + 7, ly);
-        ly += 13;
+        ctx.fillText(ts.fit(sk.sub[i], avail - lw - 8, fs * 0.9), x0 + pad + lw + 8, y0 + hs / 2 + 0.5);
       }
-      if (sub) {
-        ctx.font = ts.font(10.5, 400, true);
+      if (meta) {
+        ctx.font = ts.font(ms, 400, true);
         ctx.fillStyle = theme.ink3;
-        ctx.fillText(ts.fit(sub, room, 10.5, 400, true), x + 7, ly);
+        ctx.textAlign = 'right';
+        ctx.fillText(meta, x0 + w - pad, y0 + hs / 2 + 0.5);
+        ctx.textAlign = 'left';
       }
       ctx.globalAlpha = 1;
     }
 
-    /* The graph: straight lines between anchors. Edges whose ends fold into one tile vanish. */
+    /* 5 · Tile labels, once a tile can hold one. */
+    for (const i of tiles) {
+      const x = sx(m.x0(i));
+      const y = sy(m.y0(i));
+      const w = ww(i) * k;
+      const h = wh(i) * k;
+      const status = m.status(i);
+      if (w < (status ? 50 : 64) || h < 30) continue;
+      ctx.globalAlpha = lit(i) ? 1 : 0.35;
+      // Text never leaves its tile: a word longer than the tile is cut at its edge.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x + 2, y, w - 5, h);
+      ctx.clip();
+      const label = sk.label[i];
+      const rows = Math.floor((h - 10) / 15);
+      if (status) {
+        glyph(ctx, status, x + 11, y + 11, 10, theme);
+        if (w >= 110 && sk.sub[i]) {
+          ctx.font = ts.font(10.5, 400, true);
+          ctx.fillStyle = theme.ink2;
+          ctx.fillText(ts.fit(sk.sub[i], w - 30, 10.5, 400, true), x + 20, y + 11);
+        }
+        ctx.font = ts.font(12.5);
+        ctx.fillStyle = theme.ink;
+        ts.wrap(label, w - 14, Math.max(1, rows - 1), 12.5).forEach((line, r) => ctx.fillText(line, x + 7, y + 27 + r * 15));
+      } else {
+        const folded = m.hasChildren(i);
+        const weight = folded ? 500 : 400;
+        ctx.font = ts.font(12, weight);
+        ctx.fillStyle = theme.ink;
+        const n = sk.count[i];
+        const meta = folded ? `${m.childCount(i)} parts${n ? ` · ${n} results` : ''}` : n ? `${n} ${n === 1 ? 'result' : 'results'}` : '';
+        const metaRow = meta && rows >= 2 ? 1 : 0;
+        const lines = ts.wrap(label, w - 14, Math.max(1, rows - metaRow), 12, weight);
+        lines.forEach((line, r) => ctx.fillText(line, x + 7, y + 12 + r * 15));
+        if (metaRow) {
+          ctx.font = ts.font(10.5, 400, true);
+          ctx.fillStyle = theme.ink2;
+          ctx.fillText(ts.fit(meta, w - 14, 10.5, 400, true), x + 7, y + 12 + lines.length * 15);
+        }
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    /* 6 · Outlines: the selection (or the tile holding it) and the theorem-space groups echoing it. */
+    const outline = (i: number, color: string, width: number, dash: number[] = []) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.strokeRect(sx(m.x0(i)) + 0.5, sy(m.y0(i)) + 0.5, Math.max(1, ww(i) * k - 1), Math.max(1, wh(i) * k - 1));
+      ctx.setLineDash([]);
+    };
+    if (echo !== null) for (const i of groups) if (sk.refId[i] === echo && sk.id[i] !== echo) outline(i, theme.lineInk, 1, [4, 3]);
+
+    /* 7 · The graph: straight lines between anchors. Edges inside one tile vanish. */
     const anchor = (i: number): [number, number] => {
       const x0 = sx(m.x0(i));
       const y0 = sy(m.y0(i));
-      const w = (m.x1(i) - m.x0(i)) * k;
-      const h = (m.y1(i) - m.y0(i)) * k;
-      if (sk.status[i] >= 0) return w >= 24 && h >= 24 ? [x0 + 12, y0 + 12.5] : [x0 + w / 2, y0 + h / 2];
-      if (open[i]) return [x0 + Math.min(10, w / 2), y0 + Math.min(strip(sk.depth[i], m.y1(i) - m.y0(i)) * k, h) / 2];
+      const w = ww(i) * k;
+      const h = wh(i) * k;
+      if (m.hasChildren(i) && !aggregated(i, k)) return [x0 + Math.min(10, w / 2), y0 + Math.min(hdr(i) * k, h) / 2];
+      if (sk.status[i] >= 0 && w >= 50 && h >= 30) return [x0 + 11, y0 + 11];
       return [x0 + w / 2, y0 + h / 2];
     };
-    const css = (c: string) => (c.startsWith('var(') ? (c.includes('line-ink') ? theme.lineInk : theme.ink) : c);
-    const ringTile = ring !== null ? tileOf(ring, drawn) : -1;
+    const css = (c: string) => (c.includes('line-ink') ? theme.lineInk : theme.ink);
+    const ringTile = ring !== null ? tileOf(ring, k) : -1;
     const seen = new Set<string>();
     ctx.lineCap = 'round';
     for (const e of edges) {
-      const a = tileOf(e.a, drawn);
-      const b = tileOf(e.b, drawn);
-      if (a < 0 || b < 0 || a === b) continue;
+      const a = tileOf(e.a, k);
+      const b = tileOf(e.b, k);
+      if (a === b) continue;
       const key = `${e.kind}:${a}>${b}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -577,18 +568,19 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
       }
     }
     ctx.globalAlpha = 1;
-    // The selection's ring.
-    if (ringTile > 0 && sk.status[ringTile] >= 0) {
-      const [rx, ry] = anchor(ringTile);
-      ctx.strokeStyle = theme.ink;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(rx, ry, 8.5, 0, Math.PI * 2);
-      ctx.stroke();
+    if (selected !== null) {
+      const s = tileOf(selected, k);
+      outline(s, theme.ink, 1.6);
+      if (s === selected && sk.status[s] >= 0) {
+        const [rx, ry] = anchor(s);
+        ctx.strokeStyle = theme.ink;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(rx, ry, ww(s) * k >= 50 ? 8.5 : Math.max(4, Math.min(8.5, ww(s) * k)), 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
-
-    pinned.forEach((p) => p());
-  }, [m, lod, tileOf]);
+  }, [m, bucket, ww, wh, hdr, aggregated, tileOf]);
 
   const schedule = useCallback(() => {
     if (!frameReq.current) frameReq.current = requestAnimationFrame(draw);
@@ -604,6 +596,7 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
     const cv = canvas.current;
     if (!el || !cv) return;
     themeRef.current = readTheme();
+    colorsRef.current = bucketColors(themeRef.current);
     typeRef.current = new Typesetter(cv.getContext('2d')!, themeRef.current);
     // Webfonts measure differently from fallbacks: re-measure and redraw once they are ready.
     document.fonts?.ready.then(() => {
@@ -649,13 +642,13 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
     if (el && zoomRef.current) select(el).transition().duration(650).call(zoomRef.current.transform, target);
   }, []);
 
-  /** Move the camera to show a world box, never closer than a few times the fitted scale. */
+  /** Move the camera to show a world box, never closer than `maxFactor` times the fitted scale. */
   const frame = useCallback(
     (b: { x0: number; y0: number; x1: number; y1: number }, pad: number, maxFactor = 9) => {
       const { w, h } = sizeRef.current;
       const fitK = fitTransform(w, h).k;
-      const bw = Math.max(1, b.x1 - b.x0) * pad;
-      const bh = Math.max(1, b.y1 - b.y0) * pad;
+      const bw = Math.max(1e-6, b.x1 - b.x0) * pad;
+      const bh = Math.max(1e-6, b.y1 - b.y0) * pad;
       const k = Math.max(MIN_K, Math.min(fitK * maxFactor, MAX_K, Math.min(w / bw, (h - TOP) / bh)));
       const cx = (b.x0 + b.x1) / 2;
       const cy = (b.y0 + b.y1) / 2;
@@ -671,14 +664,15 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
     // Frame the selection together with everything its edges reach…
     const ends = edges.filter((e) => !e.faint && (e.a === flyTo.i || e.b === flyTo.i)).flatMap((e) => [e.a, e.b]);
     const bx = [flyTo.i, ...ends].map(rectOf).reduce((b, r) => ({ x0: Math.min(b.x0, r.x0), y0: Math.min(b.y0, r.y0), x1: Math.max(b.x1, r.x1), y1: Math.max(b.y1, r.y1) }));
-    // …unless that leaves the selection folded: then frame it alone, close enough to unfold it.
+    // …unless the selection would be too small to read there: then frame it alone, readable.
     const { w, h } = sizeRef.current;
     const fitK = fitTransform(w, h).k;
     const kBox = Math.min(fitK * 9, MAX_K, w / ((bx.x1 - bx.x0) * 1.15), (h - TOP) / ((bx.y1 - bx.y0) * 1.15));
-    let folded = false;
-    for (let p = m.sk.parent[flyTo.i]; p > 0 && m.sk.depth[p] > 2; p = m.sk.parent[p]) if (!opensAt(m, p, kBox)) folded = true;
     const own = rectOf(flyTo.i);
-    frame(folded ? { x0: own.x0 - 30, y0: own.y0 - 30, x1: own.x1 + 30, y1: own.y1 + 30 } : bx, 1.15, folded ? Infinity : 9);
+    const tiny = (own.x1 - own.x0) * kBox < 90 || (own.y1 - own.y0) * kBox < 40;
+    const pw = (own.x1 - own.x0) * 1.5;
+    const ph = (own.y1 - own.y0) * 1.5;
+    frame(tiny ? { x0: own.x0 - pw, y0: own.y0 - ph, x1: own.x1 + pw, y1: own.y1 + ph } : bx, 1.15, tiny ? Infinity : 9);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flyTo?.n, size.w > 0]);
 
@@ -689,29 +683,29 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
 
   /* ───────────────────────────── Hit testing ───────────────────────────── */
 
-  /** Deepest drawn node under a screen point. */
+  /** The node under a screen point: a group when on its header band, else the deepest tile. */
   const hit = useCallback(
     (px: number, py: number): number => {
       const t = tRef.current;
-      const { drawn, open } = lod(t.k);
       const wx = (px - t.x) / t.k;
       const wy = (py - t.y) / t.k;
       const inside = (i: number) => wx >= m.x0(i) && wx <= m.x1(i) && wy >= m.y0(i) && wy <= m.y1(i);
       let cur = 0;
       for (;;) {
+        if (cur > 0 && m.sk.depth[cur] > 1 && wy <= m.y0(cur) + hdr(cur)) return cur;
         let next = -1;
         for (let c = cur + 1; c < m.end[cur]; c = m.end[c]) {
-          if (drawn[c] && inside(c)) {
+          if (inside(c)) {
             next = c;
             break;
           }
         }
         if (next < 0) return cur > 0 && m.sk.depth[cur] > 1 ? cur : -1;
         cur = next;
-        if (!open[cur]) return cur;
+        if (!m.hasChildren(cur) || aggregated(cur, t.k)) return cur;
       }
     },
-    [m, lod],
+    [m, hdr, aggregated],
   );
 
   const local = (e: React.MouseEvent) => {
@@ -740,7 +734,7 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
         if (e.target !== canvas.current) return;
         const [x, y] = local(e);
         const i = hit(x, y);
-        if (i > 0) frame(rectOf(i), 1.1);
+        if (i > 0) frame(rectOf(i), 1.1, Infinity);
       }}
     >
       <canvas ref={canvas} className="absolute inset-0" role="img" aria-label="Map of the assumption space, the theorem space and the proof library" />
