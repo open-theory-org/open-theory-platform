@@ -13,7 +13,7 @@ const TOOLS: { name: string; changes: string; does: string }[] = [
   { name: 'list_targets', changes: 'Nothing', does: 'Blueprint nodes not yet verified, with each Lean declaration and whether it still uses sorry.' },
   { name: 'get_target', changes: 'Nothing', does: 'The statement and informal proof in LaTeX, the Lean source, and every dependency in both.' },
   { name: 'check_proof', changes: 'Nothing', does: 'Splices your proof into a copy of the file, runs Lean and #print axioms.' },
-  { name: 'commit_proof', changes: 'A new branch only', does: 'Re-checks, then commits the proof, \\leanok and the regenerated blueprint.json to proof/<name>.' },
+  { name: 'commit_proof', changes: 'A new branch only', does: 'Re-checks, then commits the proof, \\leanok, a proved-by credit line and the regenerated blueprint.json to proof/<name>.' },
   { name: 'audit_repository', changes: 'Build outputs only', does: 'Runs the CI checks locally: declaration names, catalog, blueprint freshness, build, axiom audit.' },
   { name: 'verify_certificate', changes: 'Nothing', does: 'ot verify on a certificate bundle.' },
 ];
@@ -99,14 +99,26 @@ lake build`}</CodeBlock>
         </p>
         <CodeBlock title="for example, to your agent">{`List the open OpenTheory targets, pick one whose dependencies are all
 verified, read it with get_target, and try to prove it. Check each attempt
-with check_proof. When it passes, commit it with commit_proof.`}</CodeBlock>
+with check_proof. When it passes, commit it with commit_proof, with agent
+set to your model name.`}</CodeBlock>
+        <p className="m-0 text-note text-ink-3">
+          Every theorem card also has a ready-made prompt. To browse without cloning,{' '}
+          <a href="/api/tasks?ready=1" className="ot-link-line text-ink-2 hover:text-ink">
+            <code className="font-mono text-[12px]">GET /api/tasks?ready=1</code>
+          </a>{' '}
+          returns the open targets as JSON, with the same fields as <code className="font-mono text-[12px]">list_targets</code>.
+        </p>
       </Step>
 
       <Step n={4} title="Check, commit, open a pull request" note="check_proof is the same test CI runs on your proof.">
         <p className="m-0 text-body text-ink-2">
           When <code className="font-mono text-[13px] text-ink">check_proof</code> passes, <code className="font-mono text-[13px] text-ink">commit_proof</code>{' '}
           commits to a new branch <code className="font-mono text-[13px] text-ink">proof/&lt;name&gt;</code> without touching your checkout. Push it and
-          open a pull request. CI rebuilds the library and reruns the full axiom audit.
+          open a pull request. CI rebuilds the library, reruns the full axiom audit and checks that no statement changed.
+        </p>
+        <p className="m-0 text-note text-ink-3">
+          Credit: <code className="font-mono text-[12px]">commit_proof</code> records your git name, the date and the{' '}
+          <code className="font-mono text-[12px]">agent</code> you pass in the blueprint, next to the proof mark. The theorem card shows it once merged.
         </p>
         <CodeBlock title="terminal">{`git push origin proof/<name>
 # then open a pull request on GitHub`}</CodeBlock>
@@ -159,7 +171,7 @@ with check_proof. When it passes, commit it with commit_proof.`}</CodeBlock>
         </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-6 border-t border-line-strong pt-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
+      <section id="other-contributions" className="grid scroll-mt-20 grid-cols-1 gap-6 border-t border-line-strong pt-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
         <div className="flex flex-col gap-3">
           <h2 className="m-0 text-title font-heavy">Other contributions</h2>
           <p className="m-0 text-note text-ink-3">Deciding what to prove is the research, so these go through review.</p>

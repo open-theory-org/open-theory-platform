@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { STATUS_META, StatusGlyph, cn } from '@/components/ui';
 import { MapCanvas, EDGE_STYLE, type OverlayEdge, type OverlayKind } from './MapCanvas';
 import { Inspector, type Selection } from './Inspector';
+import { FinderDialog, useFinder } from '@/components/finder/FinderDialog';
 import { indexTree, mapTree, pathTo, type TreeDatum } from '@/lib/trees';
 import { resultEdges } from '@/lib/dag';
 import {
@@ -50,6 +51,20 @@ export function MapView() {
   const [selection, setSelection] = useState<Selection | null>(initial);
   const [flyTo, setFlyTo] = useState<{ id: string; n: number } | null>(initial ? { id: initial.id, n: 1 } : null);
   const [showAll, setShowAll] = useState(false);
+  const finder = useFinder();
+  const { show: showFinder } = finder;
+
+  /* ⌘K / Ctrl+K opens the theorem finder from anywhere on the map. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        showFinder();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showFinder]);
 
   /** Select; `fly` moves the camera to it (used by search, the index and the inspector, not by clicks on the map). */
   const select = (s: Selection | null, fly = false) => {
@@ -98,7 +113,7 @@ export function MapView() {
   return (
     <div className={cn('grid h-full min-h-0 grid-cols-1', selection && 'xl:grid-cols-[minmax(0,1fr)_400px]')}>
       <section className="flex min-h-0 min-w-0 flex-col gap-3 px-4 pt-4 pb-5 lg:px-5">
-        <Toolbar onPick={(s) => select(s, true)} />
+        <Toolbar onPick={(s) => select(s, true)} onFind={(text) => finder.show({ text })} />
         <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-figure bg-well">
           <MapCanvas
             tree={TREE}
@@ -145,9 +160,17 @@ export function MapView() {
 
       {selection ? (
         <aside className="min-h-0 overflow-y-auto border-l border-line-strong bg-paper px-6 py-6 max-xl:fixed max-xl:inset-y-16 max-xl:right-0 max-xl:z-20 max-xl:w-[min(420px,100vw)]">
-          <Inspector selection={selection} onSelect={(s) => select(s, true)} onClose={() => setSelection(null)} />
+          <Inspector selection={selection} onSelect={(s) => select(s, true)} onClose={() => setSelection(null)} onFind={(id) => finder.show({ add: id })} />
         </aside>
       ) : null}
+
+      <FinderDialog
+        finder={finder}
+        onShowOnMap={(id) => {
+          finder.close();
+          select({ type: 'result', id }, true);
+        }}
+      />
     </div>
   );
 }
@@ -211,46 +234,84 @@ const SEARCHABLE = [
   ...PILLARS.map((p) => ({ sel: { type: 'pillar', id: p.id } as Selection, label: `${p.id} ${p.name}`, meta: 'Theorem family', status: null })),
 ];
 
-function Toolbar({ onPick }: { onPick: (s: Selection) => void }) {
+function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (text: string) => void }) {
   const [q, setQ] = useState('');
   const [help, setHelp] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const hits = q.trim()
-    ? SEARCHABLE.filter((x) => `${x.label} ${x.meta}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8)
-    : [];
+  const query = q.trim();
+  const hits = query ? SEARCHABLE.filter((x) => `${x.label} ${x.meta}`.toLowerCase().includes(query.toLowerCase())).slice(0, 7) : [];
   const pick = (s: Selection) => {
     onPick(s);
+    setQ('');
+    input.current?.blur();
+  };
+  const find = () => {
+    onFind(query);
     setQ('');
     input.current?.blur();
   };
 
   return (
     <div className="relative flex items-center gap-3">
-      <div className="relative w-full max-w-[460px]">
-        <input
-          ref={input}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && hits[0]) pick(hits[0].sel);
-            if (e.key === 'Escape') setQ('');
-          }}
-          placeholder="Search assumptions and results"
-          aria-label="Search assumptions and results"
-          className="h-11 w-full border border-transparent bg-well px-4 text-body text-ink placeholder:text-ink-3 focus:border-line-ink focus:outline-none"
-        />
-        {hits.length ? (
-          <ul className="absolute top-12 left-0 z-30 m-0 w-full list-none border border-line-strong bg-paper p-0">
-            {hits.map((h) => (
-              <li key={`${h.sel.type}:${h.sel.id}`}>
-                <button type="button" onClick={() => pick(h.sel)} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-well-soft">
-                  {h.status ? <StatusGlyph status={h.status} size={11} /> : <span className="block size-[11px] shrink-0 border border-line-ink" aria-hidden />}
-                  <span className="min-w-0 flex-1 truncate">{h.label}</span>
-                  <span className="truncate font-mono text-[11px] text-ink-3">{h.meta}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+      <div className="relative w-full max-w-[620px]">
+        <div className="flex h-11 items-stretch border border-transparent bg-well focus-within:border-line-ink">
+          <input
+            ref={input}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && hits[0]) pick(hits[0].sel);
+              else if (e.key === 'Enter' && query) find();
+              if (e.key === 'Escape') setQ('');
+            }}
+            placeholder="Search results and assumptions"
+            aria-label="Search results and assumptions"
+            /* The field's border shows focus; skip the global outline. */
+            style={{ outline: 'none' }}
+            className="min-w-0 flex-1 bg-transparent px-4 text-body text-ink placeholder:text-ink-3 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={find}
+            title="Describe your problem and find the theorems that hold there (⌘K)"
+            className="m-1 inline-flex shrink-0 items-center gap-2 bg-ink px-3.5 text-note font-medium text-paper transition-opacity duration-200 ease-ot hover:opacity-88"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+              <path d="M1 3.5h7M11 3.5h2M1 10.5h2M6 10.5h7" stroke="currentColor" strokeWidth="1.4" />
+              <circle cx="9.5" cy="3.5" r="1.6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+              <circle cx="4.5" cy="10.5" r="1.6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
+            <span className="max-sm:hidden">Find a theorem</span>
+            <kbd className="font-sans text-[11px] text-paper/55 max-md:hidden">⌘K</kbd>
+          </button>
+        </div>
+        {query ? (
+          <div className="absolute top-12 left-0 z-30 w-full border border-line-strong bg-paper">
+            {hits.length ? (
+              <ul className="m-0 list-none p-0">
+                {hits.map((h) => (
+                  <li key={`${h.sel.type}:${h.sel.id}`}>
+                    <button type="button" onClick={() => pick(h.sel)} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-well-soft">
+                      {h.status ? <StatusGlyph status={h.status} size={11} /> : <span className="block size-[11px] shrink-0 border border-line-ink" aria-hidden />}
+                      <span className="min-w-0 flex-1 truncate">{h.label}</span>
+                      <span className="truncate font-mono text-[11px] text-ink-3">{h.meta}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <button
+              type="button"
+              onClick={find}
+              className={cn('flex w-full items-center gap-2.5 px-4 py-3 text-left text-note text-ink-2 hover:bg-well-soft hover:text-ink', hits.length > 0 && 'border-t border-line-strong')}
+            >
+              <span aria-hidden>→</span>
+              <span className="min-w-0 flex-1 truncate">
+                Find theorems for “<span className="text-ink">{query}</span>”
+              </span>
+              <span className="text-[11px] text-ink-4">{hits.length ? '' : '↵'}</span>
+            </button>
+          </div>
         ) : null}
       </div>
       <button

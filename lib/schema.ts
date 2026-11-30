@@ -123,6 +123,19 @@ export interface FormalDeclaration {
   axioms?: string[];
   file?: string;
   line?: number;
+  /** Who completed the proof, from the `% proved-by:` line commit_proof writes into the blueprint. */
+  provedBy?: ProvedBy;
+}
+
+export interface ProvedBy {
+  /** git user.name of the committer. */
+  author: string;
+  /** GitHub login, when given. */
+  github?: string;
+  /** The agent named in commit_proof's `agent` argument, e.g. a model id. */
+  agent?: string;
+  /** YYYY-MM-DD. */
+  date: string;
 }
 
 /** Contract published by the Lean core repo's CI. See docs/lean-integration.md. */

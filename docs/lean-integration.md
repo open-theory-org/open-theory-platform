@@ -45,7 +45,8 @@ Any other axiom fails the core repo's CI. It must not be published as `verified`
       "status": "sorry",
       "axioms": ["propext", "sorryAx"],
       "file": "OpenTheory/Cyclic/Generalization.lean",
-      "line": 42
+      "line": 42,
+      "provedBy": { "author": "Ada Lovelace", "github": "ada", "agent": "claude-opus-5-5", "date": "2026-12-01" }
     }
   }
 }
@@ -53,6 +54,7 @@ Any other axiom fails the core repo's CI. It must not be published as `verified`
 
 - `declarations` is keyed by registry id. Ids missing from the registry are dropped by the sync script and reported.
 - `file` and `line` are relative to `source` at `commit`. The theorem card links straight to that line.
+- `provedBy` is optional. It comes from the `% proved-by: {json}` line that the core repo's `commit_proof` writes next to `\leanok`, and the theorem card shows it as credit.
 - A result shows as **Verified** only when its mathematical status is `proved` *and* its formal status is `verified`.
 
 ## Syncing

@@ -1,4 +1,4 @@
-// OpenTheory design system primitives. See docs/design-system.md and /design-system.
+// OpenTheory design system primitives. See docs/design-system.md.
 export { cn } from './cn';
 export { Dot, Brand } from './brand';
 export { Button, ButtonLink, buttonClass } from './button';

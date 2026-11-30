@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { Button, ButtonLink, Chip, StatusGlyph, StatusMark } from '@/components/ui';
 import { RichText, Tex } from '@/components/math/Tex';
+import { AgentBox } from '@/components/theorem/AgentBox';
 import {
   AXIS_IDS,
   FORMAL,
@@ -28,13 +29,24 @@ export type Selection = { type: 'assumption' | 'result' | 'pillar'; id: string }
 
 type Select = (s: Selection) => void;
 
-export function Inspector({ selection, onSelect, onClose }: { selection: Selection; onSelect: Select; onClose: () => void }) {
+export function Inspector({
+  selection,
+  onSelect,
+  onClose,
+  onFind,
+}: {
+  selection: Selection;
+  onSelect: Select;
+  onClose: () => void;
+  /** Open the theorem finder with this assumption in the setting. */
+  onFind?: (assumptionId: string) => void;
+}) {
   return (
     <div className="flex flex-col">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           {selection.type === 'result' ? <ResultPanel id={selection.id} onSelect={onSelect} /> : null}
-          {selection.type === 'assumption' ? <AssumptionPanel id={selection.id} onSelect={onSelect} /> : null}
+          {selection.type === 'assumption' ? <AssumptionPanel id={selection.id} onSelect={onSelect} onFind={onFind} /> : null}
           {selection.type === 'pillar' ? <PillarPanel id={selection.id as Pillar} onSelect={onSelect} /> : null}
         </div>
         <button
@@ -179,6 +191,7 @@ function ResultPanel({ id, onSelect }: { id: string; onSelect: Select }) {
           </Button>
         )}
       </div>
+      <AgentBox id={r.id} onOpen={(rid) => onSelect({ type: 'result', id: rid })} className="mb-5 p-4" />
 
       <Fold title="Assumptions" count={assumptions.length} open>
         <div className="flex flex-col gap-1">
@@ -226,7 +239,7 @@ function statusWord(r: Result) {
   return { definition: 'Definition', unexplored: 'Unexplored', conjectured: 'Conjectured', 'in-progress': 'In progress', proved: 'Proved', verified: 'Verified', refuted: 'Refuted' }[displayStatus(r)];
 }
 
-function AssumptionPanel({ id, onSelect }: { id: string; onSelect: Select }) {
+function AssumptionPanel({ id, onSelect, onFind }: { id: string; onSelect: Select; onFind?: (id: string) => void }) {
   const a = getAssumption(id);
   if (!a) return null;
   const path = assumptionPath(id).slice(0, -1);
@@ -258,6 +271,13 @@ function AssumptionPanel({ id, onSelect }: { id: string; onSelect: Select }) {
             </Chip>
           ))}
           {stage ? <Chip tone="ink">Stage {stage.id}</Chip> : null}
+        </div>
+      ) : null}
+      {onFind ? (
+        <div className="pb-5">
+          <Button variant="outline" size="sm" arrow onClick={() => onFind(id)}>
+            Find theorems for this setting
+          </Button>
         </div>
       ) : null}
       <Fold title="Applies here" count={covering.length} open>

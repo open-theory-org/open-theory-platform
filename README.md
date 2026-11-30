@@ -6,10 +6,9 @@ Proofs live in a separate Lean 4 core repository. This site reads the formal sta
 
 ## Views
 
-- **Map** (`/`): one D3 treemap with the assumption space on top and the theorem space (T1–T6 as columns) in a band below, and the proof graph drawn on it. Pan and zoom freely; labels appear as blocks grow. Select a result to draw what it assumes and depends on. Select an assumption to draw every result that applies to it.
+- **Map** (`/`): one D3 treemap with the assumption space on top and the theorem space (T1–T6 as columns) in a band below, and the proof graph drawn on it. Pan and zoom freely; labels appear as blocks grow. Select a result to draw what it assumes and depends on. Select an assumption to draw every result that applies to it. The search bar finds any result or assumption by name; its **Find a theorem** popup lets you describe your problem (in words, or by picking assumptions on the six axes) and lists the results whose hypotheses it satisfies, then nearby results with what each one is missing.
 - **Open problems** (`/problems`): three views of what is still open. **Targets** lists open results and their unproved prerequisites. **Matrix** shows research stages × T1–T6. **Timeline** shows stages, milestones and the cited literature.
 - **Theorem cards** (`/theorems/[id]`): assumptions, statement, dependencies, generalization path, literature and Lean status.
-- **Design system** (`/design-system`): the living style guide.
 
 ## Develop
 

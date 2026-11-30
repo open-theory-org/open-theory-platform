@@ -1,4 +1,4 @@
-import { allResults, assumptionPath, displayStatus, getAssumption, isAncestorOrSelf, type DisplayStatus } from './registry';
+import { allAssumptions, allResults, assumptionPath, displayStatus, getAssumption, isAncestorOrSelf, type DisplayStatus } from './registry';
 import type { Result } from './schema';
 
 /**
@@ -96,10 +96,79 @@ export function findTheorems(setting: string[]): { applies: Match[]; nearby: Mat
   return { applies, nearby };
 }
 
+/* ─────────────────────── Describing a setting in words ─────────────────────── */
+
+const STOP = new Set(
+  'a an the of for in on with and or to by via from into using use used trained train training learn learning learned model models data dataset task problem setting my our we is are be that which where when it its over under than then as at network networks net nets neural loss losses regime samples sample'.split(
+    ' ',
+  ),
+);
+
+function words(s: string): string[] {
+  return s
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w && !STOP.has(w));
+}
+
+/** Two words match when they are equal, or one starts the other and the shorter has 4+ letters ("transformers" ~ "transformer"). */
+function same(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [short, long] = a.length < b.length ? [a, b] : [b, a];
+  return short.length >= 4 && long.startsWith(short);
+}
+
+const VOCAB = allAssumptions()
+  .filter((a) => a.depth > 0)
+  .map((a) => ({ id: a.id, name: words(a.name), extra: words(a.key) }));
+
+/** Assumptions that match a phrase, best first. */
+function rank(phrase: string[]): { id: string; score: number; cover: number }[] {
+  return VOCAB.map((v) => {
+    const hit = phrase.filter((w) => v.name.some((n) => same(w, n)) || v.extra.some((n) => same(w, n)));
+    const cover = v.name.length ? v.name.filter((n) => phrase.some((w) => same(w, n))).length / v.name.length : 0;
+    return { id: v.id, score: hit.length, cover };
+  })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || b.cover - a.cover || b.id.split('.').length - a.id.split('.').length);
+}
+
+/**
+ * Read a plain description ("modular addition, two-layer MLP with quadratic activation, trained by gradient descent")
+ * and propose assumptions. Each clause (split on commas, "with", "and", "by"…) is matched greedily: take the
+ * assumption that explains most of its words, drop those words, repeat. Other close matches are offered as alternatives.
+ */
+export function readDescription(text: string): { recognised: string[]; alternatives: string[] } {
+  const clauses = text
+    .split(/[,;\n]|\s(?:with|and|on|by|using|via|under|trained|from|in)\s/i)
+    .map(words)
+    .filter((c) => c.length);
+  let recognised: string[] = [];
+  const alternatives = new Set<string>();
+  clauses.forEach((clause) => {
+    let rest = clause;
+    for (let round = 0; rest.length && round < 4; round++) {
+      const ranked = rank(rest);
+      const best = ranked[0];
+      /* The match must explain at least half of what is left, or the clause is too vague to commit to. */
+      const take = best && best.score / rest.length >= 0.5 ? best : null;
+      if (round === 0) ranked.slice(take ? 1 : 0, 4).forEach((x) => alternatives.add(x.id));
+      if (!take) break;
+      /* Keep the stronger assumption when the clause also names a weaker one on the same line ("gaussian init"). */
+      if (!recognised.some((s) => isAncestorOrSelf(take.id, s))) recognised = addToSetting(recognised, take.id);
+      const v = VOCAB.find((x) => x.id === take.id)!;
+      rest = rest.filter((w) => !v.name.some((n) => same(w, n)) && !v.extra.some((n) => same(w, n)));
+    }
+  });
+  recognised.forEach((id) => alternatives.delete(id));
+  return { recognised, alternatives: [...alternatives].filter((id) => !recognised.some((s) => isAncestorOrSelf(id, s))).slice(0, 10) };
+}
+
 /** Worked examples drawn from the registry, to show what a setting looks like. */
-export const PRESETS: { label: string; setting: string[] }[] = [
+export const PRESETS: { label: string; text: string; setting: string[] }[] = [
   {
     label: 'Grokking modular addition',
+    text: 'modular addition mod 97, partial table, two-layer MLP with quadratic activation, gradient descent, cross-entropy',
     setting: [
       'task.alg.group.finite.abelian.cyclic.prime.modadd97',
       'sampling.coverage.partial',
@@ -111,16 +180,22 @@ export const PRESETS: { label: string; setting: string[] }[] = [
   },
   {
     label: 'Infinite-width deep networks',
+    text: 'deep MLP in the NTK regime, infinite width, gradient flow from gaussian init',
     setting: ['architecture.family.mlp.deep', 'architecture.param.ntk', 'architecture.scale.infinite', 'algorithm.optimizer.flow', 'algorithm.init.gaussian'],
   },
   {
     label: 'Linear classifier, separable data',
+    text: 'linearly separable data, iid samples, linear classifier, gradient descent, logistic loss',
     setting: ['task.geometric.separable', 'sampling.dependence.iid', 'architecture.family.linear', 'algorithm.optimizer.gd', 'objective.prediction.logistic'],
   },
 ];
 
-PRESETS.forEach((p) =>
+/* Each example's words must read back as exactly its setting, so the examples also test the reader. */
+PRESETS.forEach((p) => {
   p.setting.forEach((id) => {
     if (!getAssumption(id)) throw new Error(`Finder preset "${p.label}": unknown assumption "${id}"`);
-  }),
-);
+  });
+  const read = readDescription(p.text).recognised;
+  if (read.length !== p.setting.length || !p.setting.every((id) => read.includes(id)))
+    throw new Error(`Finder preset "${p.label}" reads as [${read.join(', ')}], expected [${p.setting.join(', ')}]`);
+});

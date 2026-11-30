@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { ButtonLink, Chip, CodeBlock, StatusGlyph, StatusMark } from '@/components/ui';
 import { RichText, Tex } from '@/components/math/Tex';
+import { AgentBox } from '@/components/theorem/AgentBox';
 import {
   AXIS_IDS,
   FORMAL,
@@ -240,6 +241,8 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
       </div>
 
       <aside className="flex flex-col gap-6 xl:sticky xl:top-20 xl:self-start">
+        <AgentBox id={r.id} />
+
         <div className="flex flex-col gap-4 bg-well p-5">
           <p className="m-0 text-note font-medium">Lean 4</p>
           <div className="flex flex-col gap-1">
@@ -250,6 +253,23 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
             <span className="text-note text-ink-3">Formal status</span>
             <span className="text-note">{FORMAL_LABEL[fs]}</span>
           </div>
+          {decl?.provedBy ? (
+            <div className="flex flex-col gap-1">
+              <span className="text-note text-ink-3">Proved by</span>
+              <span className="text-note">
+                {decl.provedBy.github ? (
+                  <a href={`https://github.com/${encodeURIComponent(decl.provedBy.github)}`} target="_blank" rel="noreferrer" className="ot-link-line hover:text-ink">
+                    {decl.provedBy.author}
+                  </a>
+                ) : (
+                  decl.provedBy.author
+                )}
+                {decl.provedBy.agent ? <span className="text-ink-3"> with </span> : null}
+                {decl.provedBy.agent ? <span className="font-mono text-[12px]">{decl.provedBy.agent}</span> : null}
+              </span>
+              <span className="font-mono text-[12px] text-ink-3">{decl.provedBy.date}</span>
+            </div>
+          ) : null}
           {decl ? (
             <CodeBlock title="#print axioms" className="bg-paper">
               {decl.axioms?.length ? decl.axioms.join('\n') : '-- none reported'}

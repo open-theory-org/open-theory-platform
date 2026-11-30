@@ -20,12 +20,6 @@ export function SiteFooter() {
               {item.label}
             </Link>
           ))}
-          <Link href="/design-system" className="ot-link-line w-fit hover:text-ink">
-            Design system
-          </Link>
-          <a href="/api/registry" className="ot-link-line w-fit hover:text-ink">
-            Registry JSON
-          </a>
         </nav>
       </div>
     </footer>

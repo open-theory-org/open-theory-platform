@@ -47,7 +47,11 @@ for (const [id, d] of Object.entries(data.declarations)) {
     console.error(`Invalid entry for ${id}: ${JSON.stringify(d)}`);
     process.exit(1);
   }
-  declarations[id] = { decl: d.decl, status: d.status, axioms: d.axioms ?? [], file: d.file, line: d.line };
+  const by = d.provedBy;
+  const provedBy = by && typeof by.author === 'string' && typeof by.date === 'string'
+    ? { author: by.author, github: by.github, agent: by.agent, date: by.date }
+    : undefined;
+  declarations[id] = { decl: d.decl, status: d.status, axioms: d.axioms ?? [], file: d.file, line: d.line, provedBy };
 }
 
 const file = {

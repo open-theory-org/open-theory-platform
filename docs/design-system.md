@@ -2,7 +2,7 @@
 
 The platform uses the visual language of [open-theory.org](https://open-theory.org) (source: `open-theory-website/src/index.css`). Every brand value below is taken from the live site. The only additions are what the platform needs and the website doesn't: status colours, code blocks and controls for dense views.
 
-The living reference is the `/design-system` route (`app/(site)/design-system/page.tsx`). Tokens are defined in `app/globals.css`. Components are in `components/ui` and imported from `@/components/ui`.
+Tokens are defined in `app/globals.css`. Components are in `components/ui` and imported from `@/components/ui`.
 
 ## Principles
 
