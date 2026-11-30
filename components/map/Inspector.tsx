@@ -224,7 +224,7 @@ function ResultPanel({ id, onSelect }: { id: string; onSelect: Select }) {
             {r.literature.map((c, i) => (
               <p key={i} className="m-0 text-note text-ink-2">
                 {c.authors} ({c.year}). <span className="text-ink">{c.title}</span>
-                {c.venue ? `. ${c.venue}` : ''}. <span className="text-ink-3">{c.role === 'proof' ? 'Proof.' : 'Evidence only.'}</span>
+                {c.venue ? `. ${c.venue}` : ''}. <span className="text-ink-3">{c.role === 'proof' ? 'Proof.' : c.role === 'background' ? 'Background.' : 'Evidence only.'}</span>
               </p>
             ))}
           </div>

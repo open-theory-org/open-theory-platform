@@ -128,8 +128,13 @@ export function ResearchMatrix() {
             <div className="flex flex-col gap-2 border-t border-line-strong pt-4 text-note text-ink-3">
               <p className="m-0 text-body text-ink-2">No target registered for this cell.</p>
               <p className="m-0">
-                Add an entry to <code className="font-mono text-[12px]">content/results.ts</code> with pillar {openPillar.id} and a task assumption inside{' '}
-                <code className="font-mono text-[12px]">{openStage.region}</code>.
+                Add a theorem card to <code className="font-mono text-[12px]">atlas/theorems</code> in the core repo with pillar {openPillar.id}
+                {openStage.region ? (
+                  <>
+                    {' '}and a region inside <code className="font-mono text-[12px]">{openStage.region}</code>
+                  </>
+                ) : null}
+                .
               </p>
             </div>
           )}

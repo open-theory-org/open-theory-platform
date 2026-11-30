@@ -16,7 +16,6 @@ export const PROGRAMME_PROBLEMS: ProgrammeProblem[] = [
     question: 'When do T1–T5 guarantees for component tasks imply guarantees for their composition, and with what loss in constants?',
     why: 'Understanding two elementary problems does not automatically explain their composition; composition needs its own theorems.',
     pillars: ['T6'],
-    regions: ['task.compositional'],
   },
   {
     id: 'OP.003',
@@ -32,7 +31,7 @@ export const PROGRAMME_PROBLEMS: ProgrammeProblem[] = [
     question: 'For which structured task family can we prove matching upper and lower bounds for gradient-trained networks?',
     why: 'A family is understood when upper bounds (T4) meet lower bounds (T5); qualitative explanations are not enough.',
     pillars: ['T4', 'T5'],
-    regions: ['task.alg.group.finite.abelian.cyclic.prime'],
+    regions: ['task.instances.modular-addition'],
   },
   {
     id: 'OP.005',

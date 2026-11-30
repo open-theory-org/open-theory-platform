@@ -1,66 +1,50 @@
 # Lean integration
 
-Proofs live in a separate Lean 4 repository (the *core repo*). This platform never runs Lean. It reads one JSON file that the core repo's CI publishes, and shows each result's formal status next to its mathematical status.
+Proofs live in the Lean 4 core repository, [open-theory-org/open-theory](https://github.com/open-theory-org/open-theory). This platform never runs Lean. It reads the core's **atlas** and its checked blueprint export, and draws them.
 
 ```
-core repo (Lean 4 + Mathlib)                     this repo
-────────────────────────────                     ─────────
-lake build                                       content/results.ts      (ids, statements, assumptions)
-#print axioms per registry id    ── JSON ──▶     content/formal/status.json
-publish opentheory-formal.json                   npm run sync:formal  →  build  →  site
+core repo (Lean 4 + Mathlib)                          this repo
+────────────────────────────                          ─────────
+atlas/assumptions/<axis>/*.md      ┐
+atlas/assumptions/<axis>/generated │                  npm run sync:atlas
+atlas/instances/*.md               ├── git clone ──▶    → content/atlas.json          (assumption tree, theorems)
+atlas/theorems/*.md                │                    → content/formal/status.json  (Lean status, opentheory.formal/v1)
+blueprint/blueprint.json           │                  npm run build  →  site
+blueprint/src/references.bib       ┘
 ```
 
-## Shared ids
+The core's CI checks every input: `tests/regression/check_atlas.py` checks the cards and their Lean names, `blueprint/export_blueprint.py --check` checks `blueprint.json`, and `audit_axioms.lean` checks the axioms of every blueprint declaration. The sync reads committed files only, so what the map shows is what that CI checked.
 
-Every registry result has a permanent id (`ALG.ZP.T4.001`) and a planned Lean declaration (`lean.decl`). The core repo tags each declaration with its registry id. A simple convention is a docstring line:
+## What the sync reads
 
-```lean
-/-- @[opentheory ALG.ZP.T4.001] Generalization of modular addition. -/
-theorem OpenTheory.Cyclic.generalization ... := by
-  sorry
-```
-
-The core repo's CI collects these tags, runs `#print axioms` on each declaration, and classifies it as follows:
-
-| Status | Meaning |
+| Core file | Becomes |
 |---|---|
-| `statement` | The statement elaborates; the proof is a placeholder or `admit`. |
-| `sorry` | The proof term depends on `sorryAx`. |
-| `verified` | The proof elaborates, does not use `sorryAx`, and depends only on `propext`, `Classical.choice` and `Quot.sound`. |
+| `atlas/assumptions/<axis>/<id>.md` | An assumption at `<axis>.<family>.<id>`, named by the card's title. `reuses = ["Mathlib: …"]` fills its Mathlib names. |
+| `atlas/assumptions/<axis>/generated/*.toml` | One tile per generated family at `<axis>.generated.<source>.<family>`, as in the core's `map.md`. |
+| `atlas/instances/<id>.md` | An instance at `task.instances.<id>`. |
+| `atlas/theorems/<id>.md` | A result with id `<id>`, its `pillar`, its `region` as assumptions and its first Lean name as `lean.decl`. |
+| `blueprint/blueprint.json` | A theorem's informal proof sketch (from its `blueprint` label), and its dependencies: the other atlas theorems its blueprint node uses, through any chain of lemmas. |
+| `blueprint/src/references.bib` | Literature. `formalizes` is shown as the proof source; `background` and `implements` as background. |
 
-Any other axiom fails the core repo's CI. It must not be published as `verified`.
+Theorem status:
 
-## The contract: `opentheory.formal/v1`
+| Card `status` | Mathematical status | Formal status |
+|---|---|---|
+| `proved` | proved | `verified`: the core's axiom audit fails a proved declaration that uses `sorryAx` or any axiom beyond `propext`, `Classical.choice` and `Quot.sound` |
+| `sorry` | in progress | `sorry` |
+| `open` | conjectured | `statement` if it names a Lean declaration |
+| `published` | proved (in a paper) | none |
 
-```json
-{
-  "schema": "opentheory.formal/v1",
-  "source": "https://github.com/<org>/<lean-core-repo>",
-  "commit": "a5b8ef2…",
-  "toolchain": "leanprover/lean4:v4.x.y",
-  "generatedAt": "2026-12-01T10:00:00Z",
-  "declarations": {
-    "ALG.ZP.T4.001": {
-      "decl": "OpenTheory.Cyclic.generalization",
-      "status": "sorry",
-      "axioms": ["propext", "sorryAx"],
-      "file": "OpenTheory/Cyclic/Generalization.lean",
-      "line": 42,
-      "provedBy": { "author": "Ada Lovelace", "github": "ada", "agent": "claude-opus-5-5", "date": "2026-12-01" }
-    }
-  }
-}
-```
+`content/formal/status.json` follows the `opentheory.formal/v1` contract (`lib/schema.ts`, `FormalStatusFile`). `source` and `commit` name the core commit the map was built from. The header shows that commit, and each theorem card links to its declaration at that commit when the sync finds exactly one matching definition in `formal/`.
 
-- `declarations` is keyed by registry id. Ids missing from the registry are dropped by the sync script and reported.
-- `file` and `line` are relative to `source` at `commit`. The theorem card links straight to that line.
-- `provedBy` is optional. It comes from the `% proved-by: {json}` line that the core repo's `commit_proof` writes next to `\leanok`, and the theorem card shows it as credit.
-- A result shows as **Verified** only when its mathematical status is `proved` *and* its formal status is `verified`.
-
-## Syncing
+## Running it
 
 ```bash
-OPENTHEORY_FORMAL_URL=<raw URL of opentheory-formal.json> npm run sync:formal
+npm run sync:atlas                                   # clone the core at main
+OPENTHEORY_CORE=../open-theory npm run sync:atlas    # a local checkout's committed HEAD
+OPENTHEORY_CORE=../open-theory OPENTHEORY_REF=worktree npm run sync:atlas   # uncommitted files: local preview only
 ```
 
-This rewrites `content/formal/status.json`. Commit the file, or run the sync in this repo's CI before `npm run build`. Until the first sync, `source` is `null` and the header reads "Lean core not linked".
+The sync fails, and leaves the files as they were, when a card names an unknown primitive, blueprint label or reference, or when the core has no atlas at that commit.
+
+The `Sync atlas` workflow (`.github/workflows/sync-atlas.yml`) runs the sync every hour, on demand, or on a `repository_dispatch` of type `atlas-updated`. It builds the site and commits the two files when they change, and the push redeploys the platform.

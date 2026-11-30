@@ -1,0 +1,2849 @@
+{
+ "schema": "opentheory.atlas/v1",
+ "source": "https://github.com/open-theory-org/open-theory",
+ "commit": "581b5da8a46b46440abeef5e1bafefd28aaab665",
+ "committedAt": "2026-11-30T23:01:16Z",
+ "assumptions": [
+  {
+   "key": "task",
+   "name": "Task structure",
+   "summary": "Properties of the input/output spaces, the target map and the target family.",
+   "children": [
+    {
+     "key": "algebra",
+     "name": "Algebra",
+     "children": [
+      {
+       "key": "group-law",
+       "name": "Group law",
+       "summary": "The target is `(a, b) ↦ a + b`: modular addition and its relatives. In a commutative group it is an additive morphism.",
+       "lean": [
+        "OpenTheory.Assumptions.Task.GroupLaw"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "computation",
+     "name": "Computation",
+     "children": [
+      {
+       "key": "computable",
+       "name": "Computable target",
+       "summary": "`f` is computable on `Primcodable` types.",
+       "mathlib": [
+        "Computable"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsComputable"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "dfa-recognizable",
+       "name": "Regular language",
+       "summary": "A Boolean target on words is the indicator of a language accepted by a finite automaton.",
+       "mathlib": [
+        "DFA, Language"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.RecognizedByDFA"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "dependence",
+     "name": "Dependence",
+     "children": [
+      {
+       "key": "factors-through",
+       "name": "Factorization through a feature",
+       "summary": "`f = g ∘ h` for a given feature map `h`: respecting the kernel of `h`.",
+       "lean": [
+        "OpenTheory.Assumptions.Task.FactorsThrough"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "hierarchical-composition",
+       "name": "Hölder hierarchical composition",
+       "summary": "The class of Schmidt-Hieber: iterated `composed-of` with each component depending on few inputs and Hölder. Needs a dependent chain of dimensions.",
+       "status": "planned"
+      },
+      {
+       "key": "junta",
+       "name": "Junta (sparse dependence)",
+       "summary": "`f` depends only on the coordinates in `J`.",
+       "lean": [
+        "OpenTheory.Assumptions.Task.Junta"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "multi-index",
+       "name": "Multi-index model",
+       "summary": "`f` factors through `k` linear features.",
+       "mathlib": [
+        "ContinuousLinearMap"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.MultiIndex"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "dictionary",
+     "name": "Dictionary",
+     "children": [
+      {
+       "key": "fourier-sparse",
+       "name": "Fourier-sparse on a group",
+       "summary": "A combination of at most `k` characters.",
+       "mathlib": [
+        "AddChar"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.FourierSparse"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "polynomial-degree",
+       "name": "Low-degree polynomial",
+       "summary": "A real polynomial of total degree at most `k`.",
+       "mathlib": [
+        "MvPolynomial.totalDegree"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.PolynomialDegree"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "generator",
+     "name": "Generator",
+     "children": [
+      {
+       "key": "composed-of",
+       "name": "Composition of two primitives",
+       "summary": "`f = g ∘ h` with `P g` and `Q h` for any two primitives `P`, `Q`. Hierarchies are iterated compositions.",
+       "lean": [
+        "OpenTheory.Assumptions.Task.ComposedOf"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "sparse",
+       "name": "Dictionary: sparse combination of atoms",
+       "summary": "`f` is a linear combination of at most `k` atoms of a dictionary `D`: Fourier, polynomial, wavelet or any other basis.",
+       "mathlib": [
+        "Submodule.span"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.Sparse"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "is-hom",
+       "name": "Morphism of a Mathlib category",
+       "summary": "`f` is a map of a Mathlib morphism type `F` (`X →+ Y`, `X →ₗ[R] Y`, `X →o Y`, `C(X, Y)`, `X →[M] Y`, `G →g G'`, …). One primitive for every algebraic, order, topological and combinatorial structure Mathlib defines.",
+       "mathlib": [
+        "FunLike"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsHom"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "respects",
+       "name": "Quotient: constant on the classes of a relation",
+       "summary": "`f` is constant on the classes of a `Setoid`, so it descends to the quotient. Invariance, juntas and factorization are instances.",
+       "mathlib": [
+        "Setoid, Setoid.ker, MulAction.orbitRel"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.Respects"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "instances",
+     "name": "Instances",
+     "children": [
+      {
+       "key": "mnist",
+       "name": "MNIST digits",
+       "summary": "Handwritten digits. Task and population structure unknown; IID sampling of the test split is assumption A1.\n\nFixes sampling: iid.",
+       "instance": true
+      },
+      {
+       "key": "modular-addition",
+       "name": "Modular addition",
+       "summary": "Pairs in `ZMod p`, uniform, label `a + b`, `n` distinct training pairs: the family behind grokking. The target is a morphism of abelian groups.\n\nFixes task: deterministic, group-law, add-hom, equivariant, invariant; population: uniform; sampling: without-replacement.",
+       "lean": [
+        "OpenTheory.Assumptions.Instances.ModularAddition.target",
+        "OpenTheory.Assumptions.Instances.ModularAddition.task",
+        "OpenTheory.Assumptions.Instances.ModularAddition.region"
+       ],
+       "instance": true
+      },
+      {
+       "key": "sparse-parity",
+       "name": "Sparse parity",
+       "summary": "`d` uniform bits, label the parity of the bits in `J`, IID: a linear functional over `𝔽₂` and a junta.\n\nFixes task: deterministic, junta, add-hom, factors-through; population: uniform; sampling: iid.",
+       "lean": [
+        "OpenTheory.Assumptions.Instances.Parity.target",
+        "OpenTheory.Assumptions.Instances.Parity.task",
+        "OpenTheory.Assumptions.Instances.Parity.region"
+       ],
+       "instance": true
+      },
+      {
+       "key": "xor",
+       "name": "XOR",
+       "summary": "Sparse parity with `d = 2` and `J` both bits.\n\nFixes task: deterministic, junta, add-hom, factors-through; population: uniform; sampling: iid.",
+       "lean": [
+        "OpenTheory.Assumptions.Instances.Parity.xor"
+       ],
+       "instance": true
+      }
+     ]
+    },
+    {
+     "key": "morphism",
+     "name": "Morphism",
+     "children": [
+      {
+       "key": "add-hom",
+       "name": "Additive morphism",
+       "summary": "`f : X →+ Y`.",
+       "mathlib": [
+        "AddMonoidHom"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsAddHom"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "continuous",
+       "name": "Continuous map",
+       "summary": "`f : C(X, Y)`.",
+       "mathlib": [
+        "ContinuousMap"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsContinuous"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "equivariant-hom",
+       "name": "Equivariant map",
+       "summary": "`f : X →[M] Y`.",
+       "mathlib": [
+        "MulActionHom"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsEquivariantHom"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "graph-hom",
+       "name": "Graph morphism",
+       "summary": "`f` sends edges of `G` to edges of `G'`.",
+       "mathlib": [
+        "SimpleGraph.Hom"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsGraphHom"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "lattice-hom",
+       "name": "Lattice morphism",
+       "summary": "`f` preserves `⊔` and `⊓`.",
+       "mathlib": [
+        "LatticeHom"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsLatticeHom"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "linear-map",
+       "name": "Linear map",
+       "summary": "`f : X →ₗ[R] Y`.",
+       "mathlib": [
+        "LinearMap"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsLinear"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "monoid-hom",
+       "name": "Monoid morphism",
+       "summary": "`f : X →* Y`.",
+       "mathlib": [
+        "MonoidHom"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsMonoidHom"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "order-hom",
+       "name": "Monotone map",
+       "summary": "`f : X →o Y`.",
+       "mathlib": [
+        "OrderHom"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsOrderHom"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "ring-hom",
+       "name": "Ring morphism",
+       "summary": "`f : X →+* Y`.",
+       "mathlib": [
+        "RingHom"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsRingHom"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "noise",
+     "name": "Noise",
+     "children": [
+      {
+       "key": "additive-noise",
+       "name": "Additive noise",
+       "summary": "The label is `f x + ξ`, `ξ` independent of `x`. `RidgeRisk.LabelNoise` is the centred, variance-bounded version of the ridge theorems.",
+       "mathlib": [
+        "Measure.map"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.AdditiveNoise",
+        "OpenTheory.RidgeRisk.LabelNoise"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "kernel-invariant",
+       "name": "Invariant label law",
+       "summary": "`κ (g · x) = κ x`.",
+       "lean": [
+        "OpenTheory.Assumptions.Task.KernelInvariant"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "kernel-factors-through",
+       "name": "Label law through a statistic",
+       "summary": "The label law depends on the input only through `h x`: `h` is sufficient.",
+       "lean": [
+        "OpenTheory.Assumptions.Task.KernelFactorsThrough"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "latent-composition",
+       "name": "Latent composition",
+       "summary": "The label is produced through a latent variable: `κ = κ₂ ∘ₖ κ₁`. The stochastic version of `composed-of`.",
+       "mathlib": [
+        "Kernel.comp"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.LatentComposition"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "no-signal",
+       "name": "No signal",
+       "summary": "The label law does not depend on the input: the null task against which learning is measured.",
+       "mathlib": [
+        "Kernel.const"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.NoSignal"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "deterministic",
+       "name": "Noiseless target",
+       "summary": "The label is `f x`.",
+       "mathlib": [
+        "Measure.dirac"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.Deterministic"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "symmetric-label-noise",
+       "name": "Symmetric label noise",
+       "summary": "The clean label with probability `1 - η`, a uniform label otherwise.",
+       "mathlib": [
+        "uniformOn"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.SymmetricLabelNoise"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "regularity",
+     "name": "Regularity",
+     "children": [
+      {
+       "key": "analytic",
+       "name": "Analytic target",
+       "summary": "Real-analytic everywhere.",
+       "mathlib": [
+        "AnalyticOnNhd"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.Analytic"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "holder",
+       "name": "Hölder target",
+       "summary": "`edist (f x) (f y) ≤ C · edist x y ^ r`.",
+       "mathlib": [
+        "HolderWith"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.Holder"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "isometric",
+       "name": "Isometric target",
+       "summary": "`f` preserves distances.",
+       "mathlib": [
+        "Isometry"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.IsometricTarget"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "lipschitz",
+       "name": "Lipschitz target",
+       "summary": "`edist (f x) (f y) ≤ L · edist x y`.",
+       "mathlib": [
+        "LipschitzWith"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.Lipschitz"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "smooth",
+       "name": "Smooth target",
+       "summary": "`k` times continuously differentiable.",
+       "mathlib": [
+        "ContDiff"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Task.Smooth"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "symmetry",
+     "name": "Symmetry",
+     "children": [
+      {
+       "key": "equivariant",
+       "name": "Equivariant target",
+       "summary": "`f (g · x) = g · f x`: for Mathlib actions, a map `X →[M] Y`.",
+       "lean": [
+        "OpenTheory.Assumptions.Task.Equivariant"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "invariant",
+       "name": "Invariant target",
+       "summary": "`f (g · x) = f x`: respecting the orbit relation of the action.",
+       "lean": [
+        "OpenTheory.Assumptions.Task.Invariant"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "generated",
+     "name": "Generated from Mathlib",
+     "summary": "One primitive for every case of a generator found in Mathlib or TorchLean (tools/atlas/generate.py), shown by family.",
+     "generated": true,
+     "children": [
+      {
+       "key": "hom",
+       "name": "Bundled maps",
+       "generated": true,
+       "children": [
+        {
+         "key": "hom-algebra",
+         "name": "Hom algebra",
+         "summary": "60 primitives generated from Mathlib: AbsoluteValue, AddAut, AddChar, AddConstEquiv, AddConstMap, AddEquiv, AddHom, AddMonoid.End, AddMonoidHom, AlgEquiv, AlgEquiv, AlgHom, and 48 more.",
+         "generated": true
+        },
+        {
+         "key": "hom-analysis",
+         "name": "Hom analysis",
+         "summary": "25 primitives generated from Mathlib: AddGroupNorm, AddGroupSeminorm, AffineIsometry, AffineIsometryEquiv, AlgebraNorm, BoxIntegral.BoxAdditiveMap, CompletelyPositiveMap, ContinuousLinearMapWOT, GroupNorm, GroupSeminorm, HilbertBasis, LinearIsometry, and 13 more.",
+         "generated": true
+        },
+        {
+         "key": "hom-basic",
+         "name": "Hom basic",
+         "summary": "1 primitive generated from Mathlib: SetRel.Hom.",
+         "generated": true
+        },
+        {
+         "key": "hom-category-theory",
+         "name": "Hom category theory",
+         "summary": "5 primitives generated from Mathlib: Action.HomSubtype, Bipointed.HomSubtype, CategoryTheory.DifferentialObject.HomSubtype, CategoryTheory.Functor.obj, TypeCat.Fun.",
+         "generated": true
+        },
+        {
+         "key": "hom-combinatorics",
+         "name": "Hom combinatorics",
+         "summary": "10 primitives generated from Mathlib: IncidenceAlgebra, Numbering, Quiver.Hom, Quiver.Hom, Quiver.Hom, SemistandardYoungTableau, SimpleGraph.Copy, SimpleGraph.Embedding, SimpleGraph.Hom, SimpleGraph.Iso.",
+         "generated": true
+        },
+        {
+         "key": "hom-data",
+         "name": "Hom data",
+         "summary": "5 primitives generated from Mathlib: Finsupp, PEquiv, Set.Elem, Set.Elem, Set.FiniteExhaustion.",
+         "generated": true
+        },
+        {
+         "key": "hom-dynamics",
+         "name": "Hom dynamics",
+         "summary": "1 primitive generated from Mathlib: CircleDeg1Lift.",
+         "generated": true
+        },
+        {
+         "key": "hom-field-theory",
+         "name": "Hom field theory",
+         "summary": "2 primitives generated from Mathlib: Field.Emb, Polynomial.Gal.",
+         "generated": true
+        },
+        {
+         "key": "hom-geometry",
+         "name": "Hom geometry",
+         "summary": "6 primitives generated from Mathlib: ContMDiffAddMonoidMorphism, ContMDiffMap, ContMDiffMonoidMorphism, Convexity.ConvexSpace.AffineMap, Diffeomorph, PointedContMDiffMap.",
+         "generated": true
+        },
+        {
+         "key": "hom-group-theory",
+         "name": "Hom group theory",
+         "summary": "20 primitives generated from Mathlib: AddActionHom, AddCon, AddGroupExtension.Equiv, AddGroupExtension.Section, AddGroupExtension.Splitting, AddSubmonoid.LocalizationMap, AddSubmonoid.LocalizationMap.AwayMap, Con, DistribMulActionHom, Equiv.Perm.Basis, FreeAddGroupBasis, FreeGroupBasis, and 8 more.",
+         "generated": true
+        },
+        {
+         "key": "hom-init",
+         "name": "Hom init",
+         "summary": "13 primitives generated from Mathlib: Subtype, Subtype, Subtype, Subtype, Subtype, Subtype, Subtype, Subtype, Subtype, Subtype, Subtype, Subtype, and 1 more.",
+         "generated": true
+        },
+        {
+         "key": "hom-linear-algebra",
+         "name": "Hom linear algebra",
+         "summary": "14 primitives generated from Mathlib: AffineBasis, AffineEquiv, AffineMap, AlternatingMap, LinearMap.BilinForm.Isometry, LinearMap.BilinForm.IsometryEquiv, LinearMap.BilinMap, Module.Basis, Module.Dual, MultilinearMap, QuadraticForm, QuadraticMap, and 2 more.",
+         "generated": true
+        },
+        {
+         "key": "hom-logic",
+         "name": "Hom logic",
+         "summary": "3 primitives generated from Mathlib: Equiv, Equiv.Perm, Function.Embedding.",
+         "generated": true
+        },
+        {
+         "key": "hom-measure-theory",
+         "name": "Hom measure theory",
+         "summary": "11 primitives generated from Mathlib: MeasurableEquiv, MeasureTheory.AddContent, MeasureTheory.ComplexMeasure, MeasureTheory.Content, MeasureTheory.FiniteMeasure, MeasureTheory.Measure, MeasureTheory.OuterMeasure, MeasureTheory.ProbabilityMeasure, MeasureTheory.SignedMeasure, MeasureTheory.SimpleFunc, MeasureTheory.VectorMeasure.",
+         "generated": true
+        },
+        {
+         "key": "hom-model-theory",
+         "name": "Hom model theory",
+         "summary": "4 primitives generated from Mathlib: FirstOrder.Language.ElementaryEmbedding, FirstOrder.Language.Embedding, FirstOrder.Language.Equiv, FirstOrder.Language.Hom.",
+         "generated": true
+        },
+        {
+         "key": "hom-number-theory",
+         "name": "Hom number theory",
+         "summary": "12 primitives generated from Mathlib: AbstractMeasure, ArithmeticFunction, CuspForm, DirichletCharacter, HeckeCosetModule, HeckeRing, ModularForm, MulChar, NumberField.FinitePlace, NumberField.InfinitePlace, Poly, SlashInvariantForm.",
+         "generated": true
+        },
+        {
+         "key": "hom-order",
+         "name": "Hom order",
+         "summary": "29 primitives generated from Mathlib: BiheytingHom, BotHom, BoundedLatticeHom, BoundedOrderHom, ClosureOperator, CoheytingHom, CompleteLatticeHom, FrameHom, HeytingHom, InfHom, InfTopHom, InitialSeg, and 17 more.",
+         "generated": true
+        },
+        {
+         "key": "hom-probability",
+         "name": "Hom probability",
+         "summary": "2 primitives generated from Mathlib: PMF, ProbabilityTheory.Kernel.",
+         "generated": true
+        },
+        {
+         "key": "hom-representation-theory",
+         "name": "Hom representation theory",
+         "summary": "6 primitives generated from Mathlib: ContIntertwiningMap, ContRepresentation, ContRepresentation.Equiv, Representation, Representation.Equiv, Representation.IntertwiningMap.",
+         "generated": true
+        },
+        {
+         "key": "hom-ring-theory",
+         "name": "Hom ring theory",
+         "summary": "16 primitives generated from Mathlib: AddValuation, Algebra.Extension.Hom, BialgEquiv, BialgEquiv, BialgHom, CoalgEquiv, CoalgEquiv, CoalgHom, Derivation, DividedPowers.DPMorphism, GradedAlgHom, GradedRingHom, and 4 more.",
+         "generated": true
+        },
+        {
+         "key": "hom-topology",
+         "name": "Hom topology",
+         "summary": "52 primitives generated from Mathlib: BoundedContinuousFunction, BumpCovering, CocompactMap, CompactConvergenceCLM, CompactExhaustion, CompactlySupportedContinuousMap, ContinuousAddEquiv, ContinuousAddMonoidHom, ContinuousAffineEquiv, ContinuousAffineEquiv, ContinuousAffineMap, ContinuousAlgEquiv, and 40 more.",
+         "generated": true
+        }
+       ]
+      },
+      {
+       "key": "kernel",
+       "name": "Named kernels",
+       "generated": true,
+       "children": [
+        {
+         "key": "kernel-probability",
+         "name": "Kernel probability",
+         "summary": "45 primitives generated from Mathlib: MeasureTheory.Measure.condKernel, ProbabilityTheory.IsArgminEstimator.kernel, ProbabilityTheory.IsCondKernelCDF.toKernel, ProbabilityTheory.Kernel.boolKernel, ProbabilityTheory.Kernel.borelMarkovFromReal, ProbabilityTheory.Kernel.comap, ProbabilityTheory.Kernel.comapRight, ProbabilityTheory.Kernel.comp, ProbabilityTheory.Kernel.compProd, ProbabilityTheory.Kernel.condKernel, ProbabilityTheory.Kernel.condKernelBorel, ProbabilityTheory.Kernel.condKernelCountable, and 33 more.",
+         "generated": true
+        }
+       ]
+      },
+      {
+       "key": "kernel-predicate",
+       "name": "Predicates on a kernel",
+       "generated": true,
+       "children": [
+        {
+         "key": "kernel-predicate-probability",
+         "name": "Kernel predicate probability",
+         "summary": "13 primitives generated from Mathlib: ProbabilityTheory.IsDeterministic, ProbabilityTheory.IsFiniteKernel, ProbabilityTheory.IsMarkovKernel, ProbabilityTheory.IsSFiniteKernel, ProbabilityTheory.IsZeroOrMarkovKernel, ProbabilityTheory.Kernel.Indep, ProbabilityTheory.Kernel.IndepSet, ProbabilityTheory.Kernel.IndepSets, ProbabilityTheory.Kernel.Invariant, ProbabilityTheory.Kernel.IsCondKernel, ProbabilityTheory.Kernel.IsProper, ProbabilityTheory.Kernel.IsReversible, and 1 more.",
+         "generated": true
+        }
+       ]
+      },
+      {
+       "key": "predicate",
+       "name": "Predicates on a map",
+       "generated": true,
+       "children": [
+        {
+         "key": "predicate-algebra",
+         "name": "Predicate algebra",
+         "summary": "31 primitives generated from Mathlib: AddMonoidAlgebra.Monic, Contravariant, ContravariantClass, Covariant, CovariantClass, DirectSum.IsInternal, Equidecomp.IsDecompOn, Function.Antiperiodic, Function.Even, Function.Exact, Function.HasFiniteMulSupport, Function.HasFiniteSupport, and 19 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-algebraic-geometry",
+         "name": "Predicate algebraic geometry",
+         "summary": "4 primitives generated from Mathlib: WeierstrassCurve.Jacobian.Equation, WeierstrassCurve.Jacobian.Nonsingular, WeierstrassCurve.Projective.Equation, WeierstrassCurve.Projective.Nonsingular.",
+         "generated": true
+        },
+        {
+         "key": "predicate-algebraic-topology",
+         "name": "Predicate algebraic topology",
+         "summary": "1 primitive generated from Mathlib: SSet.Subcomplex.MulticoequalizerDiagram.",
+         "generated": true
+        },
+        {
+         "key": "predicate-analysis",
+         "name": "Predicate analysis",
+         "summary": "103 primitives generated from Mathlib: AbsolutelyMonotoneOn, AnalyticAt, AnalyticOn, AnalyticOnNhd, AnalyticWithinAt, ApproximatesLinearOn, Asymptotics.IsBigO, Asymptotics.IsBigOTVS, Asymptotics.IsBigOWith, Asymptotics.IsEquivalent, Asymptotics.IsLittleO, Asymptotics.IsLittleOTVS, and 91 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-basic",
+         "name": "Predicate basic",
+         "summary": "3 primitives generated from Mathlib: ExistsUnique, IsPowMul, RingHom.IsBoundedWrt.",
+         "generated": true
+        },
+        {
+         "key": "predicate-category-theory",
+         "name": "Predicate category theory",
+         "summary": "11 primitives generated from Mathlib: CategoryTheory.Enriched.HasConicalProduct, CategoryTheory.GradedObject.HasMap, CategoryTheory.GrothendieckTopology.CoversTop, CategoryTheory.HomOrthogonal, CategoryTheory.Limits.CoproductDisjoint, CategoryTheory.Limits.HasBiproduct, CategoryTheory.Limits.HasCoproduct, CategoryTheory.Limits.HasProduct, CategoryTheory.Limits.HasWideCoequalizer, CategoryTheory.Limits.HasWideEqualizer, CategoryTheory.Limits.PreservesBiproduct.",
+         "generated": true
+        },
+        {
+         "key": "predicate-combinatorics",
+         "name": "Predicate combinatorics",
+         "summary": "14 primitives generated from Mathlib: Combinatorics.Line.IsMono, Combinatorics.Subspace.IsMono, Function.AdmitsFractional, Function.HasMaxCutProperty, Function.HasMaxCutPropertyAt, IsAddFreimanHom, IsAddFreimanIso, IsMulFreimanHom, IsMulFreimanIso, Matroid.ExchangeProperty, Matroid.ExistsMaximalSubsetProperty, SimpleGraph.DeleteFar, and 2 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-computability",
+         "name": "Predicate computability",
+         "summary": "30 primitives generated from Mathlib: AkraBazziRecurrence.GrowsPolynomially, Computable, ComputableIn, ComputableIn₂, ComputablePred, Computable₂, ManyOneEquiv, ManyOneReducible, Nat.Partrec'.Vec, Nat.Primrec, Nat.Primrec', Nat.Primrec'.Vec, and 18 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-control",
+         "name": "Predicate control",
+         "summary": "2 primitives generated from Mathlib: Functor.Liftp, Functor.Liftr.",
+         "generated": true
+        },
+        {
+         "key": "predicate-data",
+         "name": "Predicate data",
+         "summary": "51 primitives generated from Mathlib: Computation.BisimO, Computation.IsBisimulation, Computation.LiftRel, Computation.LiftRelAux, Cycle.Chain, DFinsupp.Lex, FinVec.Exists, FinVec.Forall, Finsupp.DegLex, Finsupp.Lex, Finsupp.NonTorsionWeight, IsDvdSequence, and 39 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-dynamics",
+         "name": "Predicate dynamics",
+         "summary": "14 primitives generated from Mathlib: Dynamics.IsDynCoverOf, Dynamics.IsDynNetIn, Ergodic, Flow.IsSemiconjugacy, Function.HasCompactFixedSupport, Function.IsPeriodicPt, IsForwardInvariant, IsInvariant, MeasureTheory.Conservative, MeasureTheory.MeasurePreserving, PreErgodic, QuasiErgodic, and 2 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-geometry",
+         "name": "Predicate geometry",
+         "summary": "48 primitives generated from Mathlib: ChartedSpace.LiftProp, ChartedSpace.LiftPropAt, ChartedSpace.LiftPropOn, ChartedSpace.LiftPropWithinAt, ContDiffWithinAtProp, ContMDiff, ContMDiffAt, ContMDiffCovariantDerivativeOn, ContMDiffOn, ContMDiffWithinAt, Convexity.IsAffineMap, DiffeologicalSpace.CorePlotsOn.isPlot, and 36 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-group-theory",
+         "name": "Predicate group theory",
+         "summary": "11 primitives generated from Mathlib: AddConGen.Rel, AddSubgroup.IsAscendingCentralSeries, AddSubgroup.IsDescendingCentralSeries, AddSubmonoid.IsLocalizationMap, ConGen.Rel, CoxeterMatrix.IsLiftable, EckmannHilton.IsUnital, MonoidHom.FixedPointFree, Subgroup.IsAscendingCentralSeries, Subgroup.IsDescendingCentralSeries, Submonoid.IsLocalizationMap.",
+         "generated": true
+        },
+        {
+         "key": "predicate-init",
+         "name": "Predicate init",
+         "summary": "61 primitives generated from Mathlib: Acc, Equivalence, Exists, Function.HasLeftInverse, Function.HasRightInverse, Function.Injective, Function.LeftInverse, Function.RightInverse, Function.Surjective, Int.Internal.Linear.OrOver, Int.Internal.Linear.OrOver_cases_type, InvImage, and 49 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-linear-algebra",
+         "name": "Predicate linear algebra",
+         "summary": "18 primitives generated from Mathlib: AffineIndependent, IsBilinearMap, LinearIndepOn, LinearIndependent, LinearMap.BilinForm.iIsOrtho, LinearMap.IsAdjointPair, LinearMap.IsOrthogonal, LinearMap.IsOrthoᵢ, LinearMap.IsPairSelfAdjoint, LinearMap.IsSelfAdjoint, LinearMap.IsSkewAdjoint, Matrix.BlockTriangular, and 6 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-logic",
+         "name": "Predicate logic",
+         "summary": "35 primitives generated from Mathlib: CompTriple, CompTriple.IsId, DependsOn, Function.Bijective, Function.Coequalizer.Rel, Function.Commute, Function.FactorsThrough, Function.Injective2, Function.Involutive, Function.IsConst, Function.IsFixedPt, Function.IsPartialInv, and 23 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-measure-theory",
+         "name": "Predicate measure theory",
+         "summary": "33 primitives generated from Mathlib: AEMeasurable, AbsolutelyContinuousOnInterval, CircleIntegrable, CurveIntegrable, EventuallyMeasurable, IntervalIntegrable, Measurable, MeasurableEmbedding, MeasureTheory.AEEqFun.LiftPred, MeasureTheory.AEEqFun.LiftRel, MeasureTheory.AEFinStronglyMeasurable, MeasureTheory.AEStronglyMeasurable, and 21 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-model-theory",
+         "name": "Predicate model theory",
+         "summary": "6 primitives generated from Mathlib: FirstOrder.Language.BoundedFormula.Realize, FirstOrder.Language.Formula.Realize, FirstOrder.Language.Structure.RelMap, Set.DefinableFun, Set.DefinableMap, Set.TermDefinable.",
+         "generated": true
+        },
+        {
+         "key": "predicate-number-theory",
+         "name": "Predicate number theory",
+         "summary": "12 primitives generated from Mathlib: BoundingSieve.IsUpperMoebius, Dioph.DiophFn, IsEllipticDvdSequence, IsEllipticNet, IsEllipticSequence, IsPoly, LSeriesHasSum, LSeriesSummable, Nat.GrahamConjecture, NumberField.Units.IsMaxRank, OnePoint.IsBoundedAt, OnePoint.IsZeroAt.",
+         "generated": true
+        },
+        {
+         "key": "predicate-order",
+         "name": "Predicate order",
+         "summary": "101 primitives generated from Mathlib: AntisymmRel, Antitone, AntitoneOn, Antivary, AntivaryOn, ChainClosure, ChainCompletePartialOrder.IsAdmissible, ChainCompletePartialOrder.IsExtremePt, CompleteLattice.MulticoequalizerDiagram, Directed, DirectedOn, Filter.BoundedAtFilter, and 89 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-probability",
+         "name": "Predicate probability",
+         "summary": "47 primitives generated from Mathlib: MeasureTheory.HasPDF, MeasureTheory.IsProgressive, MeasureTheory.IsStoppingTime, MeasureTheory.IsStronglyPredictable, MeasureTheory.IsStronglyProgressive, MeasureTheory.Martingale, MeasureTheory.Submartingale, MeasureTheory.Supermartingale, MeasureTheory.pdf.IsUniform, ProbabilityTheory.CondIndepFun, ProbabilityTheory.HasArgminEstimator, ProbabilityTheory.HasCondDistrib, and 35 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-representation-theory",
+         "name": "Predicate representation theory",
+         "summary": "8 primitives generated from Mathlib: groupCohomology.IsCoboundary₁, groupCohomology.IsCoboundary₂, groupCohomology.IsCocycle₁, groupCohomology.IsCocycle₂, groupCohomology.IsMulCoboundary₁, groupCohomology.IsMulCoboundary₂, groupCohomology.IsMulCocycle₁, groupCohomology.IsMulCocycle₂.",
+         "generated": true
+        },
+        {
+         "key": "predicate-ring-theory",
+         "name": "Predicate ring theory",
+         "summary": "20 primitives generated from Mathlib: AdicCompletion.IsAdicCauchy, AlgebraicIndepOn, AlgebraicIndependent, CompleteOrthogonalIdempotents, Ideal.IsOka, IsFiltration, IsRingFiltration, IsTranscendenceBasis, Module.IsTrivialRelation, MvPolynomial.IsWeightedHomogeneous, MvPolynomial.NonTorsionWeight, MvPowerSeries.AchievesGaussNorm, and 8 more.",
+         "generated": true
+        },
+        {
+         "key": "predicate-set-theory",
+         "name": "Predicate set theory",
+         "summary": "3 primitives generated from Mathlib: Ordinal.IsFundamentalSeq, Ordinal.IsPrincipal, ZFSet.Hereditarily.",
+         "generated": true
+        },
+        {
+         "key": "predicate-tactic",
+         "name": "Predicate tactic",
+         "summary": "5 primitives generated from Mathlib: Tactic.ComputeAsymptotics.Majorized, Tactic.ComputeAsymptotics.MultiseriesExpansion.Multiseries.FriendlyOperation, Tactic.ComputeAsymptotics.MultiseriesExpansion.Multiseries.FriendlyOperationClass, Tactic.ComputeAsymptotics.Seq.FriendlyOperation, Tactic.ComputeAsymptotics.Seq.FriendlyOperationClass.",
+         "generated": true
+        },
+        {
+         "key": "predicate-topology",
+         "name": "Predicate topology",
+         "summary": "145 primitives generated from Mathlib: AntilipschitzWith, BoundedVariationOn, BumpCovering.IsSubordinate, CantorScheme.Antitone, CantorScheme.ClosureAntitone, CantorScheme.Disjoint, CantorScheme.VanishingDiam, CauchySeq, CompHausLike.HasExplicitFiniteCoproduct, CompHausLike.HasExplicitFiniteCoproducts, CompHausLike.HasExplicitPullbacks, CompHausLike.HasProp, and 133 more.",
+         "generated": true
+        }
+       ]
+      },
+      {
+       "key": "quotient",
+       "name": "Setoids",
+       "generated": true,
+       "children": [
+        {
+         "key": "quotient-algebra",
+         "name": "Quotient algebra",
+         "summary": "7 primitives generated from Mathlib: Associated.setoid, Brauer.CSA_Setoid, IsAddConj.setoid, IsConj.setoid, LinearMap.FiniteRangeSetoid.setoid, SMulCon.toSetoid, VAddCon.toSetoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-algebraic-geometry",
+         "name": "Quotient algebraic geometry",
+         "summary": "2 primitives generated from Mathlib: WeierstrassCurve.Jacobian.instSetoidForallFinOfNatNat, WeierstrassCurve.Projective.instSetoidForallFinOfNatNat.",
+         "generated": true
+        },
+        {
+         "key": "quotient-batteries",
+         "name": "Quotient batteries",
+         "summary": "1 primitive generated from Mathlib: Char.beqCaseInsensitiveAsciiOnly.isSetoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-category-theory",
+         "name": "Quotient category theory",
+         "summary": "3 primitives generated from Mathlib: CategoryTheory.Abelian.Pseudoelement.setoid, CategoryTheory.Zigzag.setoid, CategoryTheory.isIsomorphicSetoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-combinatorics",
+         "name": "Quotient combinatorics",
+         "summary": "5 primitives generated from Mathlib: Quiver.stronglyConnectedSetoid, Quiver.zigzagSetoid, SimpleGraph.IsCompleteMultipartite.setoid, SimpleGraph.IsTuranMaximal.setoid, SimpleGraph.reachableSetoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-computability",
+         "name": "Quotient computability",
+         "summary": "1 primitive generated from Mathlib: Turing.BlankRel.setoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-data",
+         "name": "Quotient data",
+         "summary": "14 primitives generated from Mathlib: IndexedPartition.setoid, List.IsRotated.setoid, List.Vector.Perm.isSetoid, MvQPF.wSetoid, QPF.Wsetoid, Setoid.comap, Setoid.ker, Setoid.map, Setoid.mapOfSurjective, Setoid.mkClasses, Setoid.prod, Setoid.setoidOfDisjointUnion, and 2 more.",
+         "generated": true
+        },
+        {
+         "key": "quotient-field-theory",
+         "name": "Quotient field theory",
+         "summary": "1 primitive generated from Mathlib: IsConjRoot.setoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-group-theory",
+         "name": "Quotient group theory",
+         "summary": "15 primitives generated from Mathlib: AddAction.orbitRel, AddCon.toSetoid, AddGroupExtension.IsAddConj.setoid, AddOreLocalization.oreEqv, Con.toSetoid, DoubleCoset.setoid, Equiv.Perm.SameCycle.setoid, Equiv.Perm.modSwap, GroupExtension.IsConj.setoid, MulAction.orbitRel, OreLocalization.oreEqv, QuotientAddGroup.leftRel, and 3 more.",
+         "generated": true
+        },
+        {
+         "key": "quotient-init",
+         "name": "Quotient init",
+         "summary": "1 primitive generated from Mathlib: Setoid.trivial.",
+         "generated": true
+        },
+        {
+         "key": "quotient-linear-algebra",
+         "name": "Quotient linear algebra",
+         "summary": "3 primitives generated from Mathlib: Matrix.RowEquivalent.setoid, Submodule.quotientRel, projectivizationSetoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-logic",
+         "name": "Quotient logic",
+         "summary": "1 primitive generated from Mathlib: Relation.EqvGen.setoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-measure-theory",
+         "name": "Quotient measure theory",
+         "summary": "1 primitive generated from Mathlib: MeasureTheory.Measure.aeEqSetoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-model-theory",
+         "name": "Quotient model theory",
+         "summary": "2 primitives generated from Mathlib: FirstOrder.Language.DirectLimit.setoid, FirstOrder.Language.Theory.iffSetoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-number-theory",
+         "name": "Quotient number theory",
+         "summary": "1 primitive generated from Mathlib: HeckeCoset.setoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-order",
+         "name": "Quotient order",
+         "summary": "6 primitives generated from Mathlib: AntisymmRel.setoid, DirectLimit.setoid, Filter.germSetoid, Filter.productSetoid, LatticeCon.toSetoid, OrderType.instSetoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-ring-theory",
+         "name": "Quotient ring theory",
+         "summary": "1 primitive generated from Mathlib: ValuativeRel.valueSetoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-std",
+         "name": "Quotient std",
+         "summary": "2 primitives generated from Mathlib: Std.DHashMap.isSetoid, Std.DTreeMap.isSetoid.",
+         "generated": true
+        },
+        {
+         "key": "quotient-topology",
+         "name": "Quotient topology",
+         "summary": "7 primitives generated from Mathlib: DiscreteQuotient.toSetoid, Metric.edistLtTopSetoid, Path.Homotopic.setoid, connectedComponentSetoid, inseparableSetoid, pathSetoid, t2Setoid.",
+         "generated": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "population",
+   "name": "Population structure",
+   "summary": "Properties of the input distribution $P_X$.",
+   "children": [
+    {
+     "key": "constructor",
+     "name": "Constructor",
+     "children": [
+      {
+       "key": "conditioned",
+       "name": "Conditioned on an event",
+       "summary": "`μ[|s]`.",
+       "mathlib": [
+        "cond"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Conditioned"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "with-density",
+       "name": "Density against a reference",
+       "summary": "`ρ · μ`.",
+       "mathlib": [
+        "Measure.withDensity"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.WithDensity"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "iid-coordinates",
+       "name": "IID coordinates",
+       "summary": "A product with one common marginal.",
+       "mathlib": [
+        "Measure.pi"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.IIDCoordinates"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "product",
+       "name": "Independent coordinates",
+       "summary": "A product of coordinate marginals.",
+       "mathlib": [
+        "Measure.pi"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Product"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "pushforward",
+       "name": "Latent-variable (generative) law",
+       "summary": "`x = g z`, `z ∼ Q`. With a low-dimensional `Q` and a smooth `g`: the manifold hypothesis; task primitives apply to `g`.",
+       "mathlib": [
+        "Measure.map"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Pushforward"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "mixture",
+       "name": "Mixture",
+       "summary": "A law drawn from `M`, then an input from it: clusters, mixtures of Gaussians.",
+       "mathlib": [
+        "Measure.join"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Mixture"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "named",
+     "name": "Named",
+     "children": [
+      {
+       "key": "bernoulli",
+       "name": "Bernoulli (two-point)",
+       "summary": "`x` with probability `p`, `y` otherwise.",
+       "mathlib": [
+        "bernoulliMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Bernoulli"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "beta",
+       "name": "Beta",
+       "summary": "On `[0, 1]`.",
+       "mathlib": [
+        "betaMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Beta"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "binomial",
+       "name": "Binomial",
+       "summary": "Number of successes in `n` trials.",
+       "mathlib": [
+        "binomial"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Binomial"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "cauchy",
+       "name": "Cauchy",
+       "summary": "Heavy tails, no mean.",
+       "mathlib": [
+        "cauchyMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Cauchy"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "random-graph",
+       "name": "Erdős–Rényi graph",
+       "summary": "Inputs are graphs `G(V, p)`.",
+       "mathlib": [
+        "SimpleGraph.binomialRandom"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.RandomGraph"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "exponential",
+       "name": "Exponential",
+       "summary": "Rate `r`.",
+       "mathlib": [
+        "expMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Exponential"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "gamma",
+       "name": "Gamma",
+       "summary": "Shape `a`, rate `r`.",
+       "mathlib": [
+        "gammaMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Gamma"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "geometric",
+       "name": "Geometric",
+       "summary": "Failures before the first success.",
+       "mathlib": [
+        "geometricMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Geometric"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "of-pmf",
+       "name": "Law of a mass function",
+       "summary": "Any discrete law given by a `PMF`.",
+       "mathlib": [
+        "PMF.toMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.OfPMF"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "multivariate-gaussian",
+       "name": "Multivariate Gaussian",
+       "summary": "`N(μ, S)` on `EuclideanSpace ℝ ι`.",
+       "mathlib": [
+        "multivariateGaussian"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.MultivariateGaussian"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "pareto",
+       "name": "Pareto",
+       "summary": "Power-law tails.",
+       "mathlib": [
+        "paretoMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Pareto"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "dirac",
+       "name": "Point mass",
+       "summary": "A single input.",
+       "mathlib": [
+        "Measure.dirac"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Dirac"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "poisson",
+       "name": "Poisson",
+       "summary": "Counts with rate `r`.",
+       "mathlib": [
+        "poissonMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Poisson"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "set-bernoulli",
+       "name": "Random subset",
+       "summary": "Each element of `u` kept independently with probability `p`.",
+       "mathlib": [
+        "setBernoulli"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.SetBernoulli"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "gaussian-real",
+       "name": "Real Gaussian",
+       "summary": "`N(m, v)` on `ℝ`.",
+       "mathlib": [
+        "gaussianReal"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.GaussianReal"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "std-gaussian",
+       "name": "Standard Gaussian",
+       "summary": "The standard Gaussian of a finite-dimensional inner product space.",
+       "mathlib": [
+        "stdGaussian"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.StdGaussian"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "uniform",
+       "name": "Uniform on a finite space",
+       "summary": "Every input equally likely.",
+       "mathlib": [
+        "uniformOn"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Uniform"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "continuous-uniform",
+       "name": "Uniform on a set",
+       "summary": "A reference measure (Lebesgue) normalized on a set.",
+       "mathlib": [
+        "cond"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.ContinuousUniform"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "property",
+     "name": "Property",
+     "children": [
+      {
+       "key": "bounded-support",
+       "name": "Bounded inputs",
+       "summary": "`‖x‖ ≤ B` almost surely. `OpenTheory.Sample` bakes `B = 1` into its data type.",
+       "lean": [
+        "OpenTheory.Assumptions.Population.BoundedSupport",
+        "OpenTheory.Sample"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "finite-moment",
+       "name": "Finite moment",
+       "summary": "`E ‖x‖ᵖ < ∞`.",
+       "mathlib": [
+        "MemLp"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.FiniteMoment"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "finite-support",
+       "name": "Finite support",
+       "summary": "Carried by a finite set.",
+       "lean": [
+        "OpenTheory.Assumptions.Population.FiniteSupport"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "gaussian",
+       "name": "Gaussian",
+       "summary": "Every continuous linear form is a real Gaussian.",
+       "mathlib": [
+        "IsGaussian"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Gaussian"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "has-density",
+       "name": "Has a density",
+       "summary": "`P_X ≪ volume`.",
+       "mathlib": [
+        "AbsolutelyContinuous"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.HasDensity"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "invariant-law",
+       "name": "Invariant input law",
+       "summary": "Invariant under a group action.",
+       "mathlib": [
+        "SMulInvariantMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Invariant"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "low-dimensional",
+       "name": "Low-dimensional support",
+       "summary": "In a linear subspace of dimension at most `k`. Curved manifolds: `pushforward`.",
+       "mathlib": [
+        "Submodule, Module.finrank"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.LowDimensional"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "probability",
+       "name": "Probability law",
+       "summary": "Total mass one.",
+       "mathlib": [
+        "IsProbabilityMeasure"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.Probability"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "spiked-covariance",
+       "name": "Spiked covariance",
+       "summary": "A few strong directions over isotropic noise. `SpikedModel` records the numbers but is not tied to the covariance of a measure.",
+       "lean": [
+        "OpenTheory.SpikedModel"
+       ],
+       "status": "informal"
+      },
+      {
+       "key": "subgaussian-coordinates",
+       "name": "Sub-Gaussian coordinates",
+       "summary": "Each coordinate has a sub-Gaussian moment generating function.",
+       "mathlib": [
+        "HasSubgaussianMGF"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Population.SubGaussianCoordinates"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "generated",
+     "name": "Generated from Mathlib",
+     "summary": "One primitive for every case of a generator found in Mathlib or TorchLean (tools/atlas/generate.py), shown by family.",
+     "generated": true,
+     "children": [
+      {
+       "key": "law",
+       "name": "Named laws",
+       "generated": true,
+       "children": [
+        {
+         "key": "law-probability",
+         "name": "Law probability",
+         "summary": "22 primitives generated from Mathlib: MeasureTheory.Measure.IicSnd, MeasureTheory.Measure.compProd, MeasureTheory.Measure.infinitePi, MeasureTheory.Measure.infinitePiNat, MeasureTheory.Measure.toPMF, MeasureTheory.inducedFamily, PMF.bind, PMF.bindOnSupport, PMF.filter, PMF.map, PMF.normalize, PMF.ofFinset, and 10 more.",
+         "generated": true
+        }
+       ]
+      },
+      {
+       "key": "measure-predicate",
+       "name": "Predicates on a law",
+       "generated": true,
+       "children": [
+        {
+         "key": "measure-predicate-analysis",
+         "name": "Measure predicate analysis",
+         "summary": "1 primitive generated from Mathlib: MeasureTheory.Measure.HasTemperateGrowth.",
+         "generated": true
+        },
+        {
+         "key": "measure-predicate-dynamics",
+         "name": "Measure predicate dynamics",
+         "summary": "2 primitives generated from Mathlib: ErgodicSMul, ErgodicVAdd.",
+         "generated": true
+        },
+        {
+         "key": "measure-predicate-measure-theory",
+         "name": "Measure predicate measure theory",
+         "summary": "49 primitives generated from Mathlib: IsAddFoelner, IsFoelner, IsUnifLocDoublingMeasure, MeasureTheory.AECover, MeasureTheory.AEDisjoint, MeasureTheory.AddQuotientMeasureEqMeasurePreimage, MeasureTheory.ComplexMeasure.HaveLebesgueDecomposition, MeasureTheory.DominatedFinMeasAdditive, MeasureTheory.FinMeasAdditive, MeasureTheory.IsFiniteMeasure, MeasureTheory.IsFiniteMeasureOnCompacts, MeasureTheory.IsHahnDecomposition, and 37 more.",
+         "generated": true
+        },
+        {
+         "key": "measure-predicate-probability",
+         "name": "Measure predicate probability",
+         "summary": "4 primitives generated from Mathlib: MeasureTheory.Measure.IsCondKernel, MeasureTheory.SigmaFiniteFiltration, ProbabilityTheory.IsGaussian, ProbabilityTheory.Kernel.IsIrreducible.",
+         "generated": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sampling",
+   "name": "Sampling structure",
+   "summary": "Properties of the observation mechanism and the realized dataset $S$.",
+   "children": [
+    {
+     "key": "corrupted",
+     "name": "Corrupted",
+     "children": [
+      {
+       "key": "shifted",
+       "name": "Distribution shift",
+       "summary": "IID from a law other than the one the risk is measured on.",
+       "lean": [
+        "OpenTheory.Assumptions.Sampling.Shifted"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "contaminated",
+       "name": "Huber contamination",
+       "summary": "IID from `(1 - ε) ρ + ε Q`; IID at `ε = 0`.",
+       "lean": [
+        "OpenTheory.Assumptions.Sampling.Contaminated"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "dependent",
+     "name": "Dependent",
+     "children": [
+      {
+       "key": "adaptive",
+       "name": "Adaptive or active",
+       "summary": "The next input depends on the previous examples.",
+       "status": "planned"
+      },
+      {
+       "key": "markov-chain",
+       "name": "Markov chain",
+       "summary": "Examples form a Markov chain.",
+       "mathlib": [
+        "Kernel.traj (Ionescu-Tulcea)"
+       ],
+       "status": "planned"
+      }
+     ]
+    },
+    {
+     "key": "finite",
+     "name": "Finite",
+     "children": [
+      {
+       "key": "design-based",
+       "name": "Design-based from a public seed",
+       "summary": "Indices of a committed pool derived from a beacon (pool-rate certificates).",
+       "lean": [
+        "OpenTheory.DesignSampling.uniformPool"
+       ],
+       "status": "informal"
+      },
+      {
+       "key": "without-replacement",
+       "name": "Without replacement",
+       "summary": "`n` distinct inputs from a finite space, then labelled: the grokking protocol. Not IID.",
+       "mathlib": [
+        "uniformOn, Measure.bind"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Sampling.WithoutReplacement"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "independent",
+     "name": "Independent",
+     "children": [
+      {
+       "key": "fixed-design",
+       "name": "Fixed design",
+       "summary": "Fixed inputs, independent labels.",
+       "mathlib": [
+        "Measure.pi"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Sampling.FixedDesign"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "iid",
+       "name": "IID",
+       "summary": "`n` independent draws from `population ⊗ task`. Assumption A1 of `specs/assumptions` is this primitive.",
+       "mathlib": [
+        "Measure.pi"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Sampling.IID",
+        "OpenTheory.IIDSample"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "independent",
+       "name": "Independent, not identical",
+       "summary": "Example `i` from its own law: stratified or heterogeneous data.",
+       "mathlib": [
+        "Measure.pi"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Sampling.Independent"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "symmetric",
+     "name": "Symmetric",
+     "children": [
+      {
+       "key": "exchangeable",
+       "name": "Exchangeable",
+       "summary": "Invariant under reordering the examples.",
+       "lean": [
+        "OpenTheory.Assumptions.Sampling.Exchangeable"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "mixture-of-iid",
+       "name": "Mixture of IID",
+       "summary": "IID given a random law: the de Finetti form of exchangeability.",
+       "mathlib": [
+        "Measure.bind"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Sampling.MixtureOfIID"
+       ],
+       "status": "defined"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "architecture",
+   "name": "Architecture",
+   "summary": "The model class $\\mathcal F$.",
+   "children": [
+    {
+     "key": "capacity",
+     "name": "Capacity",
+     "children": [
+      {
+       "key": "countable-class",
+       "name": "Countable class",
+       "summary": "Countably many parameters. This is the setting of Occam bounds, with prior weights summing to at most one.",
+       "mathlib": [
+        "Countable"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.CountableClass"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "depth-le",
+       "name": "Depth at most k",
+       "summary": "The architecture is the given term `t`, whose depth is at most `k`. Depth is computed per wire (`Arch.depthOut`): each wire carries the largest number of parametrized operations on a path reaching it; an atom with parameters, or consuming a parameter put on a wire by `param`, adds one; activations, sums and wiring add zero. So depth does not depend on where weights are loaded, and two layers on separate wires do not add up (`depth_parallel_linear`, `depth_scaleBy_twice`). A scan over `T > 0` steps adds `T` times the depth of its cell (once if it has no state: a map over the sequence); a zero-step scan runs no cell and adds nothing. Depth also depends on atom granularity: layer-level atoms (self- and cross-attention, layer norm, the selective-SSM update and readout) count one each, while GRU, LSTM, GCN and S4 cells are wired from linear maps, products and activations. `DepthLEPack` is the multi-wire version.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.DepthLE",
+        "OpenTheory.Assumptions.Architecture.DepthLEPack",
+        "OpenTheory.Grammar.Arch.depth",
+        "OpenTheory.Grammar.Arch.depthOut"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "finite-class",
+       "name": "Finite class",
+       "summary": "Finitely many parameters, so a finite hypothesis class indexed by `Θ`. Finite-class bounds count `Nat.card Θ`.",
+       "mathlib": [
+        "Finite"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.FiniteClass"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "realizes",
+       "name": "Realizable",
+       "summary": "Some parameter computes the target exactly.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.Realizes"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "width-le",
+       "name": "Width at most w",
+       "summary": "The architecture is the given term `t`, no stage of which carries more than `w` scalars on its wires. Intermediate tensors inside a layer-level atom (for example the attention scores) are not wires and are not counted, and neither is the cell of a zero-step scan, which never runs. `WidthLEPack` is the multi-wire version.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.WidthLE",
+        "OpenTheory.Assumptions.Architecture.WidthLEPack",
+        "OpenTheory.Grammar.Arch.width"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "family",
+     "name": "Family",
+     "children": [
+      {
+       "key": "autoencoder",
+       "name": "Autoencoder",
+       "summary": "Exactly the family `Linear → activation → Linear`; equal to TorchLean's `autoencoderForwardSpec` (`autoencoder_spec_eq`).",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.Autoencoder",
+        "OpenTheory.Grammar.Zoo.autoencoder",
+        "OpenTheory.Grammar.Zoo.autoencoder_spec_eq"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "cnn",
+       "name": "Convolutional network",
+       "summary": "Exactly the family `(Conv → ReLU → MaxPool)² → Flatten → Linear` at any spatial rank, from GraphSpec's primitives; equal to TorchLean's `TwoBlockCnn.Model.forward` (`cnn_spec_eq`).",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.CNN",
+        "OpenTheory.Grammar.Zoo.cnn",
+        "OpenTheory.Grammar.Zoo.cnn_spec_eq"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "s4",
+       "name": "Diagonal S4",
+       "summary": "Exactly the family of the S4 step (projection, diagonal update and readout from parameter, product and sum atoms, projection) scanned over `T` steps; equal to TorchLean's `DiagonalS4Spec.runArray` (`s4_spec_eq`).",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.S4",
+        "OpenTheory.Grammar.Zoo.s4",
+        "OpenTheory.Grammar.Zoo.s4_spec_eq"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "rnn",
+       "name": "Elman RNN",
+       "summary": "Exactly the family of the cell `concat → linear → tanh` scanned over `T` steps; equal to TorchLean's `rnnSequenceSpec` for every initial state (`rnn_spec_eq`). It is recurrent only when `T > 0` and the hidden size `h > 0` (`RNN.recurrent` takes both as hypotheses); the implication to `recurrent` holds under these two conditions.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.RNN",
+        "OpenTheory.Grammar.Zoo.rnn",
+        "OpenTheory.Grammar.Zoo.rnn_spec_eq"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "mamba",
+       "name": "Gated Mamba block",
+       "summary": "Exactly the family of the S4 core with a sigmoid gate on the readout; equal to TorchLean's `MambaBlockSpec.runArray` (`mamba_spec_eq`). The selective block is the separate primitive `selective-mamba`.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.Mamba",
+        "OpenTheory.Grammar.Zoo.mamba",
+        "OpenTheory.Grammar.Zoo.mamba_spec_eq"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "gcn",
+       "name": "Graph convolutional network",
+       "summary": "Exactly the family `GCN → ReLU → GCN → mean over nodes`, each graph convolution wired from atoms (`A` and `W` as parameters on wires, two matrix products, a row broadcast of the bias, an addition); equal to TorchLean's `GCN2Spec.forward` (`gcn2_spec_eq`).",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.GCN",
+        "OpenTheory.Grammar.Zoo.gcn2",
+        "OpenTheory.Grammar.Zoo.gcn2_spec_eq",
+        "OpenTheory.Grammar.Ops.gcnLayer"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "gru",
+       "name": "GRU",
+       "summary": "Exactly the family of the GRU cell scanned over `T` steps. The cell is wired from its gates (concatenation, three `linear → sigmoid/tanh` gates, products, `1 - z`, a sum) and equals TorchLean's `gruCellSpec` (`gruCell_eval`); the scan equals `gruSequenceSpec` (`gru_spec_eq`).",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.GRU",
+        "OpenTheory.Grammar.Zoo.gru",
+        "OpenTheory.Grammar.Zoo.gru_spec_eq",
+        "OpenTheory.Grammar.Zoo.gruCell_eval"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "linear",
+       "name": "Linear predictor",
+       "summary": "`f_θ(x) = ⟪θ, x⟫`, used directly by the ridge theorems.",
+       "lean": [
+        "OpenTheory.RidgeRisk.ridgeSolution"
+       ],
+       "status": "informal"
+      },
+      {
+       "key": "lstm",
+       "name": "LSTM",
+       "summary": "Exactly the family of the LSTM cell scanned over `T` steps with state `(h, c)`. The cell is wired from its four gates, products, a sum and `tanh`, and equals TorchLean's `lstmCellSpec` (`lstmCell_eval`); the scan equals `lstmSequenceSpec`, final state and outputs (`lstm_spec_eq`).",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.LSTM",
+        "OpenTheory.Grammar.Zoo.lstm",
+        "OpenTheory.Grammar.Zoo.lstm_spec_eq",
+        "OpenTheory.Grammar.Zoo.lstmCell_eval"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "grammar-mlp",
+       "name": "MLP (grammar term)",
+       "summary": "Exactly the family `Linear → ReLU → Linear` (GraphSpec's linear primitive); equal to TorchLean's `mlpForward` (`mlp_spec_eq`), depth 2, width `max d (max m o)`, no attention.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.GrammarMLP",
+        "OpenTheory.Grammar.Zoo.mlp",
+        "OpenTheory.Grammar.Zoo.mlp_spec_eq"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "residual-mlp",
+       "name": "Residual MLP block",
+       "summary": "Exactly the family `x ↦ x + MLP(x)`; equal to `x + mlpForward x` for every scalar backend (`residualMlp_spec_eq`), and over `ℝ` to this repository's `OpenTheory.Torch.MLP.residual` (`residualMlp_torch_eq`).",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.ResidualMLP",
+        "OpenTheory.Grammar.Zoo.residualMlp",
+        "OpenTheory.Grammar.Zoo.residualMlp_spec_eq"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "selective-mamba",
+       "name": "Selective Mamba block",
+       "summary": "Full selective state-space Mamba block with content/gate projections, fixed-width causal depthwise convolution buffer, SiLU activations, token-dependent softplus discretization and input/output state projections, skip readout, and output projection; proved equal to TorchLean's `SelectiveMambaBlockSpec.runArray` and `runArrayWithHistory`. Atom granularity: the selective state update and readout are single TorchLean atoms (`selectiveStateStep`, `stateReadout`); the causal convolution is TorchLean's `causalDepthwiseConv` on a fixed-width history buffer.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.SelectiveMamba",
+        "OpenTheory.Grammar.Zoo.selectiveMambaStep",
+        "OpenTheory.Grammar.Zoo.selectiveMambaWithHistory",
+        "OpenTheory.Grammar.Zoo.selectiveMamba",
+        "OpenTheory.Grammar.Zoo.selectiveMambaStep_spec_eq",
+        "OpenTheory.Grammar.Zoo.selectiveMambaWithHistory_spec_eq",
+        "OpenTheory.Grammar.Zoo.selectiveMamba_spec_eq"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "seq2seq",
+       "name": "Seq2Seq (RNN encoder–decoder)",
+       "summary": "RNN encoder–decoder with one-hot embedding projections, optional causal self-attention over decoder inputs, and a time-distributed linear output head (a stateless `scan` of GraphSpec's linear primitive: a map over the sequence, not a recurrence); proved equal to TorchLean's `Seq2SeqRNNEncoderSpec.forward`, `Seq2SeqDecoderSpec.forwardTeacherForcing`, and `Seq2SeqSpec.forwardTrainingOneHot`.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.Seq2Seq",
+        "OpenTheory.Grammar.Zoo.seq2seqEncoder",
+        "OpenTheory.Grammar.Zoo.seq2seqDecoder",
+        "OpenTheory.Grammar.Zoo.seq2seq",
+        "OpenTheory.Grammar.Zoo.seq2seqEncoder_spec_eq",
+        "OpenTheory.Grammar.Zoo.seq2seqDecoder_spec_eq",
+        "OpenTheory.Grammar.Zoo.seq2seq_spec_eq"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "torch-mlp",
+       "name": "TorchLean MLP",
+       "summary": "Every network is a two-layer ReLU MLP in TorchLean semantics (inclusion: equivalent to `ArchitectureIs (Zoo.mlp d m o)` by `torchMLP_iff_architectureIs_mlp`; the exact family is `grammar-mlp`).",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.TorchMLP",
+        "OpenTheory.Torch.MLP"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "transformer-decoder",
+       "name": "Transformer decoder and encoder–decoder",
+       "summary": "Post-norm Transformer decoder layer (masked self-attention → layer norm → cross-attention to encoder memory with a residual `residualCtx` → layer norm → feed-forward → layer norm), `L`-layer decoder stack, and full encoder–decoder Transformer as grammar terms; proved equal to TorchLean's `TransformerDecoderLayer.forward`, `TransformerDecoder.forward`, and `Spec.Transformer.forward`. Attention and layer norm are single layer-level atoms.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.TransformerEncoderDecoder",
+        "OpenTheory.Grammar.Zoo.decoderLayer",
+        "OpenTheory.Grammar.Zoo.decoder",
+        "OpenTheory.Grammar.Zoo.transformer",
+        "OpenTheory.Grammar.Zoo.decoderLayer_spec_eq",
+        "OpenTheory.Grammar.Zoo.decoder_spec_eq",
+        "OpenTheory.Grammar.Zoo.transformer_spec_eq"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "transformer",
+       "name": "Transformer encoder",
+       "summary": "Exactly the family of a stack of post-norm encoder layers, `residual(attention) → layer norm → residual(feed-forward) → layer norm`; equal to TorchLean's `TransformerEncoder.forward` (`encoder_spec_eq`) and, per layer, to `TransformerEncoderLayer.forward` (`encoderLayer_spec_eq`). Over `ℝ`, each layer also equals this repository's masked layer `OpenTheory.Transformer.forward` (`encoderLayer_eq_forward`; not TorchLean's encoder–decoder `Spec.Transformer.forward`), so the causal layer is the same term with the causal mask. Atom granularity: multi-head attention and layer norm are single layer-level atoms; the feed-forward block is wired from matrix products, a broadcast bias, additions and ReLU.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.TransformerEncoder",
+        "OpenTheory.Grammar.Zoo.encoder",
+        "OpenTheory.Grammar.Zoo.encoderLayer",
+        "OpenTheory.Grammar.Zoo.encoder_spec_eq",
+        "OpenTheory.Grammar.Zoo.encoderLayer_spec_eq",
+        "OpenTheory.Grammar.Zoo.encoderLayer_eq_forward",
+        "OpenTheory.Transformer.Config"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "two-layer",
+       "name": "Two-layer network",
+       "summary": "`TwoLayerNet` with a fixed activation.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.TwoLayer",
+        "OpenTheory.TwoLayerNet"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "vae",
+       "name": "Variational autoencoder (VAE)",
+       "summary": "Backbone-independent VAE forward pass `[x, ε] ↦ dec(μ(x) + exp(logvar(x)/2) * ε)` with explicit reparameterization noise `ε`, plus a two-layer ReLU MLP instantiation (`mlpVae`); proved equal to TorchLean's `Generative.Latent.reparameterizeDiag` and `Generative.VAE.forward`.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.MlpVAE",
+        "OpenTheory.Grammar.Zoo.reparameterize",
+        "OpenTheory.Grammar.Zoo.vae",
+        "OpenTheory.Grammar.Zoo.mlpVae",
+        "OpenTheory.Grammar.Zoo.reparameterize_spec_eq",
+        "OpenTheory.Grammar.Zoo.vae_spec_eq",
+        "OpenTheory.Grammar.Zoo.mlpVae_spec_eq"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "feature",
+     "name": "Feature",
+     "children": [
+      {
+       "key": "recurrent",
+       "name": "Recurrent",
+       "summary": "The architecture is the given multi-wire term `t`, which has a live scan over `T > 0` steps whose state carries at least one scalar. A scan with an empty state is a map over the sequence and is not recurrent (`not_isRecurrent_map`), and a zero-step scan runs no cell.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.Recurrent",
+        "OpenTheory.Grammar.Arch.IsRecurrent",
+        "OpenTheory.Grammar.Arch.eval_scan"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "has-residual",
+       "name": "Residual connection",
+       "summary": "The architecture is the given term `t`, which has a live residual block `x ↦ x + f x` (He et al. 2016) or `(x, m) ↦ x + f(x, m)`. Live: some output of `t` depends on it through the wiring, so a discarded branch does not count; semantic cancellations are not detected.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.HasResidual",
+        "OpenTheory.Assumptions.Architecture.HasResidualPack",
+        "OpenTheory.Grammar.Arch.HasResidual",
+        "OpenTheory.Grammar.Arch.residual",
+        "OpenTheory.Grammar.Arch.residualCtx"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "uses-attention",
+       "name": "Uses attention",
+       "summary": "The architecture is the given term `t`, which has a live self- or cross-attention atom. The MLP provably has none (`mlp_not_usesAttention`), and the cell of a zero-step scan is never live (`not_usesAttention_scan_zero`).",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.UsesAttention",
+        "OpenTheory.Assumptions.Architecture.UsesAttentionPack",
+        "OpenTheory.Grammar.Arch.UsesAttention",
+        "OpenTheory.Grammar.Ops.selfAttention",
+        "OpenTheory.Grammar.Ops.crossAttention"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "weight-tied",
+       "name": "Weight tying",
+       "summary": "The architecture is the given term `t`, which has a live reparameterization reading one parameter tensor (with at least one scalar) in two slots that live outputs both need (`Arch.TiedAt`, `ParamMap.SharesAt`): `iterate` of a layer (`iterate_linear_weightTied`), `tie`, or a selection with a repeated tensor, provided both uses reach an output. A duplicate whose second use is discarded does not count (`deadDuplicate_not_weightTied`), and neither does a tie with no parameters.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.WeightTied",
+        "OpenTheory.Assumptions.Architecture.WeightTiedPack",
+        "OpenTheory.Grammar.Arch.WeightTied",
+        "OpenTheory.Grammar.Arch.TiedAt",
+        "OpenTheory.Grammar.ParamMap.SharesAt",
+        "OpenTheory.Grammar.Arch.needParam",
+        "OpenTheory.Grammar.Arch.tie",
+        "OpenTheory.Grammar.Arch.iterate"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "grammar",
+     "name": "Grammar",
+     "children": [
+      {
+       "key": "architecture-exactly",
+       "name": "Architecture is exactly a grammar term",
+       "summary": "`f_θ = t.apply (decode θ)` with `decode` onto the parameters of `t`: `θ ↦ f_θ` is the whole family of predictors of the term `t`. The named families of the zoo are exact. It does not transfer training guarantees (T3) by itself: an arbitrary surjective decoding can change smoothness, gradients and optimizer updates in `Θ`, so a training theorem stated in the grammar's parameters needs conditions on the decoding (for example a smooth bijection) and on the update rule.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.ArchitectureExactly",
+        "OpenTheory.Assumptions.Architecture.architectureExactly_self"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "architecture-exactly-pack",
+       "name": "Architecture is exactly a multi-wire grammar term",
+       "summary": "The exact parameterization `architecture-exactly` for multi-wire terms.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.ArchitectureExactlyPack",
+        "OpenTheory.Assumptions.Architecture.architectureExactlyPack_self"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "architecture-is",
+       "name": "Every network is a grammar term",
+       "summary": "`f_θ = t.apply (decode θ)` for a term `t` of the model grammar `Grammar.Arch`: atoms from a closed set (`Grammar.Atom`: GraphSpec primitives, GraphSpec DAG primitives and named TorchLean `Spec` functions, each with exactly that function as meaning) composed with `seq`, `par`, `copy`, `drop`, `swap`, a closed set of parameter reindexings and `scan`. This is an inclusion: every network is an instance of `t`, but not every instance need be reached, so it also holds for `Θ = Empty` or a constant model. Statements about the whole family of predictors (T2 approximation, T5 lower bounds) use `architecture-exactly`. Training statements (T3) need more: a surjective decoding preserves the predictors, not the gradients or the effect of an update in `Θ`, so transferring a training theorem needs conditions on the decoding and the update rule.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.ArchitectureIs",
+        "OpenTheory.Grammar.Arch",
+        "OpenTheory.Grammar.Atom",
+        "OpenTheory.Grammar.Arch.eval",
+        "OpenTheory.Grammar.Arch.apply"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "architecture-is-pack",
+       "name": "Every network is a multi-wire grammar term",
+       "summary": "The inclusion `architecture-is` for terms with several input or output tensors, such as a recurrent model fed an initial state and a sequence.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.ArchitectureIsPack",
+        "OpenTheory.Grammar.Arch.eval"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "regularity",
+     "name": "Regularity",
+     "children": [
+      {
+       "key": "input-lipschitz",
+       "name": "Lipschitz in the input",
+       "summary": "Each network is Lipschitz in its input.",
+       "mathlib": [
+        "LipschitzWith"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.InputLipschitz"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "lipschitz-in-params",
+       "name": "Lipschitz in the parameters",
+       "summary": "Each output is Lipschitz in the parameters.",
+       "mathlib": [
+        "LipschitzWith"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.LipschitzInParams"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "piecewise-affine",
+       "name": "Piecewise affine",
+       "summary": "Each `f_θ` is continuous and agrees at every input with one of finitely many affine maps, as ReLU networks do (proved for the grammar MLP, residual MLP and deep ReLU MLPs in `Grammar.Properties`). Continuity excludes pathological examples such as the indicator of the rationals.",
+       "mathlib": [
+        "AffineMap"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.PiecewiseAffine"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "positively-homogeneous",
+       "name": "Positively homogeneous",
+       "summary": "`f_θ (c • x) = c • f_θ x` for `c > 0`, as for bias-free ReLU networks.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.PositivelyHomogeneous"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "symmetry",
+     "name": "Symmetry",
+     "children": [
+      {
+       "key": "equivariant-model",
+       "name": "Equivariant architecture",
+       "summary": "Every network of the family is equivariant.",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.EquivariantModel"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "model-is-hom",
+       "name": "Every network is a morphism",
+       "summary": "The task generator `IsHom F` applied to each `f_θ`: linear, additive, monotone, continuous or equivariant networks, for any Mathlib map type `F`.",
+       "mathlib": [
+        "FunLike"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.ModelIsHom"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "model-respects",
+       "name": "Every network is invariant",
+       "summary": "The task generator `Respects s` applied to each `f_θ`; for a group action, invariance (`modelRespects_orbitRel`).",
+       "mathlib": [
+        "Setoid"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.ModelRespects"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "generated",
+     "name": "Generated from Mathlib",
+     "summary": "One primitive for every case of a generator found in Mathlib or TorchLean (tools/atlas/generate.py), shown by family.",
+     "generated": true,
+     "children": [
+      {
+       "key": "torch-activation",
+       "name": "TorchLean activations",
+       "generated": true,
+       "children": [
+        {
+         "key": "torch-activation-torch-lean",
+         "name": "Torch activation torch lean",
+         "summary": "5 primitives generated from TorchLean: Activation.Kind.gelu, Activation.Kind.relu, Activation.Kind.sigmoid, Activation.Kind.silu, Activation.Kind.tanh.",
+         "generated": true
+        }
+       ]
+      },
+      {
+       "key": "torch-op",
+       "name": "TorchLean operators",
+       "generated": true,
+       "children": [
+        {
+         "key": "torch-op-torch-lean",
+         "name": "Torch op torch lean",
+         "summary": "42 primitives generated from TorchLean: NN.IR.OpKind.abs, NN.IR.OpKind.add, NN.IR.OpKind.avgPool, NN.IR.OpKind.batchNormEval, NN.IR.OpKind.bernoulliMask, NN.IR.OpKind.broadcastTo, NN.IR.OpKind.concat, NN.IR.OpKind.const, NN.IR.OpKind.conv, NN.IR.OpKind.cos, NN.IR.OpKind.custom, NN.IR.OpKind.detach, and 30 more.",
+         "generated": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "algorithm",
+   "name": "Algorithm",
+   "summary": "The learning procedure $\\mathcal A_t$.",
+   "children": [
+    {
+     "key": "dynamics",
+     "name": "Dynamics",
+     "children": [
+      {
+       "key": "adam",
+       "name": "Adam and AdamW",
+       "summary": "TorchLean's update equations, not yet an `Algorithm`.",
+       "lean": [
+        "OpenTheory.Optimizer.adam_first_step"
+       ],
+       "status": "informal"
+      },
+      {
+       "key": "bayes-posterior",
+       "name": "Bayesian posterior",
+       "summary": "The learner samples from a posterior; Mathlib's `posterior` is the target.",
+       "mathlib": [
+        "posterior"
+       ],
+       "status": "planned"
+      },
+      {
+       "key": "deterministic-dynamics",
+       "name": "Deterministic dynamics",
+       "summary": "Every transition is a Dirac mass.",
+       "lean": [
+        "OpenTheory.Assumptions.Algorithm.Deterministic"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "gradient-descent",
+       "name": "Gradient descent",
+       "summary": "Full-batch GD.",
+       "lean": [
+        "OpenTheory.Assumptions.Algorithm.GradientDescent"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "gradient-flow",
+       "name": "Gradient flow",
+       "summary": "Continuous-time descent.",
+       "lean": [
+        "OpenTheory.DescentPath"
+       ],
+       "status": "informal"
+      },
+      {
+       "key": "sgd",
+       "name": "Single-example SGD",
+       "summary": "One uniformly random example per step.",
+       "mathlib": [
+        "uniformOn"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Algorithm.SGD"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "initialization",
+     "name": "Initialization",
+     "children": [
+      {
+       "key": "deterministic-init",
+       "name": "Deterministic initialization",
+       "summary": "A fixed initial state.",
+       "lean": [
+        "OpenTheory.Assumptions.Algorithm.DeterministicInit"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "gaussian-init",
+       "name": "Gaussian initialization",
+       "summary": "IID centred Gaussian coordinates.",
+       "mathlib": [
+        "gaussianReal"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Algorithm.GaussianInit"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "init-law",
+       "name": "Initialization law",
+       "summary": "The law of the initial training state.",
+       "lean": [
+        "OpenTheory.Assumptions.Algorithm.InitLaw"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "parameterization",
+     "name": "Parameterization",
+     "children": [
+      {
+       "key": "ntk",
+       "name": "NTK scaling",
+       "summary": "Neural-tangent parameterization.",
+       "lean": [
+        "OpenTheory.NTKScaling"
+       ],
+       "status": "informal"
+      },
+      {
+       "key": "mup",
+       "name": "μP scaling",
+       "summary": "Maximal-update parameterization.",
+       "lean": [
+        "OpenTheory.MuPScaling"
+       ],
+       "status": "informal"
+      }
+     ]
+    },
+    {
+     "key": "generated",
+     "name": "Generated from Mathlib",
+     "summary": "One primitive for every case of a generator found in Mathlib or TorchLean (tools/atlas/generate.py), shown by family.",
+     "generated": true,
+     "children": [
+      {
+       "key": "torch-optimizer",
+       "name": "TorchLean updates",
+       "generated": true,
+       "children": [
+        {
+         "key": "torch-optimizer-torch-lean",
+         "name": "Torch optimizer torch lean",
+         "summary": "11 primitives generated from TorchLean: Optim.AdaGrad.update, Optim.Adadelta.update, Optim.Adam.update, Optim.AdamW.update, Optim.GD.step, Optim.GaLore.update, Optim.MomentumSGD.update, Optim.Muon.update, Optim.RMSProp.update, Optim.SGD.update, Optim.ScalarGD.step.",
+         "generated": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "objective",
+   "name": "Objective",
+   "summary": "The loss $\\ell$ and the evaluation criterion.",
+   "children": [
+    {
+     "key": "form",
+     "name": "Form",
+     "children": [
+      {
+       "key": "log-loss",
+       "name": "Log loss",
+       "summary": "`-log p(y)`: classification and generative modelling.",
+       "mathlib": [
+        "Real.log"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Objective.LogLoss"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "squared",
+       "name": "Squared loss",
+       "summary": "`(o - y)²`.",
+       "lean": [
+        "OpenTheory.Assumptions.Objective.Squared",
+        "OpenTheory.squaredLoss"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "zero-one",
+       "name": "Zero-one loss",
+       "summary": "`0` if correct, `1` otherwise.",
+       "lean": [
+        "OpenTheory.Assumptions.Objective.ZeroOne"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "range",
+     "name": "Range",
+     "children": [
+      {
+       "key": "bounded01",
+       "name": "Bounded in [0, 1]",
+       "summary": "What Hoeffding, binomial and PAC-Bayes bounds need.",
+       "lean": [
+        "OpenTheory.Assumptions.Objective.Bounded01"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "nonneg",
+       "name": "Nonnegative",
+       "summary": "`0 ≤ loss`.",
+       "lean": [
+        "OpenTheory.Assumptions.Objective.Nonneg"
+       ],
+       "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "regularity",
+     "name": "Regularity",
+     "children": [
+      {
+       "key": "convex-in-output",
+       "name": "Convex in the prediction",
+       "summary": "Convex in the model output.",
+       "mathlib": [
+        "ConvexOn"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Objective.ConvexInOutput"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "lipschitz-in-output",
+       "name": "Lipschitz in the prediction",
+       "summary": "Lipschitz in the model output.",
+       "mathlib": [
+        "LipschitzWith"
+       ],
+       "lean": [
+        "OpenTheory.Assumptions.Objective.LipschitzInOutput"
+       ],
+       "status": "defined"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "analytic-rlct",
+   "title": "Every analytic model has a rational learning coefficient",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "Singular learning theory: the learning coefficient governs Bayesian generalization. The Lean statement is about the analytic function `K` and a prior density only. It shows that the coefficient exists and is rational. The link from `K` to IID data and a Bayes posterior (Watanabe's free-energy asymptotics) is the informal part of the region.",
+   "regionLean": "informal",
+   "assumptions": [
+    "sampling.independent.iid",
+    "algorithm.dynamics.bayes-posterior"
+   ],
+   "dependsOn": [],
+   "proofSketch": "Resolve $K$ by $\\pi:M\\to U$. Around every $p\\in M$ take a box in the chart at $p$ on which\n$K\\circ\\pi\\asymp|y^{\\alpha}|$, $|\\det D\\pi|\\asymp|y^{\\beta}|$, every centre coordinate is $0$ or\nexceeds the half-width, and $\\varphi\\circ\\pi\\ge\\varphi(\\pi(p))/2$. $\\pi$ is proper, so finitely many\nboxes cover $\\pi^{-1}(\\operatorname{supp}\\varphi)$, and $\\pi$ is onto since its range is closed and\ncontains the dense set $\\{K\\neq0\\}$. Let $\\lambda$ be the least $(\\beta_i+1)/\\alpha_i$ over boxes and\ncoordinates with vanishing centre and $\\alpha_i>0$; a zero of $K$ in the support provides one. By the\nchange of variables formula each piece of $\\int K^{-s}\\varphi$ is between constant multiples of\n$\\int_B\\prod|y_i|^{\\beta_i-s\\alpha_i}$, finite for $s<\\lambda$ by Lemma~\\ref{lem:monomial_box}. The\nzero set of $K$ in the support is null, covered by images of coordinate hyperplanes. At the\nminimizing box $\\varphi$ is bounded below, and the piece diverges for $s\\ge\\lambda$.",
+   "literature": [
+    {
+     "authors": "Aoyagi and Watanabe",
+     "year": 2005,
+     "title": "Stochastic complexities of reduced rank regression in Bayesian estimation",
+     "venue": "Neural Networks",
+     "role": "background"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Singular.exists_isRLCT"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "binomial-test-set",
+   "title": "Exact binomial law of a held-out error count",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "For any measurable event, the count among `n` IID draws is binomial. `Regions.sampling_count_le` states it on a setting with `Sampling.IID`, from `BinomialTail.sampleLaw_count_le`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid"
+   ],
+   "dependsOn": [],
+   "proofSketch": "The event $K\\le k$ is the disjoint union, over sets $A$ of at most $k$\npositions, of the measurable rectangles on which the errors fall exactly on\n$A$; each has product probability $R^{|A|}(1-R)^{n-|A|}$, and grouping by\n$|A|$ gives $F_{n,R}(k)$. In Bernstein polynomials,\n$\\frac{d}{dp}F_{n,p}(k)=-n\\,b_{n-1,k}(p)\\le0$ on $[0,1]$, so $F_{n,p}(k)$\ndecreases in $p$. For the uniform statement let $k^*$ be the largest $k\\le n$\nwith $F_{n,R}(k)\\le\\delta$; the event is contained in $K\\le k^*$.",
+   "literature": [
+    {
+     "authors": "Clopper and Pearson",
+     "year": 1934,
+     "title": "The use of confidence or fiducial limits illustrated in the case of the binomial",
+     "venue": "Biometrika",
+     "role": "proof"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Regions.sampling_count_le"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "catoni-pac-bayes",
+   "title": "Catoni's PAC-Bayes bound",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "Finite hypothesis space, loss in [0, 1], positive prior. `Regions.catoni_pacBayes` states it on a setting with `Sampling.IID`, `Objective.Bounded01` and `Architecture.FiniteClass`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid",
+    "objective.range.bounded01",
+    "architecture.capacity.finite-class"
+   ],
+   "dependsOn": [],
+   "proofSketch": "Convexity of $\\exp$ dominates each $[0,1]$ loss by a Bernoulli variable, so the\nproduct measure gives $\\mathbb E\\exp(n\\Phi_t(R(h))-t\\sum_i\\ell(h,z_i))\\le1$\nfor each $h$. Averaging over $\\pi$ and Markov's inequality bound the\nprobability that the $\\pi$-average exceeds $1/\\delta$. On the complement, the\nfinite Donsker--Varadhan inequality (Jensen for $\\log$) and convexity of\n$\\Phi_t$ transfer the bound to every $Q$. A union bound handles the grid.",
+   "literature": [
+    {
+     "authors": "Catoni",
+     "year": 2007,
+     "title": "PAC-Bayesian Supervised Classification: The Thermodynamics of Statistical Learning",
+     "venue": "Institute of Mathematical Statistics",
+     "role": "proof"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Regions.catoni_pacBayes"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "demo-heldout-certificate",
+   "title": "T4 with no structure: the held-out certificate on a setting",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "This is what still applies to a real task whose population and task are unknown. Take a fixed model, any probability population and any task kernel. Assume the held-out set consists of IID draws from the law on which the risk is measured, and that the loss takes values in `{0,1}`. Then the exact binomial tail bounds the population risk. This restates `BinomialTail.testSet_bound` and `BinomialTail.clopperPearson` on `Assumptions.Setting`.\n\nThe instance is `examples/certified_accuracy` (scikit-learn 8×8 digits). Its held-out split is a seeded permutation of a fixed corpus, so the IID assumption is a superpopulation assumption. The split does not establish it.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid"
+   ],
+   "literature": [
+    {
+     "authors": "Clopper and Pearson",
+     "year": 1934,
+     "title": "The use of confidence or fiducial limits illustrated in the case of the binomial",
+     "venue": "Biometrika",
+     "role": "proof"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Bridge.Demo.heldout_certificate"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "demo-modular-addition-chain",
+   "title": "T4 via the bridge: modular addition, from query data to a risk bound",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "The same chain on `(ℤ/p)²`, with the architecture `a x₁ + b x₂`. BLR over `ℤ/p` has constant `κ = (3 - √5)/2` below the rejection rate `1/6`, so the chain requires `τ + t ≤ 1/6`. Then Pr(the tester accepts **and** not [the setting is in `Near (κ(τ + t))` of the additive maps and the ERM risk is ≤ `κ(τ + t) + 2√((2 log p + log(2/δ))/(2n))`]) is at most `max(exp(-2mt²), δ)`.\n\nThe region is the additive maps. The exact group law is the separate theorem `OpenTheory.Bridge.Demo.modularAddition_chain_exact`. It adds two sampled generator-vote tests, with `locate_groupLaw` as its location step. The sampling is IID, not the without-replacement protocol of grokking. The supporting lemmas are `OpenTheory.Bridge.Chain.chain` and `Chain.erm_risk_le_of_near`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "population.named.uniform",
+    "task.noise.deterministic",
+    "sampling.independent.iid",
+    "objective.form.zero-one",
+    "task.morphism.add-hom"
+   ],
+   "lean": {
+    "decl": "OpenTheory.Bridge.Demo.modularAddition_chain"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "demo-sparse-parity-chain",
+   "title": "T4 via the bridge: sparse parity, from query data to a risk bound",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "The end-to-end chain on `𝔽₂^d`. The population is uniform and the architecture is the parity family. Draw `m` query pairs for a BLR tester with threshold `τ`, and `n` IID examples for ERM under the 0-1 loss. Then Pr(the tester accepts **and** not [the setting is in `Near (τ + t)` of the additive maps and the ERM risk is ≤ `τ + t + 2√((d log 2 + log(2/δ))/(2n))`]) is at most `max(exp(-2mt²), δ)`. This is a joint event, not a conditional given acceptance. The adaptive version picks the first accepting threshold on a grid of `K` thresholds and pays `K exp(-2mt²) + δ`.\n\nThe task is a fixed noiseless target and the sampling is IID. The supporting lemmas are the generic `OpenTheory.Bridge.Chain.chain`, the bridge step `Chain.locate_below` and the T4 step `Chain.erm_risk_le_of_near`. They are stated with `Architecture.Realizes` for any finite architecture. Demo: `examples/bridge_chain`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "population.named.uniform",
+    "task.noise.deterministic",
+    "sampling.independent.iid",
+    "objective.form.zero-one",
+    "task.morphism.add-hom"
+   ],
+   "lean": {
+    "decl": "OpenTheory.Bridge.Demo.sparseParity_chain"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "excess-risk-split",
+   "title": "Excess risk ≤ approximation + optimization + generalization",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "Holds on every setting. It is bookkeeping: each term must still be bounded from the primitives of a region.",
+   "regionLean": "statement",
+   "assumptions": [],
+   "dependsOn": [],
+   "proofSketch": "A ring identity, then linear arithmetic.",
+   "lean": {
+    "decl": "OpenTheory.Assumptions.Setting.excessRisk_le"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "finite-class-deviation",
+   "title": "Uniform deviation for a finite class",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "Hoeffding and a union bound, through StatLean. On a setting (`Regions.uniformDeviation_le`): IID data, a loss in `[0, 1]` and a finite architecture give `|empRisk − risk| ≤ ε` for every parameter, except with probability `2 |Θ| exp(−2nε²)`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid",
+    "objective.range.bounded01",
+    "architecture.capacity.finite-class"
+   ],
+   "dependsOn": [],
+   "proofSketch": "Identify OpenTheory's supervised risks with StatLean's definitions, then reuse\nits sub-Gaussian Hoeffding bound and finite-union argument.",
+   "literature": [
+    {
+     "authors": "Hoeffding",
+     "year": 1963,
+     "title": "Probability inequalities for sums of bounded random variables",
+     "venue": "Journal of the American Statistical Association",
+     "role": "background"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Regions.uniformDeviation_le"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "fixed-design-ridge",
+   "title": "Fixed-design ridge risk",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "Bias plus noise times degrees of freedom.",
+   "regionLean": "informal",
+   "assumptions": [
+    "sampling.independent.fixed-design",
+    "task.noise.additive-noise",
+    "objective.form.squared",
+    "architecture.family.linear"
+   ],
+   "dependsOn": [],
+   "proofSketch": "A minimizer is the unique stationary point, so the gradient-descent limit equals\nthe ridge solution. The prediction error splits into a regularization bias and\nthe hat operator applied to the noise. The bias quadratic form is at most\n$\\lambda/(4c)$ times $\\|\\theta_\\star\\|^2$; with $c=1/m$, dividing by $m$ leaves\n$(\\lambda/4)\\|\\theta_\\star\\|^2$. The hat operator is self-adjoint with\neigenvalues in $[0,1]$, so its trace is at most its number of nonzero\neigenvalues, which is at most the rank of $A$. White noise has mean zero, so\nthe cross term integrates to zero, and the expected noise energy is $\\sigma^2$\ntimes the sum of squared eigenvalues, hence at most $\\sigma^2$ times the\ndegrees of freedom.",
+   "lean": {
+    "decl": "OpenTheory.RidgeRisk.fixed_design_mse"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "mlp-global-pl-convergence",
+   "title": "Global PL convergence of an MLP to zero training loss",
+   "kind": "theorem",
+   "pillar": "T3",
+   "status": "proved",
+   "summary": "Geometric decay of the training loss under a derived PL inequality.",
+   "regionLean": "informal",
+   "assumptions": [
+    "algorithm.dynamics.gradient-descent",
+    "objective.form.squared",
+    "architecture.family.two-layer"
+   ],
+   "dependsOn": [
+    "fixed-design-ridge",
+    "risk-exponential-approach"
+   ],
+   "proofSketch": "Square $\\|\\nabla\\mathcal{L}_0(u)\\|_2 = \\frac{1}{n}\\|J_u^* r_u\\|_2 \\ge \\frac{\\sigma_{\\min}}{n}\\|r_u\\|_2$ and substitute $\\|r_u\\|_2^2 = 2n\\mathcal{L}_0(u)$. Induct on $T$: at step $T$, $\\|r_{u_T}\\|_2\\le S$ activates \\cref{lem:mlp_derived_sharpness} at $\\lambda=0$ with sharpness $S_{\\mathrm{MLP}}(0,S)$, giving $\\mathcal{L}_0(u_{T+1}) \\le (1 - \\frac{\\sigma_{\\min}^2}{n S_{\\mathrm{MLP}}(0,S)})\\mathcal{L}_0(u_T) \\le \\mathcal{L}_0(0)$, which preserves $\\|r_{u_{T+1}}\\|_2\\le S$.",
+   "lean": {
+    "decl": "OpenTheory.JointPLConvergence.mlp_global_geometric_convergence_to_zero_loss"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "occam-binomial",
+   "title": "Binomial Occam bound",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "Countable class with prior weights, 0/1 loss, IID sample. `Regions.occam_binomial` states it on a setting with `Sampling.IID`, `Objective.ZeroOne` and `Architecture.CountableClass`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid",
+    "objective.form.zero-one",
+    "architecture.capacity.countable-class"
+   ],
+   "dependsOn": [
+    "binomial-test-set"
+   ],
+   "proofSketch": "A countable union bound over Theorem~\\ref{thm:binomial_test_set} at level\n$\\delta\\,w(h)$, and $\\sum_h\\delta\\,w(h)\\le\\delta$.",
+   "literature": [
+    {
+     "authors": "Blumer et al.",
+     "year": 1987,
+     "title": "Occam's Razor",
+     "venue": "Information Processing Letters",
+     "role": "proof"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Regions.occam_binomial"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "plateau-flow",
+   "title": "Gradient-descent plateau of a two-layer linear network",
+   "kind": "theorem",
+   "pillar": "T3",
+   "status": "proved",
+   "summary": "Exact mode dynamics and the plateau length.",
+   "regionLean": "informal",
+   "assumptions": [
+    "algorithm.dynamics.gradient-flow",
+    "objective.form.squared"
+   ],
+   "dependsOn": [],
+   "proofSketch": "The diagonal candidate with $a_k=b_k=\\sqrt{w_k}$ solves the flow entrywise;\nuniqueness holds because the field is $C^1$, both solutions are bounded on the\ncompact interval, and a $C^1$ field is Lipschitz on a closed ball.",
+   "lean": {
+    "decl": "OpenTheory.Plateau.flow_plateau"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "risk-exponential-approach",
+   "title": "Exponential approach under a descent rate",
+   "kind": "theorem",
+   "pillar": "T3",
+   "status": "proved",
+   "summary": "Conditional: the descent rate is a hypothesis, not derived. The Lean statement takes a `MuPScaling` argument but does not use it, so μP is not part of the region.",
+   "regionLean": "informal",
+   "assumptions": [
+    "algorithm.dynamics.gradient-flow",
+    "architecture.family.two-layer"
+   ],
+   "dependsOn": [],
+   "proofSketch": "Define the rescaled excess risk $g(s) = e^{cs}(L(s)-F)$. By the product and chain rules, $g'(s) = e^{cs}(c(L(s)-F) + L'(s)) \\le 0$ for all $s\\in\\mathbb{R}$. Monotonicity of functions with nonpositive derivative (`image_le_of_deriv_right_le_deriv_boundary`) yields $g(t)\\le g(0) = L(0)-F$ for $t\\ge 0$, and multiplying by $e^{-ct}>0$ completes the proof.",
+   "lean": {
+    "decl": "OpenTheory.risk_exponential_approach"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "t1-iid-identifies",
+   "title": "IID data identify the law, the population and the task",
+   "kind": "theorem",
+   "pillar": "T1",
+   "status": "proved",
+   "summary": "With `n ≥ 1` IID examples, a probability population and a Markov task, the dataset law determines the law of one example (its first coordinate) and the population (its input marginal). It also determines the task almost everywhere on the population when the inputs are countable or the labels countably generated (Mathlib's `Kernel.ae_eq_of_compProd_eq`). Off the support of the population nothing is identified; `t5-no-extrapolation` turns this into a lower bound.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid",
+    "population.property.probability"
+   ],
+   "dependsOn": [],
+   "proofSketch": "The first coordinate of a product law is its factor; the input marginal of $P_X\\otimes\\kappa$ is $P_X$; and $P_X\\otimes\\kappa=P_X\\otimes\\kappa'$ implies $\\kappa=\\kappa'$ $P_X$-a.e. (Mathlib's \\texttt{Kernel.ae\\_eq\\_of\\_compProd\\_eq}).",
+   "lean": {
+    "decl": "OpenTheory.Regions.identifiable_law"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "t1-uniform-identifies-task",
+   "title": "on the uniform region, IID data identify the task",
+   "kind": "theorem",
+   "pillar": "T1",
+   "status": "proved",
+   "summary": "A uniform population on a finite input space gives every input positive mass, so the almost-everywhere identification is exact. This is the T1 theorem of the elementary instances (sparse parity, modular addition).",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid",
+    "population.named.uniform"
+   ],
+   "dependsOn": [
+    "t1-iid-identifies"
+   ],
+   "proofSketch": "Every input has positive mass, so almost-everywhere equality is equality.",
+   "lean": {
+    "decl": "OpenTheory.Regions.identifiable_task_of_uniform"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "t5-no-extrapolation",
+   "title": "no learner extrapolates beyond the training inputs",
+   "kind": "theorem",
+   "pillar": "T5",
+   "status": "proved",
+   "summary": "Training inputs are drawn from `Q`, the risk is measured on the population `P`, tasks are noiseless and the loss is `0-1`. Two targets that agree `Q`-almost everywhere produce the same data. So every algorithm has expected excess risk at least `P{f₁ ≠ f₂} / 2` on one of them. With `Q = P` the bound vanishes, as it should.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.corrupted.shifted",
+    "task.noise.deterministic",
+    "objective.form.zero-one"
+   ],
+   "dependsOn": [
+    "t5-two-point"
+   ],
+   "proofSketch": "The two dataset laws coincide. The excess risks are at least the disagreement rates $P\\{f_\\theta\\ne f_i\\}$, whose sum is at least $P\\{f_1\\ne f_2\\}$ by the triangle inequality. Apply the two-point bound.",
+   "literature": [
+    {
+     "authors": "Le Cam",
+     "year": 1973,
+     "title": "Convergence of Estimates Under Dimensionality Restrictions",
+     "venue": "The Annals of Statistics",
+     "role": "background"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Regions.minimaxExcess_ge_extrapolation"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "t5-two-point",
+   "title": "Le Cam's two-point method, indistinguishable case",
+   "kind": "theorem",
+   "pillar": "T5",
+   "status": "proved",
+   "summary": "Two settings of a region with the same dataset law are one experiment for every learner. If their excess risks sum to at least `Δ` at every parameter, every algorithm class (outputting parameters with probability one) has minimax expected excess risk at least `Δ / 2` on the region. This turns a failure of T1 with a separation into a T5 lower bound. Mathlib has no two-point method; its `minimaxRisk` comes with the Bayes lower bound for estimators.",
+   "regionLean": "statement",
+   "assumptions": [],
+   "dependsOn": [],
+   "proofSketch": "With the same dataset law, a given algorithm induces the same joint law $L$ of data and parameters on $s_1$ and $s_2$. Then $2\\max(\\E_L\\mathcal E_1,\\E_L\\mathcal E_2)\\ge\\E_L(\\mathcal E_1+\\mathcal E_2)\\ge\\Delta$.",
+   "literature": [
+    {
+     "authors": "Le Cam",
+     "year": 1973,
+     "title": "Convergence of Estimates Under Dimensionality Restrictions",
+     "venue": "The Annals of Statistics",
+     "role": "background"
+    },
+    {
+     "authors": "Yu",
+     "year": 1997,
+     "title": "Assouad, Fano, and Le Cam",
+     "venue": "Festschrift for Lucien Le Cam",
+     "role": "background"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Regions.minimaxExcess_ge_of_sampling_eq"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "t6-heldout-law",
+   "title": "the held-out error law depends only on the risk",
+   "kind": "theorem",
+   "pillar": "T6",
+   "status": "proved",
+   "summary": "On IID data with the `0-1` loss, the number of errors of a fixed parameter is `Binomial(n, r)`, where `r` is its risk, whatever the population, task, architecture or algorithm. So the error count has the same law across the region where `r` is fixed (`Universal` with `ε = 0`). This is why the held-out certificate needs no structural assumption on the task.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid",
+    "population.property.probability",
+    "objective.form.zero-one"
+   ],
+   "dependsOn": [],
+   "proofSketch": "The error event $\\{\\ell_\\theta=1\\}$ has mass $R(\\theta)$; apply the exact binomial law of a count.",
+   "literature": [
+    {
+     "authors": "Clopper and Pearson",
+     "year": 1934,
+     "title": "The use of confidence or fiducial limits illustrated in the case of the binomial",
+     "venue": "Biometrika",
+     "role": "background"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Regions.universal_heldout_errors"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "trained-ridge-tail",
+   "title": "Excess risk of trained ridge",
+   "kind": "theorem",
+   "pillar": "T4",
+   "status": "proved",
+   "summary": "Gradient-descent ridge iterates on a bounded population; combines a training bound (T3) with a covering bound (T4).",
+   "regionLean": "informal",
+   "assumptions": [
+    "sampling.independent.iid",
+    "population.property.bounded-support",
+    "objective.form.squared",
+    "architecture.family.linear",
+    "algorithm.dynamics.gradient-descent"
+   ],
+   "dependsOn": [
+    "finite-class-deviation"
+   ],
+   "proofSketch": "The uniform step is admissible for every design whose rows are bounded by $B$,\nand the resulting contraction is at most $q$. A minimizer is the unique\nstationary point, so the distance bound and the quadratic expansion control the\nregularized gap. A floor grid, radially projected onto the ball, is a finite\nnet; the finite-class Hoeffding bound transfers across that net. Product\nsamples that leave the bounded set have measure zero.",
+   "lean": {
+    "decl": "OpenTheory.TrainedRidge.trained_ridge_tail"
+   },
+   "registered": "2026-11"
+  },
+  {
+   "id": "zero-sample-obstruction",
+   "title": "Bias-free networks cannot fit on a degenerate sample",
+   "kind": "theorem",
+   "pillar": "T2",
+   "status": "proved",
+   "summary": "A negative approximation result: an exact lower bound on the empirical approximation error.",
+   "regionLean": "informal",
+   "assumptions": [
+    "architecture.family.two-layer",
+    "population.property.spiked-covariance"
+   ],
+   "dependsOn": [],
+   "proofSketch": "Split the sum over $\\mathrm{Fin}\\,d$ into the first $k$ signal coordinates and the remaining $d-k$ zeroed coordinates to establish \\texttt{subspaceLiftWeights\\_dot\\_eq} and \\texttt{subspaceLiftNet\\_forward\\_eq}. For exact sample interpolation, set $W_{2,0,i} = \\mathrm{target}(z_i)/\\sigma(c)$ so each neuron activates solely on sample $i$.",
+   "lean": {
+    "decl": "OpenTheory.biasless_zero_sample_obstruction"
+   },
+   "registered": "2026-11"
+  }
+ ]
+}

@@ -1,18 +1,19 @@
 import type { Milestone, Stage } from '@/lib/schema';
 
 /**
- * Research stages: the rows of the research matrix. Each stage studies a region of the task axis;
- * a result is placed in the most specific stage whose region contains its task assumption.
+ * Research stages: the rows of the research matrix. Each stage studies a region of the task axis
+ * (an id in the atlas's assumption tree); a result is placed in the most specific stage whose region
+ * contains its task assumption. A stage has no region until the atlas has cards for it.
  * Prove T1–T5 for a stage, then use T6 to move outward.
  */
 export const STAGES: Stage[] = [
-  { id: 'S1', index: 1, name: 'Prime cyclic groups', region: 'task.alg.group.finite.abelian.cyclic.prime', state: 'active', goal: 'Complete T1–T5 for modular addition modulo a prime.' },
-  { id: 'S2', index: 2, name: 'Cyclic groups', region: 'task.alg.group.finite.abelian.cyclic', state: 'next', goal: 'Remove primality; compose factors through the Chinese remainder theorem.' },
-  { id: 'S3', index: 3, name: 'Abelian groups', region: 'task.alg.group.finite.abelian', state: 'planned', goal: 'Replace Fourier modes by characters of the dual group.' },
-  { id: 'S4', index: 4, name: 'Finite groups', region: 'task.alg.group.finite', state: 'planned', goal: 'Replace characters by irreducible representations.' },
-  { id: 'S5', index: 5, name: 'Algebraic structures', region: 'task.alg', state: 'planned', goal: 'Rings, fields and modules.' },
-  { id: 'S6', index: 6, name: 'Geometric tasks', region: 'task.geometric', state: 'planned', goal: 'Metric, manifold and topological structure.' },
-  { id: 'S7', index: 7, name: 'Compositional tasks', region: 'task.compositional', state: 'planned', goal: 'Guarantees for tasks built from simpler ones.' },
+  { id: 'S1', index: 1, name: 'Prime cyclic groups', region: 'task.instances.modular-addition', state: 'active', goal: 'Complete T1–T5 for modular addition modulo a prime.' },
+  { id: 'S2', index: 2, name: 'Cyclic groups', state: 'next', goal: 'Remove primality; compose factors through the Chinese remainder theorem.' },
+  { id: 'S3', index: 3, name: 'Abelian groups', state: 'planned', goal: 'Replace Fourier modes by characters of the dual group.' },
+  { id: 'S4', index: 4, name: 'Finite groups', state: 'planned', goal: 'Replace characters by irreducible representations.' },
+  { id: 'S5', index: 5, name: 'Algebraic structures', region: 'task.algebra', state: 'planned', goal: 'Rings, fields and modules.' },
+  { id: 'S6', index: 6, name: 'Geometric tasks', state: 'planned', goal: 'Metric, manifold and topological structure.' },
+  { id: 'S7', index: 7, name: 'Compositional tasks', state: 'planned', goal: 'Guarantees for tasks built from simpler ones.' },
   { id: 'S*', index: 8, name: 'General learning problems', region: 'task', state: 'reference', goal: 'Classical anchors that hold without task-specific structure.' },
 ];
 

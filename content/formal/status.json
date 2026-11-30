@@ -1,8 +1,143 @@
 {
-  "schema": "opentheory.formal/v1",
-  "source": null,
-  "commit": null,
-  "toolchain": null,
-  "generatedAt": null,
-  "declarations": {}
+ "schema": "opentheory.formal/v1",
+ "source": "https://github.com/open-theory-org/open-theory",
+ "commit": "581b5da8a46b46440abeef5e1bafefd28aaab665",
+ "toolchain": "leanprover/lean4:v4.34.0",
+ "generatedAt": "2026-11-30T23:01:16Z",
+ "declarations": {
+  "analytic-rlct": {
+   "decl": "OpenTheory.Singular.exists_isRLCT",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/AnalyticRLCT.lean",
+   "line": 192
+  },
+  "binomial-test-set": {
+   "decl": "OpenTheory.Regions.sampling_count_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Statistics.lean",
+   "line": 46
+  },
+  "catoni-pac-bayes": {
+   "decl": "OpenTheory.Regions.catoni_pacBayes",
+   "status": "verified",
+   "axioms": []
+  },
+  "demo-heldout-certificate": {
+   "decl": "OpenTheory.Bridge.Demo.heldout_certificate",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/RealWorld.lean",
+   "line": 49
+  },
+  "demo-modular-addition-chain": {
+   "decl": "OpenTheory.Bridge.Demo.modularAddition_chain",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/ModularAddition.lean",
+   "line": 83
+  },
+  "demo-sparse-parity-chain": {
+   "decl": "OpenTheory.Bridge.Demo.sparseParity_chain",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/SparseParity.lean",
+   "line": 103
+  },
+  "excess-risk-split": {
+   "decl": "OpenTheory.Assumptions.Setting.excessRisk_le",
+   "status": "verified",
+   "axioms": []
+  },
+  "finite-class-deviation": {
+   "decl": "OpenTheory.Regions.uniformDeviation_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Statistics.lean",
+   "line": 56
+  },
+  "fixed-design-ridge": {
+   "decl": "OpenTheory.RidgeRisk.fixed_design_mse",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/RidgeRisk.lean",
+   "line": 554
+  },
+  "mlp-global-pl-convergence": {
+   "decl": "OpenTheory.JointPLConvergence.mlp_global_geometric_convergence_to_zero_loss",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/JointPLConvergence.lean",
+   "line": 346
+  },
+  "occam-binomial": {
+   "decl": "OpenTheory.Regions.occam_binomial",
+   "status": "verified",
+   "axioms": []
+  },
+  "plateau-flow": {
+   "decl": "OpenTheory.Plateau.flow_plateau",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/PlateauFlow.lean",
+   "line": 240
+  },
+  "risk-exponential-approach": {
+   "decl": "OpenTheory.risk_exponential_approach",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Optimization/Convergence.lean",
+   "line": 11
+  },
+  "t1-iid-identifies": {
+   "decl": "OpenTheory.Regions.identifiable_law",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Identifiability.lean",
+   "line": 56
+  },
+  "t1-uniform-identifies-task": {
+   "decl": "OpenTheory.Regions.identifiable_task_of_uniform",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Identifiability.lean",
+   "line": 100
+  },
+  "t5-no-extrapolation": {
+   "decl": "OpenTheory.Regions.minimaxExcess_ge_extrapolation",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Limits.lean",
+   "line": 93
+  },
+  "t5-two-point": {
+   "decl": "OpenTheory.Regions.minimaxExcess_ge_of_sampling_eq",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Limits.lean",
+   "line": 53
+  },
+  "t6-heldout-law": {
+   "decl": "OpenTheory.Regions.universal_heldout_errors",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Universality.lean",
+   "line": 44
+  },
+  "trained-ridge-tail": {
+   "decl": "OpenTheory.TrainedRidge.trained_ridge_tail",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/TrainedRidge.lean",
+   "line": 249
+  },
+  "zero-sample-obstruction": {
+   "decl": "OpenTheory.biasless_zero_sample_obstruction",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Function/Expressivity.lean",
+   "line": 81
+  }
+ }
 }

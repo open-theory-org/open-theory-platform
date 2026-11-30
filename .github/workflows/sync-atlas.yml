@@ -1,0 +1,61 @@
+name: Sync atlas from the core repo
+
+# Regenerates content/atlas.json and content/formal/status.json from open-theory-org/open-theory
+# (scripts/sync-atlas.mjs) and commits them when they change. The push redeploys the platform on Vercel.
+#
+# Runs hourly, by hand, or when the core repo sends a repository_dispatch of type `atlas-updated`
+# after a push to main (needs a token with access to this repo in the core's secrets).
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Core branch to sync from
+        default: main
+  repository_dispatch:
+    types: [atlas-updated]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-atlas
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Sync from the core atlas
+        run: npm run sync:atlas
+        env:
+          OPENTHEORY_REF: ${{ inputs.ref || github.event.client_payload.ref || 'main' }}
+
+      - name: Build (validates every reference in the registry)
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Commit if the atlas changed
+        run: |
+          if git diff --quiet -- content/atlas.json content/formal/status.json; then
+            echo "Atlas unchanged."
+            exit 0
+          fi
+          commit=$(node -p "require('./content/atlas.json').commit.slice(0, 7)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/atlas.json content/formal/status.json
+          git commit -m "Sync atlas from open-theory@${commit}"
+          git push

@@ -104,7 +104,7 @@ export function Timeline() {
                   ) : null}
                 </span>
                 <span className="flex flex-wrap items-center gap-2 text-note">
-                  <Chip tone={c.role === 'proof' ? 'ink' : 'outline'}>{c.role === 'proof' ? 'Proof' : 'Evidence'}</Chip>
+                  <Chip tone={c.role === 'proof' ? 'ink' : 'outline'}>{c.role === 'proof' ? 'Proof' : c.role === 'background' ? 'Background' : 'Evidence'}</Chip>
                   {rs.map((r) => (
                     <Link key={r.id} href={`/theorems/${encodeURIComponent(r.id)}`} className="font-mono text-[12px] text-ink-2 hover:text-ink">
                       {r.id}

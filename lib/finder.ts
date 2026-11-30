@@ -118,8 +118,9 @@ function same(a: string, b: string): boolean {
   return short.length >= 4 && long.startsWith(short);
 }
 
+/* Generated primitives (one per Mathlib/TorchLean case) are named after Lean constants, not settings. */
 const VOCAB = allAssumptions()
-  .filter((a) => a.depth > 0)
+  .filter((a) => a.depth > 0 && !a.generated)
   .map((a) => ({ id: a.id, name: words(a.name), extra: words(a.key) }));
 
 /** Assumptions that match a phrase, best first. */
@@ -167,26 +168,19 @@ export function readDescription(text: string): { recognised: string[]; alternati
 /** Worked examples drawn from the registry, to show what a setting looks like. */
 export const PRESETS: { label: string; text: string; setting: string[] }[] = [
   {
-    label: 'Grokking modular addition',
-    text: 'modular addition mod 97, partial table, two-layer MLP with quadratic activation, gradient descent, cross-entropy',
-    setting: [
-      'task.alg.group.finite.abelian.cyclic.prime.modadd97',
-      'sampling.coverage.partial',
-      'architecture.family.mlp.shallow',
-      'architecture.activation.quadratic',
-      'algorithm.optimizer.gd',
-      'objective.prediction.crossentropy',
-    ],
+    label: 'Two-layer network, gradient descent',
+    text: 'two-layer network, gradient descent, squared loss',
+    setting: ['architecture.family.two-layer', 'algorithm.dynamics.gradient-descent', 'objective.form.squared'],
   },
   {
-    label: 'Infinite-width deep networks',
-    text: 'deep MLP in the NTK regime, infinite width, gradient flow from gaussian init',
-    setting: ['architecture.family.mlp.deep', 'architecture.param.ntk', 'architecture.scale.infinite', 'algorithm.optimizer.flow', 'algorithm.init.gaussian'],
+    label: 'Ridge regression on a fixed design',
+    text: 'fixed design, additive noise, linear predictor, squared loss',
+    setting: ['sampling.independent.fixed-design', 'task.noise.additive-noise', 'architecture.family.linear', 'objective.form.squared'],
   },
   {
-    label: 'Linear classifier, separable data',
-    text: 'linearly separable data, iid samples, linear classifier, gradient descent, logistic loss',
-    setting: ['task.geometric.separable', 'sampling.dependence.iid', 'architecture.family.linear', 'algorithm.optimizer.gd', 'objective.prediction.logistic'],
+    label: 'Countable class, zero-one loss',
+    text: 'iid samples, zero-one loss, countable class',
+    setting: ['sampling.independent.iid', 'objective.form.zero-one', 'architecture.capacity.countable-class'],
   },
 ];
 

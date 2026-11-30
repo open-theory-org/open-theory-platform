@@ -32,6 +32,9 @@ function flatten(input: AssumptionInput, parent: Assumption | null, axis: Axis) 
     summary: input.summary,
     mathlib: input.mathlib,
     instance: input.instance,
+    lean: input.lean,
+    status: input.status,
+    generated: input.generated,
     children: [],
   };
   assumptions.set(id, node);
@@ -83,17 +86,21 @@ function validate() {
       (d) => !results.has(d) && errors.push(`${r.id}: unknown result "${d}"`),
     );
     if (r.kind !== 'definition' && !r.pillar) errors.push(`${r.id}: non-definition without a pillar`);
-    if (r.status === 'proved' && r.kind !== 'definition' && !r.literature?.some((c) => c.role === 'proof'))
-      errors.push(`${r.id}: status "proved" requires a literature entry with role "proof"`);
+    if (
+      r.status === 'proved' &&
+      r.kind !== 'definition' &&
+      !r.literature?.some((c) => c.role === 'proof') &&
+      formalStatus(r.id) !== 'verified'
+    )
+      errors.push(`${r.id}: status "proved" requires a kernel-verified proof or a literature entry with role "proof"`);
   }
-  STAGES.forEach((s) => !assumptions.has(s.region) && errors.push(`stage ${s.id}: unknown region "${s.region}"`));
+  STAGES.forEach((s) => s.region && !assumptions.has(s.region) && errors.push(`stage ${s.id}: unknown region "${s.region}"`));
   PROGRAMME_PROBLEMS.forEach((p) =>
     p.regions?.forEach((a) => !assumptions.has(a) && errors.push(`${p.id}: unknown region "${a}"`)),
   );
   if (STAGE_IDS.size !== STAGES.length) errors.push('duplicate stage ids');
   if (errors.length) throw new Error('OpenTheory registry is invalid:\n  ' + errors.join('\n  '));
 }
-validate();
 
 export function getResult(id: string): Result | undefined {
   return results.get(id);
@@ -116,6 +123,9 @@ export function formalStatus(id: string): FormalStatus {
 export function formalDeclaration(id: string) {
   return FORMAL.declarations[id];
 }
+
+/* Validate once the formal overlay is loaded: a kernel-verified proof counts as proof. */
+validate();
 
 /* ───────────────────────────── Derived views ───────────────────────────── */
 
@@ -150,8 +160,8 @@ export function taskAssumption(r: Result): string | null {
 export function stageOf(r: Result): Stage | null {
   if (r.kind === 'definition' && !r.pillar) return null;
   const t = taskAssumption(r) ?? 'task';
-  const candidates = STAGES.filter((s) => isAncestorOrSelf(s.region, t));
-  candidates.sort((a, b) => b.region.split('.').length - a.region.split('.').length);
+  const candidates = STAGES.filter((s) => s.region && isAncestorOrSelf(s.region, t));
+  candidates.sort((a, b) => b.region!.split('.').length - a.region!.split('.').length);
   return candidates[0] ?? null;
 }
 

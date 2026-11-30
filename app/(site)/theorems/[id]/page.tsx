@@ -131,8 +131,17 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
               </tbody>
             </table>
           ) : (
-            <p className="m-0 text-note text-ink-3">None: a definition of the foundations layer.</p>
+            <p className="m-0 text-note text-ink-3">
+              {r.kind === 'definition' ? 'None: a definition of the foundations layer.' : 'None: it holds in every setting.'}
+            </p>
           )}
+          {r.regionLean === 'statement' ? (
+            <p className="m-0 mt-3 text-note text-ink-3">Checked in Lean: the Lean statement is phrased with these assumptions.</p>
+          ) : r.regionLean === 'informal' ? (
+            <p className="m-0 mt-3 text-note text-ink-3">
+              Read from the Lean statement, not checked: the proof is kernel-checked, but this list of assumptions was matched by hand.
+            </p>
+          ) : null}
         </Block>
 
         <Block title="Dependencies">
@@ -221,7 +230,7 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
                     ) : null}
                   </span>
                   <Chip tone={c.role === 'proof' ? 'ink' : 'outline'} className="w-fit">
-                    {c.role === 'proof' ? 'Proof' : 'Evidence only'}
+                    {c.role === 'proof' ? 'Proof' : c.role === 'background' ? 'Background' : 'Evidence only'}
                   </Chip>
                 </li>
               ))}

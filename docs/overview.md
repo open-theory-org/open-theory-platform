@@ -55,12 +55,11 @@ Prove T1–T5 for a stage, then use T6 to move outward: prime cyclic → cyclic 
 
 ## 5. Editing the registry
 
-All content is typed TypeScript in `content/`. The registry is validated when it loads, so a broken reference fails `npm run build`.
+The assumption space and the results come from the core repo's atlas, not from this repo. `npm run sync:atlas` reads `atlas/` and `blueprint/` in [open-theory-org/open-theory](https://github.com/open-theory-org/open-theory) and writes `content/atlas.json` and `content/formal/status.json`. The `Sync atlas` workflow runs it every hour and commits any change, which redeploys the site. The registry is validated when it loads, so a broken reference fails `npm run build`.
 
-- **Add an assumption:** add a child in `content/assumptions.ts`. Its id is the dotted key path. List Mathlib declarations in `mathlib` when they exist.
-- **Add a result:** append to `content/results.ts`, with a new permanent id `<REGION>.<PILLAR>.<NNN>`, a `pillar`, a `status`, its `assumptions` (one per relevant axis, as specific as the result needs), `dependsOn`/`generalizes`, and `lean.decl`.
-  - `status: 'proved'` requires a `literature` entry with `role: 'proof'`.
-  - Empirical papers use `role: 'evidence'` and never change a status.
-  - Never author formal status here. It comes from the Lean core repo (see [lean-integration.md](lean-integration.md)).
-- **Add a stage:** add it to `content/stages.ts` with the task region it studies.
+- **Add an assumption or a result:** add a card to `atlas/assumptions/<axis>/` or `atlas/theorems/` in the core repo (format: its `atlas/README.md`). Never edit `content/atlas.json` by hand.
+  - In the map, an assumption's id is `<axis>.<family>.<card id>`, so a card's `family` becomes its group.
+  - A theorem card's `status`: `proved` and `published` show as proved, `sorry` as in progress, `open` as conjectured. A `proved` card is kernel-verified: the core's CI audits its axioms.
+  - Generated primitives (from Mathlib and TorchLean) show as one tile per family under *Generated from Mathlib*.
+- **Add a stage:** add it to `content/stages.ts`, with the task region it studies once the atlas has cards for it.
 - **Add a programme question:** add it to `content/open-problems.ts`.
