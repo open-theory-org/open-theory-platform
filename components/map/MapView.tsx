@@ -65,11 +65,22 @@ function MapReady({ model: m }: { model: MapModel }) {
 
   const selIdx = selection ? (m.index(selection.id) ?? null) : null;
 
+  /* A fly requested before the selection's edges are known is repeated once they arrive,
+     so the camera frames the selection together with everything it links to. */
+  const pendingFly = useRef<string | null>(initial?.id ?? null);
+
   /* The selection's detail, from its chunk. */
   useEffect(() => {
     if (selIdx === null) return;
     let live = true;
-    loadDetail(m, selIdx).then((d) => live && setDetail(d));
+    loadDetail(m, selIdx).then((d) => {
+      if (!live) return;
+      setDetail(d);
+      if (pendingFly.current === d.id) {
+        pendingFly.current = null;
+        if (d.edges.length) setFlyTo((f) => ({ i: selIdx, n: (f?.n ?? 0) + 1 }));
+      }
+    });
     return () => {
       live = false;
     };
@@ -80,7 +91,10 @@ function MapReady({ model: m }: { model: MapModel }) {
   const select = (s: Selection | null, fly = false) => {
     setSelection(s);
     const i = s ? m.index(s.id) : undefined;
-    if (i !== undefined && fly) setFlyTo((f) => ({ i, n: (f?.n ?? 0) + 1 }));
+    if (i !== undefined && fly) {
+      setFlyTo((f) => ({ i, n: (f?.n ?? 0) + 1 }));
+      pendingFly.current = s!.id;
+    }
   };
 
   /* "All dependencies": every result-to-result edge, faint. */

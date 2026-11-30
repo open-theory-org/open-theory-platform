@@ -8,11 +8,20 @@ export function Tex({ children, display = false, className = '' }: { children: s
 
 /** Prose with inline math delimited by $…$. */
 export function RichText({ children, className = '' }: { children: string; className?: string }) {
-  const parts = children.split(/(\$[^$]+\$)/g);
+  // Inline math as $…$, and inline code as `…` (the core's atlas cards name Lean declarations that way).
+  const parts = children.split(/(\$[^$]+\$|`[^`]+`)/g);
   return (
     <span className={className}>
       {parts.map((p, i) =>
-        p.startsWith('$') && p.endsWith('$') && p.length > 2 ? <Tex key={i}>{p.slice(1, -1)}</Tex> : <span key={i}>{p}</span>,
+        p.startsWith('$') && p.endsWith('$') && p.length > 2 ? (
+          <Tex key={i}>{p.slice(1, -1)}</Tex>
+        ) : p.startsWith('`') && p.endsWith('`') && p.length > 2 ? (
+          <code key={i} className="font-mono text-[0.88em]">
+            {p.slice(1, -1)}
+          </code>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
       )}
     </span>
   );
