@@ -3,54 +3,51 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { STATUS_META, StatusGlyph, cn } from '@/components/ui';
-import { MapCanvas, EDGE_STYLE, type OverlayEdge, type OverlayKind } from './MapCanvas';
-import { Inspector, type Selection } from './Inspector';
+import { MapCanvas, EDGE_STYLE, type DrawEdge, type OverlayKind } from './MapCanvas';
+import { Inspector } from './Inspector';
 import { FinderDialog, useFinder } from '@/components/finder/FinderDialog';
-import { indexTree, mapTree, pathTo, type TreeDatum } from '@/lib/trees';
-import { resultEdges } from '@/lib/dag';
-import {
-  PILLARS,
-  allAssumptions,
-  allResults,
-  dependents,
-  displayStatus,
-  generalizedBy,
-  getAssumption,
-  getResult,
-  isAncestorOrSelf,
-  resultsForAssumption,
-  resultsInPillar,
-  type DisplayStatus,
-} from '@/lib/registry';
-import type { Pillar } from '@/lib/schema';
+import { MapModel, REF_CODES, STATUS_CODES, loadDetail, loadMap, loadSearch } from './model';
+import type { DisplayStatus } from '@/lib/registry';
+import type { NodeDetail, SearchRow, Selection } from '@/lib/mapdata';
 
-/* The registry is static: build the map once per page load. */
-const TREE = mapTree();
-const INDEX = indexTree(TREE);
-const ALL_EDGES = resultEdges();
 const LEGEND: DisplayStatus[] = ['unexplored', 'conjectured', 'in-progress', 'proved', 'verified', 'definition'];
 const EDGE_LEGEND: OverlayKind[] = ['depends', 'generalizes', 'assumes'];
 
-/** An assumption denotes a region: it includes every stronger assumption inside it. */
-function region(ids: Iterable<string>): Set<string> {
-  const roots = [...ids];
-  return new Set(allAssumptions().filter((a) => roots.some((r) => isAncestorOrSelf(r, a.id))).map((a) => a.id));
-}
-
-function parseSelection(v: string | null): Selection | null {
-  if (!v) return null;
-  if (getResult(v)) return { type: 'result', id: v };
-  if (getAssumption(v)) return { type: 'assumption', id: v };
-  if (/^T[1-6]$/.test(v)) return { type: 'pillar', id: v };
-  return null;
-}
-
+/**
+ * The map page. It loads the skeleton once, then fetches a node's detail when it is selected:
+ * the browser never holds the registry, so the map scales with the screen, not the library.
+ */
 export function MapView() {
+  const [model, setModel] = useState<MapModel | null>(null);
+  useEffect(() => {
+    loadMap().then(setModel);
+  }, []);
+  if (!model) {
+    return (
+      <div className="flex h-full min-h-0 flex-col gap-3 ot-pad pt-4 pb-5">
+        <div className="h-11 max-w-[620px] bg-well" />
+        <div className="flex min-h-[520px] flex-1 items-center justify-center rounded-figure bg-well text-note text-ink-3">Loading the map…</div>
+      </div>
+    );
+  }
+  return <MapReady model={model} />;
+}
+
+function parseSelection(m: MapModel, v: string | null): Selection | null {
+  if (!v) return null;
+  const i = m.index(v);
+  if (i === undefined) return null;
+  const ref = m.ref(i);
+  return ref && ref.id === v ? ref : null;
+}
+
+function MapReady({ model: m }: { model: MapModel }) {
   const params = useSearchParams();
-  const initial = parseSelection(params.get('select'));
+  const [initial] = useState(() => parseSelection(m, params.get('select')));
   const [selection, setSelection] = useState<Selection | null>(initial);
-  const [flyTo, setFlyTo] = useState<{ id: string; n: number } | null>(initial ? { id: initial.id, n: 1 } : null);
+  const [flyTo, setFlyTo] = useState<{ i: number; n: number } | null>(initial ? { i: m.index(initial.id)!, n: 1 } : null);
   const [showAll, setShowAll] = useState(false);
+  const [detail, setDetail] = useState<NodeDetail | null>(null);
   const finder = useFinder();
   const { show: showFinder } = finder;
 
@@ -66,49 +63,59 @@ export function MapView() {
     return () => window.removeEventListener('keydown', onKey);
   }, [showFinder]);
 
+  const selIdx = selection ? (m.index(selection.id) ?? null) : null;
+
+  /* The selection's detail, from its chunk. */
+  useEffect(() => {
+    if (selIdx === null) return;
+    let live = true;
+    loadDetail(m, selIdx).then((d) => live && setDetail(d));
+    return () => {
+      live = false;
+    };
+  }, [m, selIdx]);
+  const current = detail && selection && detail.id === selection.id ? detail : null;
+
   /** Select; `fly` moves the camera to it (used by search, the index and the inspector, not by clicks on the map). */
   const select = (s: Selection | null, fly = false) => {
     setSelection(s);
-    if (s && fly) setFlyTo((f) => ({ id: s.id, n: (f?.n ?? 0) + 1 }));
+    const i = s ? m.index(s.id) : undefined;
+    if (i !== undefined && fly) setFlyTo((f) => ({ i, n: (f?.n ?? 0) + 1 }));
   };
 
-  /* What the selection lights up, and the graph drawn on the map. */
-  const { related, edges, ring } = useMemo(() => {
-    const faint: OverlayEdge[] = showAll ? ALL_EDGES.map((e) => ({ from: e.from, to: e.to, kind: e.type === 'generalizes' ? 'generalizes' : 'depends', faint: true })) : [];
-    if (!selection) return { related: null, edges: faint, ring: null };
+  /* "All dependencies": every result-to-result edge, faint. */
+  const faint = useMemo<DrawEdge[]>(() => {
+    if (!showAll) return [];
+    const out: DrawEdge[] = [];
+    const d = m.sk.deps;
+    for (let j = 0; j < d.length; j += 3) out.push({ a: d[j], b: d[j + 1], kind: d[j + 2] ? 'generalizes' : 'depends', faint: true });
+    return out;
+  }, [m, showAll]);
 
-    if (selection.type === 'result') {
-      const r = getResult(selection.id)!;
-      const own: OverlayEdge[] = [
-        ...r.assumptions.map((a) => ({ from: a, to: r.id, kind: 'assumes' as const })),
-        ...(r.dependsOn ?? []).map((d) => ({ from: d, to: r.id, kind: 'depends' as const })),
-        ...dependents(r.id).map((u) => ({ from: r.id, to: u.id, kind: 'depends' as const })),
-        ...(r.generalizes ?? []).map((g) => ({ from: g, to: r.id, kind: 'generalizes' as const })),
-        ...generalizedBy(r.id).map((g) => ({ from: r.id, to: g.id, kind: 'generalizes' as const })),
-      ];
-      const ids = new Set([...own.flatMap((e) => [e.from, e.to]), ...region(r.assumptions)]);
-      return { related: ids, edges: [...faint, ...own], ring: r.id };
-    }
-
-    if (selection.type === 'assumption') {
-      const { covering, specializing } = resultsForAssumption(selection.id);
-      const own: OverlayEdge[] = [
-        ...covering.map((r) => ({ from: selection.id, to: r.id, kind: 'assumes' as const })),
-        ...specializing.map((r) => ({ from: selection.id, to: r.id, kind: 'specializes' as const })),
-      ];
-      const ids = new Set([...region([selection.id]), ...covering.map((r) => r.id), ...specializing.map((r) => r.id)]);
-      return { related: ids, edges: [...faint, ...own], ring: selection.id };
-    }
-
-    const rs = resultsInPillar(selection.id as Pillar);
-    const inside = new Set(rs.map((r) => r.id));
-    const own: OverlayEdge[] = ALL_EDGES.filter((e) => inside.has(e.from) || inside.has(e.to)).map((e) => ({
-      from: e.from,
-      to: e.to,
-      kind: e.type === 'generalizes' ? 'generalizes' : 'depends',
-    }));
-    return { related: new Set([selection.id, ...inside, ...region(rs.flatMap((r) => r.assumptions))]), edges: [...faint, ...own], ring: null };
-  }, [selection, showAll]);
+  /* What the selection lights up, and the graph drawn on the map. A region is a subtree: a range. */
+  const { edges, litPrefix } = useMemo(() => {
+    if (!current || selIdx === null) return { edges: faint, litPrefix: null };
+    const own: DrawEdge[] = [];
+    current.edges.forEach((e) => {
+      const a = m.index(e.from);
+      const b = m.index(e.to);
+      if (a !== undefined && b !== undefined) own.push({ a, b, kind: e.kind });
+    });
+    const mark = new Uint8Array(m.n);
+    mark[selIdx] = 1;
+    current.regions.forEach((id) => {
+      const i = m.index(id);
+      if (i !== undefined) mark.fill(1, i, m.end[i]);
+    });
+    current.related.forEach((id) => {
+      const i = m.index(id);
+      if (i !== undefined) mark[i] = 1;
+    });
+    own.forEach((e) => (mark[e.a] = mark[e.b] = 1));
+    const prefix = new Int32Array(m.n + 1);
+    for (let i = 0; i < m.n; i++) prefix[i + 1] = prefix[i] + mark[i];
+    return { edges: [...faint, ...own], litPrefix: prefix };
+  }, [m, current, selIdx, faint]);
 
   return (
     <div className={cn('grid h-full min-h-0 grid-cols-1', selection && 'xl:grid-cols-[minmax(0,1fr)_400px]')}>
@@ -116,15 +123,18 @@ export function MapView() {
         <Toolbar onPick={(s) => select(s, true)} onFind={(text) => finder.show({ text })} />
         <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-figure bg-well">
           <MapCanvas
-            tree={TREE}
-            index={INDEX}
-            selected={selection?.id ?? null}
-            related={related}
-            onSelect={(d) => d.ref && select(d.ref)}
+            model={m}
+            selected={selIdx}
+            litPrefix={litPrefix}
             edges={edges}
-            ring={ring}
+            ring={selection?.type === 'pillar' ? null : selIdx}
+            echo={selection?.id ?? null}
+            onSelect={(i) => {
+              const ref = m.ref(i);
+              if (ref) select(ref);
+            }}
             flyTo={flyTo}
-            tooltip={tooltip}
+            tooltip={(i) => <Tooltip m={m} i={i} />}
           >
             {/* One floating legend: statuses, edge kinds, and the context toggle. */}
             <div className="absolute top-4 left-1/2 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border border-line-strong bg-paper px-3.5 py-2 text-[12.5px] text-ink-2">
@@ -165,7 +175,7 @@ export function MapView() {
 
       {selection ? (
         <aside className="min-h-0 overflow-y-auto border-l border-line-strong bg-paper px-6 py-6 max-xl:fixed max-xl:top-21 max-xl:bottom-0 max-xl:right-0 max-xl:z-20 max-xl:w-[min(420px,100vw)]">
-          <Inspector selection={selection} onSelect={(s) => select(s, true)} onClose={() => setSelection(null)} onFind={(id) => finder.show({ add: id })} />
+          <Inspector detail={current} onSelect={(s) => select(s, true)} onClose={() => setSelection(null)} onFind={(id) => finder.show({ add: id })} />
         </aside>
       ) : null}
 
@@ -182,69 +192,60 @@ export function MapView() {
 
 /* ─────────────────────────────── Pieces ─────────────────────────────── */
 
-function tooltip(d: TreeDatum) {
-  const ref = d.ref;
-  if (ref?.type === 'result') {
-    const r = getResult(ref.id)!;
+function Tooltip({ m, i }: { m: MapModel; i: number }) {
+  const sk = m.sk;
+  const status = m.status(i);
+  const trail = m.trail(i);
+  const n = sk.count[i];
+  if (status) {
     return (
       <>
         <p className="m-0 flex items-center gap-1.5 text-note text-ink-2">
-          <StatusGlyph status={displayStatus(r)} size={11} />
-          {STATUS_META[displayStatus(r)].label}
+          <StatusGlyph status={status} size={11} />
+          {STATUS_META[status].label}
         </p>
-        <p className="m-0 mt-1 text-[14px] font-medium">{r.title}</p>
-        <p className="m-0 mt-1 font-mono text-[11.5px] text-ink-2">
-          {r.id} · depends on {r.dependsOn?.length ?? 0} · used by {dependents(r.id).length}
-        </p>
+        <p className="m-0 mt-1 text-[14px] font-medium">{sk.label[i]}</p>
+        <p className="m-0 mt-1 font-mono text-[11.5px] break-all text-ink-2">{sk.sub[i] || sk.id[i]}</p>
+        {trail.length > 1 ? <p className="m-0 mt-1 text-note text-ink-3">{trail.slice(0, -1).join(' › ')}</p> : null}
       </>
     );
   }
-  if (ref?.type === 'assumption') {
-    const a = getAssumption(ref.id)!;
-    const path = pathTo(INDEX, a.id)
-      .slice(2)
-      .map((id) => getAssumption(id)?.name)
-      .filter(Boolean);
-    const { covering, specializing } = resultsForAssumption(a.id);
-    const inTheorems = INDEX.get(d.id)?.branch === 'theorems';
-    return (
-      <>
-        <p className="m-0 text-[14px] font-medium">
-          {inTheorems ? `${d.label} ` : null}
-          {!inTheorems ? path.join(' › ') : null}
-        </p>
-        <p className="m-0 mt-1 font-mono text-[11.5px] text-ink-2">
-          {covering.length} results apply · {specializing.length} inside{a.mathlib?.length ? ` · ${a.mathlib.join(', ')}` : ''}
-        </p>
-      </>
-    );
-  }
-  if (ref?.type === 'pillar') {
-    const p = PILLARS.find((x) => x.id === ref.id)!;
-    return (
-      <>
-        <p className="m-0 text-[14px] font-medium">
-          {p.id} {p.name}
-        </p>
-        <p className="m-0 mt-1 text-note text-ink-2">{p.question}</p>
-      </>
-    );
-  }
-  return <p className="m-0 text-[14px] font-medium">{d.label}</p>;
+  const kids = m.childCount(i);
+  return (
+    <>
+      <p className="m-0 text-[14px] font-medium">{trail.join(' › ') || sk.label[i]}</p>
+      {sk.sub[i] && sk.depth[i] <= 2 ? <p className="m-0 mt-1 text-note text-ink-2">{sk.sub[i]}</p> : null}
+      <p className="m-0 mt-1 font-mono text-[11.5px] text-ink-2">
+        {[kids ? `${kids} ${kids === 1 ? 'kind' : 'kinds'}` : '', `${n} ${n === 1 ? 'result' : 'results'}`, sk.depth[i] > 2 && sk.sub[i] ? sk.sub[i] : ''].filter(Boolean).join(' · ')}
+      </p>
+    </>
+  );
 }
-
-const SEARCHABLE = [
-  ...allResults().map((r) => ({ sel: { type: 'result', id: r.id } as Selection, label: r.title, meta: r.id, status: displayStatus(r) as DisplayStatus | null })),
-  ...allAssumptions().map((a) => ({ sel: { type: 'assumption', id: a.id } as Selection, label: a.name, meta: a.id, status: null })),
-  ...PILLARS.map((p) => ({ sel: { type: 'pillar', id: p.id } as Selection, label: `${p.id} ${p.name}`, meta: 'Theorem family', status: null })),
-];
 
 function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (text: string) => void }) {
   const [q, setQ] = useState('');
   const [help, setHelp] = useState(false);
+  const [rows, setRows] = useState<SearchRow[] | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const query = q.trim();
-  const hits = query ? SEARCHABLE.filter((x) => `${x.label} ${x.meta}`.toLowerCase().includes(query.toLowerCase())).slice(0, 7) : [];
+  /* The search index is fetched the first time the field is used. */
+  const ensureIndex = () => {
+    if (!rows) loadSearch().then(setRows);
+  };
+  const hits = useMemo(() => {
+    if (!query || !rows) return [];
+    const terms = query.toLowerCase().split(/\s+/);
+    const out: SearchRow[] = [];
+    for (const r of rows) {
+      const text = `${r[0]} ${r[4]}`.toLowerCase();
+      if (terms.every((t) => text.includes(t))) {
+        out.push(r);
+        if (out.length === 7) break;
+      }
+    }
+    return out;
+  }, [query, rows]);
+  const sel = (r: SearchRow): Selection => ({ type: REF_CODES[r[2]] as Selection['type'], id: r[1] });
   const pick = (s: Selection) => {
     onPick(s);
     setQ('');
@@ -263,14 +264,18 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
           <input
             ref={input}
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onFocus={ensureIndex}
+            onChange={(e) => {
+              ensureIndex();
+              setQ(e.target.value);
+            }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && hits[0]) pick(hits[0].sel);
+              if (e.key === 'Enter' && hits[0]) pick(sel(hits[0]));
               else if (e.key === 'Enter' && query) find();
               if (e.key === 'Escape') setQ('');
             }}
-            placeholder="Search results and assumptions"
-            aria-label="Search results and assumptions"
+            placeholder="Search results, lemmas and assumptions"
+            aria-label="Search results, lemmas and assumptions"
             /* The field's border shows focus; skip the global outline. */
             style={{ outline: 'none' }}
             className="min-w-0 flex-1 bg-transparent px-4 text-body text-ink placeholder:text-ink-3 focus:outline-none"
@@ -292,14 +297,15 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
         </div>
         {query ? (
           <div className="absolute top-12 left-0 z-30 w-full border border-line-strong bg-paper">
+            {!rows ? <p className="m-0 px-4 py-3 text-note text-ink-3">Loading the index…</p> : null}
             {hits.length ? (
               <ul className="m-0 list-none p-0">
                 {hits.map((h) => (
-                  <li key={`${h.sel.type}:${h.sel.id}`}>
-                    <button type="button" onClick={() => pick(h.sel)} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-well-soft">
-                      {h.status ? <StatusGlyph status={h.status} size={11} /> : <span className="block size-[11px] shrink-0 border border-line-ink" aria-hidden />}
-                      <span className="min-w-0 flex-1 truncate">{h.label}</span>
-                      <span className="truncate font-mono text-[11px] text-ink-3">{h.meta}</span>
+                  <li key={`${h[2]}:${h[1]}`}>
+                    <button type="button" onClick={() => pick(sel(h))} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-well-soft">
+                      {h[3] >= 0 ? <StatusGlyph status={STATUS_CODES[h[3]]} size={11} /> : <span className="block size-[11px] shrink-0 border border-line-ink" aria-hidden />}
+                      <span className="min-w-0 flex-1 truncate">{h[0]}</span>
+                      <span className="truncate font-mono text-[11px] text-ink-3">{h[4]}</span>
                     </button>
                   </li>
                 ))}
@@ -333,9 +339,10 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
           <p className="m-0 text-body text-ink">How to read the map</p>
           <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
             <li>Top: the assumption space. Every learning problem is a point in it; nested blocks are stronger assumptions.</li>
-            <li>Bottom: the theorem space, one column per family T1–T6. Each result sits under the task assumptions it needs.</li>
+            <li>Middle: the theorem space, one column per family T1–T6. Each atlas theorem sits under the task assumptions it needs.</li>
+            <li>Bottom: the proof library, every entry of the Lean blueprint by chapter: the lemmas and definitions the theorems are built from.</li>
             <li>Select a result to draw what it assumes and depends on. Select an assumption to draw every result that applies to it.</li>
-            <li>Scroll to zoom, drag to pan, double-click a block to frame it. Labels appear as blocks grow.</li>
+            <li>Scroll to zoom, drag to pan, double-click a block to frame it. Groups unfold and labels appear as blocks grow.</li>
           </ul>
         </div>
       ) : null}

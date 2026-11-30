@@ -132,6 +132,8 @@ The map (`/`) and the open-problem views (`/problems`) are all generated from on
 
 ### One world, one camera
 
+- **Data and drawing.** The server lays the map out once (`lib/maplayout.ts`) and serves it as static files (`lib/mapdata.ts`, `/api/map/*`): a skeleton with every node's rectangle, status and label in tree preorder, node details in chunks of 256 fetched when something is selected, and a search index fetched on the first search. The browser never holds the registry. It draws on one `<canvas>`, walking the tree in preorder and skipping every subtree that is folded or off screen, so the cost follows the screen, not the size of the library. A subtree is a contiguous index range, so lighting a region is marking a range.
+- Header strips and gutters scale with their box (a strip is at most a fifth of its group), so the deepest groups keep room for their children at any size; the camera zooms up to 600×.
 - The whole map is laid out once, in world units. The **assumption space** sits on top (60% of the height) and the **theorem space** runs below it as a horizontal band, with T1–T6 and Foundations as side-by-side columns. Everything inside is squarified.
 - The camera (d3-zoom) pans and zooms freely, from a quarter of the fitted scale up to deep inside a cell. Scroll zooms, drag pans, double-clicking a block frames it, and "fit" frames the whole map.
 - Text never scales with the camera. Labels and markers are drawn at a constant screen size.

@@ -1,5 +1,5 @@
-import { allAssumptions, allResults, assumptionPath, displayStatus, getAssumption, isAncestorOrSelf, type DisplayStatus } from './registry';
-import type { Result } from './schema';
+import type { DisplayStatus } from './registry';
+import type { FinderData } from './mapdata';
 
 /**
  * Theorem finder: which results hold in a setting described by a set of assumptions.
@@ -8,7 +8,58 @@ import type { Result } from './schema';
  * A result applies when every hypothesis it states is the same as, or weaker than,
  * something in the setting. Matching uses the assumption tree only: it does not know
  * that, say, cross-entropy is unbounded, so the hypotheses on each card are shown in full.
+ *
+ * Pure: everything runs on a FinderIndex built from FinderData (lib/mapdata.ts, served at
+ * /api/map/finder), so the browser needs only the hand-written tree and the atlas cards.
  */
+
+type FAssumption = FinderData['assumptions'][number];
+export type FResult = FinderData['results'][number];
+
+/** a ⊒ b: `a` is `b` or one of its ancestors (a weaker assumption whose region contains b's). */
+export function isAncestorOrSelf(a: string, b: string): boolean {
+  return b === a || b.startsWith(a + '.');
+}
+
+export class FinderIndex {
+  readonly data: FinderData;
+  private byId: Map<string, FAssumption>;
+  readonly vocab: { id: string; name: string[]; extra: string[] }[];
+
+  constructor(data: FinderData) {
+    this.data = data;
+    this.byId = new Map(data.assumptions.map((a) => [a.id, a]));
+    this.vocab = data.assumptions.filter((a) => a.depth > 0).map((a) => ({ id: a.id, name: words(a.name), extra: words(a.key) }));
+  }
+  get axes() {
+    return this.data.axes;
+  }
+  getAssumption(id: string) {
+    return this.byId.get(id);
+  }
+  allAssumptions() {
+    return this.data.assumptions;
+  }
+  allResults() {
+    return this.data.results;
+  }
+  pillarName(id: string) {
+    return this.data.pillars.find((p) => p.id === id)?.name ?? id;
+  }
+  relevance(id: string) {
+    return this.data.relevance[id] ?? 0;
+  }
+  /** Ancestors from the axis root down to (and including) the node. */
+  assumptionPath(id: string): FAssumption[] {
+    const out: FAssumption[] = [];
+    let cur = this.byId.get(id);
+    while (cur) {
+      out.unshift(cur);
+      cur = cur.parent ? this.byId.get(cur.parent) : undefined;
+    }
+    return out;
+  }
+}
 
 /** What a result needs beyond the setting, for one of its hypotheses. */
 export type Gap =
@@ -20,7 +71,7 @@ export type Gap =
   | { kind: 'add'; need: string };
 
 export interface Match {
-  result: Result;
+  result: FResult;
   status: DisplayStatus;
   /** Hypotheses the setting satisfies, with the setting assumption that implies each. */
   met: { need: string; by: string }[];
@@ -38,22 +89,23 @@ export function addToSetting(setting: string[], id: string): string[] {
 }
 
 /** Name with enough context to read on its own: option names like "Complete" get their facet. */
-export function assumptionLabel(id: string): string {
-  const a = getAssumption(id);
+export function assumptionLabel(ix: FinderIndex, id: string): string {
+  const a = ix.getAssumption(id);
   if (!a) return id;
   if (a.depth !== 2) return a.name;
-  return `${getAssumption(a.parent!)!.name}: ${a.name}`;
+  return `${ix.getAssumption(a.parent!)!.name}: ${a.name}`;
 }
 
-/** Breadcrumb of an assumption without its axis root, e.g. "Algebraic › Groups › Finite groups". */
-export function assumptionTrail(id: string): string {
-  return assumptionPath(id)
+/** Breadcrumb of an assumption without its axis root, e.g. "Morphism › Additive morphism". */
+export function assumptionTrail(ix: FinderIndex, id: string): string {
+  return ix
+    .assumptionPath(id)
     .slice(1)
     .map((a) => a.name)
     .join(' › ');
 }
 
-export function matchResult(r: Result, setting: string[]): Match {
+export function matchResult(r: FResult, setting: string[]): Match {
   const met: Match['met'] = [];
   const gaps: Gap[] = [];
   r.assumptions.forEach((need) => {
@@ -65,17 +117,18 @@ export function matchResult(r: Result, setting: string[]): Match {
     if (sibling) return void gaps.push({ kind: 'differs', need, have: sibling });
     gaps.push({ kind: 'add', need });
   });
-  return { result: r, status: displayStatus(r), met, gaps };
+  return { result: r, status: r.status, met, gaps };
 }
 
 /** Established results first, then by how much of the setting they use. */
 const STATUS_ORDER: DisplayStatus[] = ['verified', 'proved', 'in-progress', 'conjectured', 'unexplored', 'refuted', 'definition'];
 
-export function findTheorems(setting: string[]): { applies: Match[]; nearby: Match[] } {
+/** Only atlas cards state a region; FinderData holds only those. */
+export function findTheorems(ix: FinderIndex, setting: string[]): { applies: Match[]; nearby: Match[] } {
   if (!setting.length) return { applies: [], nearby: [] };
-  const matches = allResults()
-    /* Only atlas cards state a region; proof-library entries have none and would match everything. */
-    .filter((r) => r.kind !== 'definition' && r.pillar)
+  const matches = ix
+    .allResults()
+    .filter((r) => r.kind !== 'definition')
     .map((r) => matchResult(r, setting));
 
   const applies = matches
@@ -119,18 +172,14 @@ function same(a: string, b: string): boolean {
   return short.length >= 4 && long.startsWith(short);
 }
 
-/* Generated primitives (one per Mathlib/TorchLean case) are named after Lean constants, not settings. */
-const VOCAB = allAssumptions()
-  .filter((a) => a.depth > 0 && !a.generated)
-  .map((a) => ({ id: a.id, name: words(a.name), extra: words(a.key) }));
-
 /** Assumptions that match a phrase, best first. */
-function rank(phrase: string[]): { id: string; score: number; cover: number }[] {
-  return VOCAB.map((v) => {
-    const hit = phrase.filter((w) => v.name.some((n) => same(w, n)) || v.extra.some((n) => same(w, n)));
-    const cover = v.name.length ? v.name.filter((n) => phrase.some((w) => same(w, n))).length / v.name.length : 0;
-    return { id: v.id, score: hit.length, cover };
-  })
+function rank(ix: FinderIndex, phrase: string[]): { id: string; score: number; cover: number }[] {
+  return ix.vocab
+    .map((v) => {
+      const hit = phrase.filter((w) => v.name.some((n) => same(w, n)) || v.extra.some((n) => same(w, n)));
+      const cover = v.name.length ? v.name.filter((n) => phrase.some((w) => same(w, n))).length / v.name.length : 0;
+      return { id: v.id, score: hit.length, cover };
+    })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || b.cover - a.cover || b.id.split('.').length - a.id.split('.').length);
 }
@@ -140,7 +189,7 @@ function rank(phrase: string[]): { id: string; score: number; cover: number }[] 
  * and propose assumptions. Each clause (split on commas, "with", "and", "by"…) is matched greedily: take the
  * assumption that explains most of its words, drop those words, repeat. Other close matches are offered as alternatives.
  */
-export function readDescription(text: string): { recognised: string[]; alternatives: string[] } {
+export function readDescription(ix: FinderIndex, text: string): { recognised: string[]; alternatives: string[] } {
   const clauses = text
     .split(/[,;\n]|\s(?:with|and|on|by|using|via|under|trained|from|in)\s/i)
     .map(words)
@@ -150,7 +199,7 @@ export function readDescription(text: string): { recognised: string[]; alternati
   clauses.forEach((clause) => {
     let rest = clause;
     for (let round = 0; rest.length && round < 4; round++) {
-      const ranked = rank(rest);
+      const ranked = rank(ix, rest);
       const best = ranked[0];
       /* The match must explain at least half of what is left, or the clause is too vague to commit to. */
       const take = best && best.score / rest.length >= 0.5 ? best : null;
@@ -158,7 +207,7 @@ export function readDescription(text: string): { recognised: string[]; alternati
       if (!take) break;
       /* Keep the stronger assumption when the clause also names a weaker one on the same line ("gaussian init"). */
       if (!recognised.some((s) => isAncestorOrSelf(take.id, s))) recognised = addToSetting(recognised, take.id);
-      const v = VOCAB.find((x) => x.id === take.id)!;
+      const v = ix.vocab.find((x) => x.id === take.id)!;
       rest = rest.filter((w) => !v.name.some((n) => same(w, n)) && !v.extra.some((n) => same(w, n)));
     }
   });
@@ -166,7 +215,7 @@ export function readDescription(text: string): { recognised: string[]; alternati
   return { recognised, alternatives: [...alternatives].filter((id) => !recognised.some((s) => isAncestorOrSelf(id, s))).slice(0, 10) };
 }
 
-/** Worked examples drawn from the registry, to show what a setting looks like. */
+/** Worked examples, to show what a setting looks like. Checked on the server (checkPresets). */
 export const PRESETS: { label: string; text: string; setting: string[] }[] = [
   {
     label: 'Two-layer network, gradient descent',
@@ -186,11 +235,13 @@ export const PRESETS: { label: string; text: string; setting: string[] }[] = [
 ];
 
 /* Each example's words must read back as exactly its setting, so the examples also test the reader. */
-PRESETS.forEach((p) => {
-  p.setting.forEach((id) => {
-    if (!getAssumption(id)) throw new Error(`Finder preset "${p.label}": unknown assumption "${id}"`);
+export function checkPresets(ix: FinderIndex) {
+  PRESETS.forEach((p) => {
+    p.setting.forEach((id) => {
+      if (!ix.getAssumption(id)) throw new Error(`Finder preset "${p.label}": unknown assumption "${id}"`);
+    });
+    const read = readDescription(ix, p.text).recognised;
+    if (read.length !== p.setting.length || !p.setting.every((id) => read.includes(id)))
+      throw new Error(`Finder preset "${p.label}" reads as [${read.join(', ')}], expected [${p.setting.join(', ')}]`);
   });
-  const read = readDescription(p.text).recognised;
-  if (read.length !== p.setting.length || !p.setting.every((id) => read.includes(id)))
-    throw new Error(`Finder preset "${p.label}" reads as [${read.join(', ')}], expected [${p.setting.join(', ')}]`);
-});
+}

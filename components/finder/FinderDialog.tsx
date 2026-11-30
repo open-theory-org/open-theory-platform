@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, STATUS_META, StatusGlyph, cn } from '@/components/ui';
 import { RichText } from '@/components/math/Tex';
-import { AXIS_IDS, allAssumptions, getAssumption, isAncestorOrSelf, pillarMeta, resultsForAssumption } from '@/lib/registry';
-import { PRESETS, addToSetting, assumptionLabel, assumptionTrail, findTheorems, readDescription, type Gap, type Match } from '@/lib/finder';
+import { FinderIndex, PRESETS, addToSetting, assumptionLabel, assumptionTrail, findTheorems, isAncestorOrSelf, readDescription, type Gap, type Match } from '@/lib/finder';
+import type { FinderData } from '@/lib/mapdata';
+import { BASE_PATH } from '@/lib/site';
 
 /* ─────────────────────────────── State ─────────────────────────────── */
 
@@ -45,47 +46,33 @@ export type FinderState = ReturnType<typeof useFinder>;
 
 const NEARBY_PREVIEW = 6;
 const KIND_LABEL = { theorem: 'Theorem', lemma: 'Lemma', corollary: 'Corollary', counterexample: 'Counterexample', definition: 'Definition' } as const;
-const axisIndex = (id: string) => AXIS_IDS.indexOf(id.split('.')[0] as never);
-
-/* How many results say something about each assumption (apply there, or need something inside it). */
-const RELEVANCE = new Map(
-  allAssumptions().map((a) => {
-    const { covering, specializing } = resultsForAssumption(a.id);
-    return [a.id, [...covering, ...specializing].filter((r) => r.kind !== 'definition').length];
-  }),
-);
+/* The finder works on a small index (hand-written tree + atlas cards), fetched the first time it opens. */
+const IxCtx = createContext<FinderIndex | null>(null);
+const useIx = () => useContext(IxCtx)!;
+let ixPromise: Promise<FinderIndex> | null = null;
+function loadIndex() {
+  ixPromise ??= fetch(`${BASE_PATH}/api/map/finder`)
+    .then((r) => r.json() as Promise<FinderData>)
+    .then((d) => new FinderIndex(d));
+  return ixPromise;
+}
 
 /** The theorem finder: describe a problem in words or pick its assumptions, see what holds there. */
 export function FinderDialog({ finder, onShowOnMap }: { finder: FinderState; onShowOnMap: (resultId: string) => void }) {
-  const { open, setting, text, ignored, setSetting, setText, setIgnored, close } = finder;
+  const { open, close } = finder;
   const dialog = useRef<HTMLDialogElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const [ix, setIx] = useState<FinderIndex | null>(null);
+
+  useEffect(() => {
+    if (open && !ix) loadIndex().then(setIx);
+  }, [open, ix]);
 
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
-    if (open && !d.open) {
-      d.showModal();
-      input.current?.focus();
-    }
+    if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
   }, [open]);
-
-  /* What the description adds: its matches, minus dismissed ones and lines the user already set by hand. */
-  const reading = useMemo(() => readDescription(text), [text]);
-  const pending = reading.recognised.filter((r) => !ignored.includes(r) && !setting.some((s) => isAncestorOrSelf(s, r) || isAncestorOrSelf(r, s)));
-  const effective = useMemo(() => [...setting, ...pending], [setting, pending]);
-  const { applies, nearby } = useMemo(() => findTheorems(effective), [effective]);
-
-  const keep = () => {
-    setSetting(pending.reduce((s, id) => addToSetting(s, id), setting));
-    setText('');
-  };
-  const toggle = (id: string) => {
-    if (setting.includes(id)) setSetting(setting.filter((s) => s !== id));
-    else if (pending.includes(id)) setIgnored([...ignored, id]);
-    else setSetting(addToSetting(setting, id));
-  };
 
   return (
     <dialog
@@ -100,6 +87,41 @@ export function FinderDialog({ finder, onShowOnMap }: { finder: FinderState; onS
       )}
     >
       {open ? (
+        ix ? (
+          <IxCtx.Provider value={ix}>
+            <FinderBody finder={finder} onShowOnMap={onShowOnMap} />
+          </IxCtx.Provider>
+        ) : (
+          <p className="m-0 p-9 text-note text-ink-3">Loading the assumption space…</p>
+        )
+      ) : null}
+    </dialog>
+  );
+}
+
+function FinderBody({ finder, onShowOnMap }: { finder: FinderState; onShowOnMap: (resultId: string) => void }) {
+  const ix = useIx();
+  const { setting, text, ignored, setSetting, setText, setIgnored, close } = finder;
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus(), []);
+
+  /* What the description adds: its matches, minus dismissed ones and lines the user already set by hand. */
+  const reading = useMemo(() => readDescription(ix, text), [ix, text]);
+  const pending = reading.recognised.filter((r) => !ignored.includes(r) && !setting.some((s) => isAncestorOrSelf(s, r) || isAncestorOrSelf(r, s)));
+  const effective = useMemo(() => [...setting, ...pending], [setting, pending]);
+  const { applies, nearby } = useMemo(() => findTheorems(ix, effective), [ix, effective]);
+
+  const keep = () => {
+    setSetting(pending.reduce((s, id) => addToSetting(s, id), setting));
+    setText('');
+  };
+  const toggle = (id: string) => {
+    if (setting.includes(id)) setSetting(setting.filter((s) => s !== id));
+    else if (pending.includes(id)) setIgnored([...ignored, id]);
+    else setSetting(addToSetting(setting, id));
+  };
+
+  return (
         <div className="flex h-full flex-col">
           {/* Describe */}
           <header className="flex flex-col gap-5 px-6 pt-6 pb-6 md:px-9 md:pt-8">
@@ -147,8 +169,8 @@ export function FinderDialog({ finder, onShowOnMap }: { finder: FinderState; onS
                 <SuggestionRow label="Read as">
                   {pending.length ? (
                     pending.map((id) => (
-                      <Pill key={id} tone="pending" title={`${assumptionTrail(id)}. Click to drop.`} onClick={() => setIgnored([...ignored, id])} mark="×">
-                        {assumptionLabel(id)}
+                      <Pill key={id} tone="pending" title={`${assumptionTrail(ix, id)}. Click to drop.`} onClick={() => setIgnored([...ignored, id])} mark="×">
+                        {assumptionLabel(ix, id)}
                       </Pill>
                     ))
                   ) : (
@@ -160,8 +182,8 @@ export function FinderDialog({ finder, onShowOnMap }: { finder: FinderState; onS
                     {reading.alternatives
                       .filter((a) => !effective.includes(a))
                       .map((id) => (
-                        <Pill key={id} tone="free" title={assumptionTrail(id)} onClick={() => setSetting(addToSetting(setting, id))} mark="+">
-                          {assumptionLabel(id)}
+                        <Pill key={id} tone="free" title={assumptionTrail(ix, id)} onClick={() => setSetting(addToSetting(setting, id))} mark="+">
+                          {assumptionLabel(ix, id)}
                         </Pill>
                       ))}
                   </SuggestionRow>
@@ -183,7 +205,7 @@ export function FinderDialog({ finder, onShowOnMap }: { finder: FinderState; onS
             <nav aria-label="Assumptions" className="border-line-strong px-6 py-6 max-md:border-b md:overflow-y-auto md:border-r md:px-7">
               <p className="m-0 mb-3 text-note font-medium text-ink-3">Or pick assumptions</p>
               <div className="flex flex-col border-t border-line-strong">
-                {AXIS_IDS.map((axis) => (
+                {ix.axes.map((axis) => (
                   <AxisSection key={axis} axis={axis} setting={setting} pending={pending} onToggle={toggle} />
                 ))}
               </div>
@@ -211,8 +233,6 @@ export function FinderDialog({ finder, onShowOnMap }: { finder: FinderState; onS
             </section>
           </div>
         </div>
-      ) : null}
-    </dialog>
   );
 }
 
@@ -271,6 +291,8 @@ function Pill({
 }
 
 function SettingBar({ setting, pending, onToggle, onClear }: { setting: string[]; pending: string[]; onToggle: (id: string) => void; onClear: () => void }) {
+  const ix = useIx();
+  const axisIndex = (id: string) => ix.axes.indexOf(id.split('.')[0]);
   const all = [...setting.map((id) => ({ id, pending: false })), ...pending.map((id) => ({ id, pending: true }))].sort((a, b) => axisIndex(a.id) - axisIndex(b.id));
   if (!all.length) return null;
   return (
@@ -285,9 +307,9 @@ function SettingBar({ setting, pending, onToggle, onClear }: { setting: string[]
       </div>
       <div className="flex flex-wrap gap-1.5">
         {all.map(({ id, pending }) => (
-          <Pill key={id} tone={pending ? 'pending' : 'ink'} mark="×" title={`${assumptionTrail(id)}. Click to remove.`} onClick={() => onToggle(id)}>
+          <Pill key={id} tone={pending ? 'pending' : 'ink'} mark="×" title={`${assumptionTrail(ix, id)}. Click to remove.`} onClick={() => onToggle(id)}>
             <span className={cn('capitalize', pending ? 'text-ink-3' : 'text-paper/55')}>{id.split('.')[0]}</span>
-            {assumptionLabel(id)}
+            {assumptionLabel(ix, id)}
           </Pill>
         ))}
       </div>
@@ -320,7 +342,8 @@ function Empty() {
 type TreeProps = { setting: string[]; pending: string[]; onToggle: (id: string) => void };
 
 function AxisSection({ axis, ...p }: TreeProps & { axis: string }) {
-  const root = getAssumption(axis)!;
+  const ix = useIx();
+  const root = ix.getAssumption(axis)!;
   const chosen = [...p.setting, ...p.pending].filter((s) => s.startsWith(axis + '.'));
   const [open, setOpen] = useState(chosen.length > 0);
   return (
@@ -342,7 +365,7 @@ function AxisSection({ axis, ...p }: TreeProps & { axis: string }) {
 }
 
 function Branch({ id, ...p }: TreeProps & { id: string }) {
-  const a = getAssumption(id)!;
+  const a = useIx().getAssumption(id)!;
   const onPath = [...p.setting, ...p.pending].some((s) => isAncestorOrSelf(id, s) && s !== id);
   const [open, setOpen] = useState(a.depth < 2 || onPath);
   return (
@@ -370,11 +393,12 @@ function Branch({ id, ...p }: TreeProps & { id: string }) {
 
 /** One assumption: in the setting, read from the description, implied by a stronger choice, or free. */
 function Option({ id, setting, pending, onToggle }: TreeProps & { id: string }) {
-  const a = getAssumption(id)!;
+  const ix = useIx();
+  const a = ix.getAssumption(id)!;
   const on = setting.includes(id);
   const read = pending.includes(id);
   const implied = !on && !read && [...setting, ...pending].some((s) => isAncestorOrSelf(id, s));
-  const n = RELEVANCE.get(id) ?? 0;
+  const n = ix.relevance(id);
   return (
     <button
       type="button"
@@ -455,6 +479,7 @@ function NearbyGroup({ matches, onShowOnMap }: { matches: Match[]; onShowOnMap: 
 }
 
 function ResultCard({ m, onShowOnMap }: { m: Match; onShowOnMap: (id: string) => void }) {
+  const ix = useIx();
   const r = m.result;
   return (
     <li className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-3.5 border-t border-line-strong py-5">
@@ -471,12 +496,12 @@ function ResultCard({ m, onShowOnMap }: { m: Match; onShowOnMap: (id: string) =>
         <p className="m-0 flex flex-wrap gap-x-2 text-note text-ink-3">
           <span className="font-mono text-[12px]">{r.id}</span>
           <span>·</span>
-          <span>{KIND_LABEL[r.kind]}</span>
+          <span>{KIND_LABEL[r.kind as keyof typeof KIND_LABEL] ?? r.kind}</span>
           {r.pillar ? (
             <>
               <span>·</span>
               <span>
-                {r.pillar} {pillarMeta(r.pillar).name}
+                {r.pillar} {ix.pillarName(r.pillar)}
               </span>
             </>
           ) : null}
@@ -499,11 +524,11 @@ function ResultCard({ m, onShowOnMap }: { m: Match; onShowOnMap: (id: string) =>
             {m.met.map(({ need, by }) => (
               <span
                 key={need}
-                title={need === by ? assumptionTrail(need) : `Follows from your ${assumptionLabel(by)}`}
+                title={need === by ? assumptionTrail(ix, need) : `Follows from your ${assumptionLabel(ix, by)}`}
                 className="inline-flex h-6 items-center gap-1.5 border border-line-strong px-2 text-ink-2"
               >
                 <span aria-hidden>✓</span>
-                {assumptionLabel(need)}
+                {assumptionLabel(ix, need)}
               </span>
             ))}
           </p>
@@ -516,12 +541,13 @@ function ResultCard({ m, onShowOnMap }: { m: Match; onShowOnMap: (id: string) =>
 }
 
 function GapLine({ g }: { g: Gap }) {
-  const need = <strong className="font-medium text-ink">{assumptionLabel(g.need)}</strong>;
+  const ix = useIx();
+  const need = <strong className="font-medium text-ink">{assumptionLabel(ix, g.need)}</strong>;
   const [mark, text] =
     g.kind === 'narrow'
-      ? ['↓', <>Needs {need}, stronger than your {assumptionLabel(g.have)}</>]
+      ? ['↓', <>Needs {need}, stronger than your {assumptionLabel(ix, g.have)}</>]
       : g.kind === 'differs'
-        ? ['≠', <>Needs {need} instead of your {assumptionLabel(g.have)}</>]
+        ? ['≠', <>Needs {need} instead of your {assumptionLabel(ix, g.have)}</>]
         : ['+', <>Needs {need}, which your setting does not specify</>];
   return (
     <li className="flex items-baseline gap-2.5 text-ink-2">

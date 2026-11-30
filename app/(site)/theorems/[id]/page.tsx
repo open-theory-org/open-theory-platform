@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { ButtonLink, Chip, CodeBlock, StatusGlyph, StatusMark } from '@/components/ui';
 import { RichText, Tex } from '@/components/math/Tex';
 import { AgentBox } from '@/components/theorem/AgentBox';
+import { agentInfo } from '@/lib/agent';
 import {
   AXIS_IDS,
   FORMAL,
@@ -252,7 +253,7 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
       </div>
 
       <aside className="flex flex-col gap-6 xl:sticky xl:top-20 xl:self-start">
-        <AgentBox id={r.id} />
+        <AgentBox info={agentInfo(r.id)} />
 
         <div className="flex flex-col gap-4 bg-well p-5">
           <p className="m-0 text-note font-medium">Lean 4</p>

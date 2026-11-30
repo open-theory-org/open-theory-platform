@@ -4,38 +4,25 @@ import type { ReactNode } from 'react';
 import { Button, ButtonLink, Chip, StatusGlyph, StatusMark } from '@/components/ui';
 import { RichText, Tex } from '@/components/math/Tex';
 import { AgentBox } from '@/components/theorem/AgentBox';
-import {
-  AXIS_IDS,
-  FORMAL,
-  FORMAL_LABEL,
-  STAGES,
-  assumptionPath,
-  dependents,
-  displayStatus,
-  formalDeclaration,
-  formalStatus,
-  generalizedBy,
-  getAssumption,
-  getResult,
-  pillarMeta,
-  resultsForAssumption,
-  resultsInPillar,
-  stageOf,
-  taskAssumption,
-} from '@/lib/registry';
-import type { Pillar, Result } from '@/lib/schema';
+import type { Row } from '@/lib/agent';
+import type { AssumptionDetail, NodeDetail, PillarDetail, ResultDetail, Selection } from '@/lib/mapdata';
 
-export type Selection = { type: 'assumption' | 'result' | 'pillar'; id: string };
+export type { Selection };
 
 type Select = (s: Selection) => void;
 
+/**
+ * The map's side panel. It renders a node's detail as computed on the server (lib/mapdata.ts):
+ * the browser holds no registry, only what was fetched for this selection.
+ */
 export function Inspector({
-  selection,
+  detail,
   onSelect,
   onClose,
   onFind,
 }: {
-  selection: Selection;
+  /** null while the detail is loading. */
+  detail: NodeDetail | null;
   onSelect: Select;
   onClose: () => void;
   /** Open the theorem finder with this assumption in the setting. */
@@ -45,9 +32,10 @@ export function Inspector({
     <div className="flex flex-col">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          {selection.type === 'result' ? <ResultPanel id={selection.id} onSelect={onSelect} /> : null}
-          {selection.type === 'assumption' ? <AssumptionPanel id={selection.id} onSelect={onSelect} onFind={onFind} /> : null}
-          {selection.type === 'pillar' ? <PillarPanel id={selection.id as Pillar} onSelect={onSelect} /> : null}
+          {!detail ? <p className="m-0 text-note text-ink-3">Loading…</p> : null}
+          {detail?.type === 'result' ? <ResultPanel d={detail} onSelect={onSelect} /> : null}
+          {detail?.type === 'assumption' ? <AssumptionPanel d={detail} onSelect={onSelect} onFind={onFind} /> : null}
+          {detail?.type === 'pillar' ? <PillarPanel d={detail} onSelect={onSelect} /> : null}
         </div>
         <button
           type="button"
@@ -104,128 +92,102 @@ function Fold({ title, count, open, children }: { title: string; count?: number;
   );
 }
 
-function ResultRow({ r, onSelect }: { r: Result; onSelect: Select }) {
-  return (
-    <button type="button" onClick={() => onSelect({ type: 'result', id: r.id })} className="flex w-full items-start gap-2 py-1 text-left text-note hover:opacity-60">
-      <StatusGlyph status={displayStatus(r)} size={11} className="mt-[3px]" />
-      <span className="min-w-0">
-        <span className="block font-mono text-[11px] text-ink-3">{r.id}</span>
-        <span className="block text-ink">{r.title}</span>
-      </span>
-    </button>
-  );
-}
-
-function Rows({ rs, onSelect, empty }: { rs: Result[]; onSelect: Select; empty?: string }) {
+function Rows({ rs, total, onSelect, empty }: { rs: Row[]; total?: number; onSelect: Select; empty?: string }) {
   if (!rs.length) return <p className="m-0 text-note text-ink-3">{empty ?? 'None.'}</p>;
   return (
     <div className="flex flex-col gap-0.5">
       {rs.map((r) => (
-        <ResultRow key={r.id} r={r} onSelect={onSelect} />
+        <button key={r.id} type="button" onClick={() => onSelect({ type: 'result', id: r.id })} className="flex w-full items-start gap-2 py-1 text-left text-note hover:opacity-60">
+          <StatusGlyph status={r.status} size={11} className="mt-[3px]" />
+          <span className="min-w-0">
+            <span className="block font-mono text-[11px] text-ink-3">{r.id}</span>
+            <span className="block text-ink">{r.title}</span>
+          </span>
+        </button>
       ))}
+      {total !== undefined && total > rs.length ? <p className="m-0 pt-1 text-note text-ink-3">and {total - rs.length} more</p> : null}
     </div>
   );
 }
 
 /* ─────────────────────────────── Panels ─────────────────────────────── */
 
-function ResultPanel({ id, onSelect }: { id: string; onSelect: Select }) {
-  const r = getResult(id);
-  if (!r) return null;
-  const deps = (r.dependsOn ?? []).map((d) => getResult(d)!);
-  const users = dependents(r.id);
-  const gens = (r.generalizes ?? []).map((g) => getResult(g)!);
-  const genBy = generalizedBy(r.id);
-  const decl = formalDeclaration(r.id);
-  const t = taskAssumption(r);
-  const stage = stageOf(r);
-  const leanUrl = decl?.file && FORMAL.source && FORMAL.commit ? `${FORMAL.source}/blob/${FORMAL.commit}/${decl.file}${decl.line ? `#L${decl.line}` : ''}` : null;
-  const assumptions = [...r.assumptions].sort(
-    (a, b) => AXIS_IDS.indexOf(a.split('.')[0] as never) - AXIS_IDS.indexOf(b.split('.')[0] as never),
-  );
-
+function ResultPanel({ d, onSelect }: { d: ResultDetail; onSelect: Select }) {
   return (
     <>
       <Head
-        kind={<StatusMark status={displayStatus(r)} label={`${statusWord(r)} · ${r.kind}`} />}
-        title={r.title}
-        mono={r.lean?.decl ?? r.id}
-        path={[
-          ...(r.pillar ? [{ label: `${r.pillar} ${pillarMeta(r.pillar).name}`, onClick: () => onSelect({ type: 'pillar', id: r.pillar! }) }] : []),
-          ...(t ? [{ label: getAssumption(t)!.name, onClick: () => onSelect({ type: 'assumption', id: t }) }] : []),
-        ]}
+        kind={<StatusMark status={d.status} label={`${d.statusWord} · ${d.kind}`} />}
+        title={d.title}
+        mono={d.mono}
+        path={d.path.map((p) => ({ label: p.label, onClick: () => onSelect(p.sel) }))}
       />
-      <p className="m-0 pb-4 text-body">
-        <RichText>{r.summary}</RichText>
-      </p>
-      {r.statement ? (
+      {d.summary ? (
+        <p className="m-0 pb-4 text-body">
+          <RichText>{d.summary}</RichText>
+        </p>
+      ) : null}
+      {d.statement ? (
         <div className="mb-4 overflow-x-auto bg-well px-3 py-2 text-[13px]">
-          <Tex display>{r.statement}</Tex>
+          <Tex display>{d.statement}</Tex>
         </div>
       ) : null}
       <dl className="m-0 grid grid-cols-[96px_minmax(0,1fr)] gap-y-1.5 pb-5 text-note">
         <dt className="text-ink-3">Id</dt>
-        <dd className="m-0 font-mono text-[12px]">{r.id}</dd>
+        <dd className="m-0 font-mono text-[12px] break-all">{d.id}</dd>
         <dt className="text-ink-3">Lean</dt>
-        <dd className="m-0">{FORMAL_LABEL[formalStatus(r.id)]}</dd>
-        {stage ? (
+        <dd className="m-0">{d.formal}</dd>
+        {d.stage ? (
           <>
             <dt className="text-ink-3">Stage</dt>
-            <dd className="m-0">
-              {stage.id} · {stage.name}
-            </dd>
+            <dd className="m-0">{d.stage}</dd>
           </>
         ) : null}
       </dl>
       <div className="flex flex-wrap gap-2.5 pb-5">
-        <ButtonLink href={`/theorems/${encodeURIComponent(r.id)}`} arrow>
+        <ButtonLink href={`/theorems/${encodeURIComponent(d.id)}`} arrow>
           Theorem card
         </ButtonLink>
-        {leanUrl ? (
-          <ButtonLink href={leanUrl} external variant="outline">
+        {d.leanUrl ? (
+          <ButtonLink href={d.leanUrl} external variant="outline">
             Lean ↗
           </ButtonLink>
         ) : (
-          <Button variant="outline" disabled title={FORMAL.source ? 'No declaration reported for this id' : 'Lean core repository not linked yet'}>
+          <Button variant="outline" disabled title={d.leanMissing}>
             Lean ↗
           </Button>
         )}
       </div>
-      <AgentBox id={r.id} onOpen={(rid) => onSelect({ type: 'result', id: rid })} className="mb-5 p-4" />
+      <AgentBox info={d.agent} onOpen={(rid) => onSelect({ type: 'result', id: rid })} className="mb-5 p-4" />
 
-      <Fold title="Assumptions" count={assumptions.length} open>
+      <Fold title="Assumptions" count={d.assumptions.length} open>
         <div className="flex flex-col gap-1">
-          {assumptions.map((a) => (
-            <button key={a} type="button" onClick={() => onSelect({ type: 'assumption', id: a })} className="flex items-baseline gap-3 text-left text-note hover:opacity-60">
-              <span className="w-[5.5rem] shrink-0 text-ink-3 capitalize">{a.split('.')[0]}</span>
-              <span>{getAssumption(a)?.name}</span>
+          {d.assumptions.map((a) => (
+            <button key={a.id} type="button" onClick={() => onSelect({ type: 'assumption', id: a.id })} className="flex items-baseline gap-3 text-left text-note hover:opacity-60">
+              <span className="w-[5.5rem] shrink-0 text-ink-3 capitalize">{a.axis}</span>
+              <span>{a.name}</span>
             </button>
           ))}
-          {!assumptions.length ? (
-            <p className="m-0 text-note text-ink-3">
-              {r.chapter && !r.pillar ? 'Not stated: only atlas cards record the region a result covers.' : r.kind === 'definition' ? 'None: a foundations definition.' : 'None: it holds in every setting.'}
-            </p>
-          ) : null}
+          {!d.assumptions.length ? <p className="m-0 text-note text-ink-3">{d.noAssumptions}</p> : null}
         </div>
       </Fold>
-      <Fold title="Depends on" count={deps.length}>
-        <Rows rs={deps} onSelect={onSelect} empty="To be identified during proof development." />
+      <Fold title="Depends on" count={d.deps.length}>
+        <Rows rs={d.deps} onSelect={onSelect} empty="To be identified during proof development." />
       </Fold>
-      <Fold title="Used by" count={users.length}>
-        <Rows rs={users} onSelect={onSelect} />
+      <Fold title="Used by" count={d.users.length}>
+        <Rows rs={d.users} onSelect={onSelect} />
       </Fold>
-      {gens.length || genBy.length ? (
-        <Fold title="Generalization" count={gens.length + genBy.length}>
-          {gens.length ? <p className="m-0 mb-1 text-note text-ink-3">Extends</p> : null}
-          {gens.length ? <Rows rs={gens} onSelect={onSelect} /> : null}
-          {genBy.length ? <p className="m-0 mt-2 mb-1 text-note text-ink-3">Extended by</p> : null}
-          {genBy.length ? <Rows rs={genBy} onSelect={onSelect} /> : null}
+      {d.gens.length || d.genBy.length ? (
+        <Fold title="Generalization" count={d.gens.length + d.genBy.length}>
+          {d.gens.length ? <p className="m-0 mb-1 text-note text-ink-3">Extends</p> : null}
+          {d.gens.length ? <Rows rs={d.gens} onSelect={onSelect} /> : null}
+          {d.genBy.length ? <p className="m-0 mt-2 mb-1 text-note text-ink-3">Extended by</p> : null}
+          {d.genBy.length ? <Rows rs={d.genBy} onSelect={onSelect} /> : null}
         </Fold>
       ) : null}
-      {r.literature?.length ? (
-        <Fold title="Literature" count={r.literature.length}>
+      {d.literature.length ? (
+        <Fold title="Literature" count={d.literature.length}>
           <div className="flex flex-col gap-2">
-            {r.literature.map((c, i) => (
+            {d.literature.map((c, i) => (
               <p key={i} className="m-0 text-note text-ink-2">
                 {c.authors} ({c.year}). <span className="text-ink">{c.title}</span>
                 {c.venue ? `. ${c.venue}` : ''}. <span className="text-ink-3">{c.role === 'proof' ? 'Proof.' : c.role === 'background' ? 'Background.' : 'Evidence only.'}</span>
@@ -238,66 +200,55 @@ function ResultPanel({ id, onSelect }: { id: string; onSelect: Select }) {
   );
 }
 
-function statusWord(r: Result) {
-  if (r.kind === 'definition') return 'Foundations';
-  return { definition: 'Definition', unexplored: 'Unexplored', conjectured: 'Conjectured', 'in-progress': 'In progress', proved: 'Proved', verified: 'Verified', refuted: 'Refuted' }[displayStatus(r)];
-}
-
-function AssumptionPanel({ id, onSelect, onFind }: { id: string; onSelect: Select; onFind?: (id: string) => void }) {
-  const a = getAssumption(id);
-  if (!a) return null;
-  const path = assumptionPath(id).slice(0, -1);
-  const { covering, specializing } = resultsForAssumption(id);
-  const stage = STAGES.find((s) => s.region === id);
-
+function AssumptionPanel({ d, onSelect, onFind }: { d: AssumptionDetail; onSelect: Select; onFind?: (id: string) => void }) {
   return (
     <>
       <Head
         kind={
           <span className="text-ink-2 capitalize">
-            {a.instance ? 'Instance' : 'Assumption'} · {a.axis}
+            {d.instance ? 'Instance' : 'Assumption'} · {d.axis}
           </span>
         }
-        title={a.name}
-        mono={a.id}
-        path={path.map((p) => ({ label: p.name, onClick: () => onSelect({ type: 'assumption', id: p.id }) }))}
+        title={d.name}
+        mono={d.id}
+        path={d.path.map((p) => ({ label: p.name, onClick: () => onSelect({ type: 'assumption', id: p.id }) }))}
       />
-      {a.summary ? (
+      {d.summary ? (
         <p className="m-0 pb-4 text-body">
-          <RichText>{a.summary}</RichText>
+          <RichText>{d.summary}</RichText>
         </p>
       ) : null}
-      {a.mathlib?.length || stage ? (
+      {d.mathlib?.length || d.stage ? (
         <div className="flex flex-wrap gap-1.5 pb-5">
-          {a.mathlib?.map((m) => (
+          {d.mathlib?.map((m) => (
             <Chip key={m} mono>
               {m}
             </Chip>
           ))}
-          {stage ? <Chip tone="ink">Stage {stage.id}</Chip> : null}
+          {d.stage ? <Chip tone="ink">Stage {d.stage}</Chip> : null}
         </div>
       ) : null}
       {onFind ? (
         <div className="pb-5">
-          <Button variant="outline" size="sm" arrow onClick={() => onFind(id)}>
+          <Button variant="outline" size="sm" arrow onClick={() => onFind(d.id)}>
             Find theorems for this setting
           </Button>
         </div>
       ) : null}
-      <Fold title="Applies here" count={covering.length} open>
+      <Fold title="Applies here" count={d.coveringTotal} open>
         <p className="m-0 mb-2 text-note text-ink-3">Results that assume this, or something weaker on the same axis.</p>
-        <Rows rs={covering} onSelect={onSelect} empty="Nothing registered covers this region yet." />
+        <Rows rs={d.covering} total={d.coveringTotal} onSelect={onSelect} empty="Nothing registered covers this region yet." />
       </Fold>
-      <Fold title="Inside this region" count={specializing.length} open={covering.length === 0}>
+      <Fold title="Inside this region" count={d.specializingTotal} open={d.coveringTotal === 0}>
         <p className="m-0 mb-2 text-note text-ink-3">Results that assume something stronger.</p>
-        <Rows rs={specializing} onSelect={onSelect} />
+        <Rows rs={d.specializing} total={d.specializingTotal} onSelect={onSelect} />
       </Fold>
-      {a.children.length ? (
-        <Fold title="Refinements" count={a.children.length}>
+      {d.children.length ? (
+        <Fold title="Refinements" count={d.children.length}>
           <div className="flex flex-wrap gap-1.5">
-            {a.children.map((c) => (
-              <button key={c} type="button" onClick={() => onSelect({ type: 'assumption', id: c })} className="hover:opacity-60">
-                <Chip tone="outline">{getAssumption(c)!.name}</Chip>
+            {d.children.map((c) => (
+              <button key={c.id} type="button" onClick={() => onSelect({ type: 'assumption', id: c.id })} className="hover:opacity-60">
+                <Chip tone="outline">{c.name}</Chip>
               </button>
             ))}
           </div>
@@ -307,22 +258,20 @@ function AssumptionPanel({ id, onSelect, onFind }: { id: string; onSelect: Selec
   );
 }
 
-function PillarPanel({ id, onSelect }: { id: Pillar; onSelect: Select }) {
-  const p = pillarMeta(id);
-  const rs = resultsInPillar(id);
+function PillarPanel({ d, onSelect }: { d: PillarDetail; onSelect: Select }) {
   return (
     <>
-      <Head kind={<span className="text-ink-2">Theorem family</span>} title={`${p.id} ${p.name}`} />
-      <p className="m-0 pb-4 text-body">{p.question}</p>
+      <Head kind={<span className="text-ink-2">Theorem family</span>} title={`${d.id} ${d.name}`} />
+      <p className="m-0 pb-4 text-body">{d.question}</p>
       <div className="mb-5 overflow-x-auto bg-well px-3 py-2 text-[13px]">
-        <Tex display>{p.target}</Tex>
+        <Tex display>{d.target}</Tex>
       </div>
-      <Fold title="Results" count={rs.length} open>
-        <Rows rs={rs} onSelect={onSelect} empty="No results registered yet." />
+      <Fold title="Results" count={d.results.length} open>
+        <Rows rs={d.results} onSelect={onSelect} empty="No results registered yet." />
       </Fold>
       <div className="border-t border-line-strong pt-4">
         <ButtonLink href="/problems?view=matrix" variant="quiet" arrow>
-          {p.id} across all stages
+          {d.id} across all stages
         </ButtonLink>
       </div>
     </>

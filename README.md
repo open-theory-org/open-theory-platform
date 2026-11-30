@@ -42,7 +42,8 @@ content/            the knowledge graph
   open-problems.ts  programme-level questions (edit here)
   pillars.ts        T1–T6 and axis metadata (edit here)
 scripts/sync-atlas.mjs  the atlas sync
-lib/                registry (indexes, validation, derived relations), tree and edge builders
+lib/                registry (indexes, validation, derived relations), tree and edge builders,
+                    map layout and the static map data (mapdata.ts, served at /api/map/*)
 components/map      map canvas (layout, camera, graph overlay), inspector
 components/problems targets, matrix, timeline
 components/ui       design-system primitives
