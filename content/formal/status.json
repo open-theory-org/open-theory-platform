@@ -1,9 +1,9 @@
 {
  "schema": "opentheory.formal/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "ea74068ebc4aef04dcbc3fe3410bc9882020fc6b",
+ "commit": "7923a2aa9e0f583dd4c8677219d8f78c9d8797cc",
  "toolchain": "leanprover/lean4:v4.35.0",
- "generatedAt": "2026-12-01T19:03:22Z",
+ "generatedAt": "2026-12-01T20:40:38Z",
  "declarations": {
   "analytic-rlct": {
    "decl": "OpenTheory.Singular.exists_isRLCT",
@@ -11,6 +11,20 @@
    "axioms": [],
    "file": "formal/core/Theory/Training/Singular/AnalyticRLCT.lean",
    "line": 192
+  },
+  "balanced-plateau": {
+   "decl": "OpenTheory.Plateau.balanced_plateau_eq_trunc",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/BalancedPlateau.lean",
+   "line": 312
+  },
+  "bayes-scale-invariant-prior": {
+   "decl": "OpenTheory.BayesToy.bayes_second_moment",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/ScaleInvariantPrior.lean",
+   "line": 579
   },
   "binomial-test-set": {
    "decl": "OpenTheory.Regions.sampling_count_le",
@@ -40,12 +54,33 @@
    "file": "formal/core/Bridge/Demo/ModularAddition.lean",
    "line": 83
   },
+  "demo-modular-addition-chain-exact": {
+   "decl": "OpenTheory.Bridge.Demo.modularAddition_chain_exact",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/Demo/GroupLaw.lean",
+   "line": 96
+  },
   "demo-sparse-parity-chain": {
    "decl": "OpenTheory.Bridge.Demo.sparseParity_chain",
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Bridge/Demo/SparseParity.lean",
    "line": 103
+  },
+  "design-judged-rate": {
+   "decl": "OpenTheory.JudgedRate.bad_frac",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Specs/JudgedRate.lean",
+   "line": 52
+  },
+  "design-pool-rate": {
+   "decl": "OpenTheory.DesignSampling.rate_sound",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Foundations/Probability/DesignSampling.lean",
+   "line": 161
   },
   "excess-risk-split": {
    "decl": "OpenTheory.Assumptions.Setting.excessRisk_le",
@@ -68,12 +103,47 @@
    "file": "formal/core/Theory/Learning/RidgeRisk.lean",
    "line": 554
   },
+  "gd-plateau-end-to-end": {
+   "decl": "OpenTheory.Plateau.gd_plateau_end_to_end",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/PlateauEndToEnd.lean",
+   "line": 115
+  },
+  "in-context-retrieval": {
+   "decl": "OpenTheory.InContextRetrieval.icl_retrieval_error_exponential_decay",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/InContextRetrieval.lean",
+   "line": 357
+  },
+  "mlp-contractive-fixed-design": {
+   "decl": "OpenTheory.MLPContractive.contractive_batch_expected_mse",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/MLPContractive.lean",
+   "line": 535
+  },
   "mlp-global-pl-convergence": {
    "decl": "OpenTheory.JointPLConvergence.mlp_global_geometric_convergence_to_zero_loss",
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Theory/Training/Dynamics/JointPLConvergence.lean",
    "line": 346
+  },
+  "normal-crossing-free-energy": {
+   "decl": "OpenTheory.Singular.freeEnergy_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
+   "line": 310
+  },
+  "normal-crossing-rlct": {
+   "decl": "OpenTheory.Singular.isRLCT_monomial",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
+   "line": 167
   },
   "occam-binomial": {
    "decl": "OpenTheory.Regions.occam_binomial",
@@ -82,12 +152,33 @@
    "file": "formal/core/Theory/Regions/Statistics.lean",
    "line": 90
   },
+  "param-ball-cover": {
+   "decl": "OpenTheory.TrajectoryGeneralization.approx_erm_trajectory_excess_risk_tail",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Learning/TrajectoryGeneralization.lean",
+   "line": 361
+  },
   "plateau-flow": {
    "decl": "OpenTheory.Plateau.flow_plateau",
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Theory/Training/Singular/PlateauFlow.lean",
    "line": 240
+  },
+  "plateau-stopping-rule": {
+   "decl": "OpenTheory.Plateau.stopping_rule_end_to_end",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/PlateauEndToEnd.lean",
+   "line": 160
+  },
+  "preconditioned-pl-convergence": {
+   "decl": "OpenTheory.PreconditionedDescent.preconditioned_pl_geometric_convergence",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Dynamics/PreconditionedDescent.lean",
+   "line": 490
   },
   "risk-exponential-approach": {
    "decl": "OpenTheory.risk_exponential_approach",
@@ -138,12 +229,40 @@
    "file": "formal/core/Theory/Learning/TrainedRidge.lean",
    "line": 249
   },
+  "truncated-svd-risk": {
+   "decl": "OpenTheory.TruncationRank.tendsto_risk_iid",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Training/Singular/TruncationRank.lean",
+   "line": 285
+  },
   "zero-sample-obstruction": {
    "decl": "OpenTheory.biasless_zero_sample_obstruction",
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Theory/Function/Expressivity.lean",
    "line": 81
+  },
+  "bridge-additivity-finite-group": {
+   "decl": "OpenTheory.Bridge.LinearityZMod.blr",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/LinearityZMod.lean",
+   "line": 377
+  },
+  "bridge-attention-ablation": {
+   "decl": "OpenTheory.AttentionAblation.ablation_population_mse_le",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Function/AttentionAblation.lean",
+   "line": 396
+  },
+  "bridge-group-law": {
+   "decl": "OpenTheory.Bridge.LinearityZMod.modularAddition_complete",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Bridge/LinearityZMod.lean",
+   "line": 402
   },
   "bridge-invariance": {
    "decl": "OpenTheory.Bridge.Invariance.distToSet_le_rej",
@@ -235,6 +354,27 @@
    "axioms": [],
    "file": "formal/core/Bridge/Sampling.lean",
    "line": 27
+  },
+  "digits-binomial-mlp": {
+   "decl": "OpenTheory.BinomialMLPDigits.heldout_testSet_certificate",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/certificates/CertifiedDigits/BinomialMLPDigits.lean",
+   "line": 48
+  },
+  "digits-pacbayes-mlp": {
+   "decl": "OpenTheory.PACBayesMLPDigits.heldout_certificate",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/certificates/CertifiedDigits/PACBayesMLPDigits.lean",
+   "line": 604
+  },
+  "digits-quantized-mlp": {
+   "decl": "OpenTheory.QuantizedMLP.digits_certificate",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Specs/QuantizedMLP/Occam.lean",
+   "line": 142
   },
   "def-space_algorithm": {
    "decl": "OpenTheory.Assumptions.Algorithm",
@@ -697,13 +837,6 @@
    "file": "formal/core/Bridge/Instances.lean",
    "line": 146
   },
-  "thm-bridge-zmod": {
-   "decl": "OpenTheory.Bridge.rej_linearityCheck_eq_zmod",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Bridge/Instances.lean",
-   "line": 184
-  },
   "thm-bridge-modular-addition": {
    "decl": "OpenTheory.Bridge.modularAddition_localToGlobal_of_lt",
    "status": "verified",
@@ -899,20 +1032,6 @@
    "axioms": [],
    "file": "formal/core/Bridge/Demo/GroupLaw.lean",
    "line": 23
-  },
-  "thm-w15-locate-group-law": {
-   "decl": "OpenTheory.Bridge.Demo.locate_groupLaw",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Bridge/Demo/GroupLaw.lean",
-   "line": 55
-  },
-  "thm-w15-group-law-chain": {
-   "decl": "OpenTheory.Bridge.Demo.modularAddition_chain_exact",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Bridge/Demo/GroupLaw.lean",
-   "line": 96
   },
   "def-sample": {
    "decl": "OpenTheory.Sample",
@@ -1208,13 +1327,6 @@
    "file": "formal/core/Theory/Learning/MLPFixedDesign.lean",
    "line": 33
   },
-  "lem-mlp_contractive": {
-   "decl": "OpenTheory.MLPContractive.nonlinearBatchStep_norm_le",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Training/Dynamics/MLPContractive.lean",
-   "line": 139
-  },
   "lem-feature_learning_advantage": {
    "decl": "OpenTheory.FeatureLearningAdvantage.feature_learning_preactivation_shift_exact",
    "status": "verified",
@@ -1222,26 +1334,12 @@
    "file": "formal/core/Theory/Representation/FeatureLearningAdvantage.lean",
    "line": 62
   },
-  "lem-attention_ablation": {
-   "decl": "OpenTheory.AttentionAblation.headContribution_norm_le",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Function/AttentionAblation.lean",
-   "line": 83
-  },
   "lem-local_sharpness_descent": {
    "decl": "OpenTheory.LocalSharpnessDescent.local_sharpness_descent",
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Theory/Training/Dynamics/LocalSharpnessDescent.lean",
    "line": 68
-  },
-  "lem-trajectory_generalization": {
-   "decl": "OpenTheory.TrajectoryGeneralization.forward_param_diff_le",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Learning/TrajectoryGeneralization.lean",
-   "line": 76
   },
   "lem-attention_logit_stability": {
    "decl": "OpenTheory.AttentionLogitStability.rowOutput_sub_eq_centered_sum",
@@ -1257,20 +1355,6 @@
    "file": "formal/core/Theory/Training/Dynamics/MLPLocalSharpness.lean",
    "line": 94
   },
-  "lem-preconditioned_descent": {
-   "decl": "OpenTheory.PreconditionedDescent.anisotropic_sharpness_descent",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Training/Dynamics/PreconditionedDescent.lean",
-   "line": 100
-  },
-  "lem-in_context_retrieval": {
-   "decl": "OpenTheory.InContextRetrieval.logitMargin_after_step",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Training/Dynamics/InContextRetrieval.lean",
-   "line": 132
-  },
   "lem-transformer_generalization": {
    "decl": "OpenTheory.TransformerGeneralization.transformerPerturbationEnvelope_smul",
    "status": "verified",
@@ -1285,27 +1369,6 @@
    "file": "formal/core/Theory/Learning/ConvolutionalGeneralization.lean",
    "line": 113
   },
-  "lem-quantized_mlp_certificate": {
-   "decl": "OpenTheory.QuantizedMLP.uniform_code_tail",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Specs/QuantizedMLP/Occam.lean",
-   "line": 23
-  },
-  "lem-pacbayes_mlp_certificate": {
-   "decl": "OpenTheory.QuantizedMLP.mlp_pacBayes",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Specs/QuantizedMLP/PACBayes.lean",
-   "line": 75
-  },
-  "lem-binomial_mlp_certificate": {
-   "decl": "OpenTheory.BinomialMLPDigits.tailNumerator_le",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/certificates/CertifiedDigits/BinomialMLPDigits.lean",
-   "line": 26
-  },
   "lem-kronecker_dot": {
    "decl": "OpenTheory.Kronecker.ofDigits_conv",
    "status": "verified",
@@ -1319,13 +1382,6 @@
    "axioms": [],
    "file": "formal/core/Models/QuantizedMLP/Packed.lean",
    "line": 139
-  },
-  "thm-pool_rate_sound": {
-   "decl": "OpenTheory.DesignSampling.rate_sound",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Foundations/Probability/DesignSampling.lean",
-   "line": 161
   },
   "cor-selective_publication": {
    "decl": "OpenTheory.DesignSampling.selective_sound",
@@ -1362,13 +1418,6 @@
    "file": "formal/core/Foundations/Probability/JudgedSampling.lean",
    "line": 92
   },
-  "thm-judged_rate": {
-   "decl": "OpenTheory.JudgedRate.Claim",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Specs/JudgedRate.lean",
-   "line": 68
-  },
   "thm-rate_gap": {
    "decl": "OpenTheory.DesignSampling.seedFrac_restrict",
    "status": "verified",
@@ -1382,13 +1431,6 @@
    "axioms": [],
    "file": "formal/core/Theory/Training/Singular/PlateauModes.lean",
    "line": 43
-  },
-  "thm-bayes_scale_invariant": {
-   "decl": "OpenTheory.BayesToy.integrable_abs_rpow_mul_exp",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Training/Singular/ScaleInvariantPrior.lean",
-   "line": 34
   },
   "lem-rrr_rlct_gain": {
    "decl": "OpenTheory.RRR.rlct8",
@@ -1411,33 +1453,12 @@
    "file": "formal/core/Foundations/Probability/GaussianQuadratic.lean",
    "line": 51
   },
-  "thm-truncation_risk": {
-   "decl": "OpenTheory.TruncationRisk.tendsto_risk",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Training/Singular/TruncationRisk.lean",
-   "line": 240
-  },
   "lem-truncation_good_event": {
    "decl": "OpenTheory.TruncationEvent.le_inner_of_mem'",
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Theory/Training/Singular/TruncationEvent.lean",
    "line": 40
-  },
-  "thm-gd_plateau_end_to_end": {
-   "decl": "OpenTheory.Plateau.trunc_eq_svd",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Training/Singular/PlateauEstimator.lean",
-   "line": 130
-  },
-  "thm-stopping_rule": {
-   "decl": "OpenTheory.Plateau.trainLoss",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Training/Singular/StoppingRule.lean",
-   "line": 31
   },
   "lem-riccati_closed_form": {
    "decl": "OpenTheory.Riccati.expS",
@@ -1452,13 +1473,6 @@
    "axioms": [],
    "file": "formal/core/Theory/Training/Singular/Riccati.lean",
    "line": 331
-  },
-  "thm-balanced_plateau": {
-   "decl": "OpenTheory.Plateau.gap_const",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Training/Singular/BalancedFlow.lean",
-   "line": 48
   },
   "def-rlct": {
    "decl": "OpenTheory.Singular.zetaIntegral",
@@ -1481,26 +1495,12 @@
    "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
    "line": 61
   },
-  "thm-normal_crossing_rlct": {
-   "decl": "OpenTheory.Singular.cube",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
-   "line": 114
-  },
   "thm-normal_crossing_zeta": {
    "decl": "OpenTheory.Singular.monomialLoss_rpow_mul",
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
    "line": 131
-  },
-  "thm-normal_crossing_free_energy": {
-   "decl": "OpenTheory.Singular.lintegral_Ioo_pow",
-   "status": "verified",
-   "axioms": [],
-   "file": "formal/core/Theory/Training/Singular/NormalCrossing.lean",
-   "line": 102
   },
   "cor-toy_rlct": {
    "decl": "OpenTheory.Singular.isRLCT_toy",
