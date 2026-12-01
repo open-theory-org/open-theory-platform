@@ -1,9 +1,9 @@
 {
  "schema": "opentheory.formal/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "a0e87e46e3e6b7f15bb7443c2eb05584814fd2d0",
+ "commit": "4f0b38baad86062091573ae967501ffa2b0a706d",
  "toolchain": "leanprover/lean4:v4.34.0",
- "generatedAt": "2026-12-01T00:02:09Z",
+ "generatedAt": "2026-12-01T10:08:28Z",
  "declarations": {
   "analytic-rlct": {
    "decl": "OpenTheory.Singular.exists_isRLCT",
@@ -52,7 +52,7 @@
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Theory/Pillars.lean",
-   "line": 112
+   "line": 123
   },
   "finite-class-deviation": {
    "decl": "OpenTheory.Regions.uniformDeviation_le",
@@ -499,14 +499,14 @@
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Assumptions/Architecture.lean",
-   "line": 131
+   "line": 134
   },
   "lem-grammar-architecture-relations": {
    "decl": "OpenTheory.Assumptions.Architecture.ArchitectureExactly.architectureIs",
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Assumptions/Architecture.lean",
-   "line": 155
+   "line": 158
   },
   "thm-grammar-transformer-decoder": {
    "decl": "OpenTheory.Grammar.Zoo.decoderLayer",
