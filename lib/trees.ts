@@ -1,4 +1,4 @@
-import { allAssumptions, allResults, assumptionPath, displayStatus, getAssumption, isAncestorOrSelf, PILLARS, resultsInPillar, taskAssumption, type DisplayStatus } from './registry';
+import { allAssumptions, allResults, assumptionPath, displayStatus, formalDeclaration, getAssumption, isAncestorOrSelf, PILLARS, resultsInPillar, taskAssumption, type DisplayStatus } from './registry';
 import type { Pillar, Result } from './schema';
 
 /** Node shape consumed by the map treemap. */
@@ -9,6 +9,8 @@ export interface TreeDatum {
   sublabel?: string;
   kind: 'root' | 'group' | 'leaf' | 'empty';
   status?: DisplayStatus;
+  /** What a leaf is, for colouring: one of CLS (a result's kind, or a kind of assumption). */
+  cls?: number;
   /** Area of a leaf relative to an ordinary one (default 1). Keeps large generated or definition-heavy
    *  groups from crowding out the cards that results are stated with. */
   weight?: number;
@@ -19,6 +21,10 @@ export interface TreeDatum {
   ref?: { type: 'assumption' | 'result' | 'pillar'; id: string };
   children?: TreeDatum[];
 }
+
+/** Leaf classes (TreeDatum.cls). */
+export const CLS = ['', 'theorem', 'lemma', 'corollary', 'definition', 'generated', 'instance', 'counterexample', 'assumption'] as const;
+const cls = (c: (typeof CLS)[number]) => CLS.indexOf(c);
 
 export type Branch = 'assumptions' | 'theorems' | 'library';
 
@@ -35,6 +41,7 @@ function assumptionTree(): TreeDatum {
       id: a.id,
       label: a.name,
       weight,
+      cls: children.length ? undefined : cls(a.generated ? 'generated' : a.instance ? 'instance' : 'assumption'),
       sublabel: a.mathlib?.join(' · '),
       count: results.filter((r) => r.assumptions.some((x) => isAncestorOrSelf(a.id, x))).length,
       kind: children.length ? 'group' : 'leaf',
@@ -56,7 +63,15 @@ interface Trie {
 
 function leaf(r: Result): TreeDatum {
   // On the map a definition is coloured as a definition: green means a proof, not an elaborated statement.
-  return { id: r.id, label: r.title, sublabel: r.id, kind: 'leaf', status: r.kind === 'definition' ? 'definition' : displayStatus(r), ref: { type: 'result', id: r.id } };
+  return {
+    id: r.id,
+    label: r.title,
+    sublabel: r.id,
+    kind: 'leaf',
+    status: r.kind === 'definition' ? 'definition' : displayStatus(r),
+    cls: cls(r.kind),
+    ref: { type: 'result', id: r.id },
+  };
 }
 
 /**
@@ -124,13 +139,14 @@ function theoremTree(): TreeDatum {
 
 /* ──────────────────────────── Proof library ──────────────────────────── */
 
-const KIND_GROUPS: { kinds: Result['kind'][]; label: string }[] = [
-  { kinds: ['theorem', 'corollary'], label: 'Theorems' },
-  { kinds: ['lemma', 'counterexample'], label: 'Lemmas' },
-  { kinds: ['definition'], label: 'Definitions' },
-];
+/** Definitions are many and small: a third of the area of a theorem or lemma. */
+const libLeaf = (r: Result): TreeDatum => (r.kind === 'definition' ? { ...leaf(r), weight: 1 / 3 } : leaf(r));
+const proofs = (rs: Result[]) => rs.filter((r) => r.kind !== 'definition').length;
 
-/** Every blueprint entry that is not an atlas card, by blueprint chapter, then by kind. */
+/**
+ * Every blueprint entry that is not an atlas card: by blueprint chapter, then by the Lean file that
+ * holds it, so the library reads as its chapters and their files. Kind is shown by colour.
+ */
 function libraryTree(): TreeDatum {
   const byChapter = new Map<string, Result[]>();
   allResults()
@@ -141,23 +157,31 @@ function libraryTree(): TreeDatum {
     });
   const chapters = [...byChapter].map(([chapter, rs], i): TreeDatum => {
     const id = `library:${i}`;
-    const groups = KIND_GROUPS.map(({ kinds, label }) => ({ label, rs: rs.filter((r) => kinds.includes(r.kind)) })).filter((g) => g.rs.length);
-    return {
-      id,
-      label: chapter,
-      count: rs.filter((r) => r.kind !== 'definition').length,
-      kind: 'group',
-      children: groups.map(({ label, rs: grs }) => ({
-        id: `${id}:${label}`,
-        label,
-        count: grs.filter((r) => r.kind !== 'definition').length,
-        kind: 'group',
-        // Definitions are many and small: a third of the area of a theorem or lemma.
-        children: grs.map((r) => (r.kind === 'definition' ? { ...leaf(r), weight: 1 / 3 } : leaf(r))),
-      })),
-    };
+    const byFile = new Map<string, Result[]>();
+    rs.forEach((r) => {
+      const f = formalDeclaration(r.id)?.file ?? '';
+      if (!byFile.has(f)) byFile.set(f, []);
+      byFile.get(f)!.push(r);
+    });
+    const files = [...byFile].sort(([a], [b]) => (a ? (b ? a.localeCompare(b) : -1) : 1));
+    const children: TreeDatum[] =
+      files.length === 1
+        ? files[0][1].map(libLeaf)
+        : files.map(([file, frs]) => {
+            const path = file.replace(/^formal\/(core\/)?/, '').replace(/\.lean$/, '');
+            const cut = path.lastIndexOf('/');
+            return {
+              id: `${id}:${file || 'unlocated'}`,
+              label: file ? path.slice(cut + 1) : 'Source file not pinned down',
+              sublabel: file && cut > 0 ? path.slice(0, cut).replace(/\//g, ' › ') : undefined,
+              count: proofs(frs),
+              kind: 'group',
+              children: frs.map(libLeaf),
+            };
+          });
+    return { id, label: chapter, count: proofs(rs), kind: 'group', children };
   });
-  return { id: 'library', label: 'Proof library', sublabel: 'Everything in the Lean blueprint, by chapter', kind: 'group', children: chapters };
+  return { id: 'library', label: 'Proof library', sublabel: 'Every entry of the Lean blueprint, by chapter and file', kind: 'group', children: chapters };
 }
 
 /* ─────────────────────────────── The map ─────────────────────────────── */

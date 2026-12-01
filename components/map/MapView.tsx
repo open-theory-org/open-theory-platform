@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { STATUS_META, StatusGlyph, cn } from '@/components/ui';
-import { MapCanvas, EDGE_STYLE, type DrawEdge, type OverlayKind } from './MapCanvas';
+import { MapCanvas, EDGE_STYLE, type ColorBy, type DrawEdge, type OverlayKind } from './MapCanvas';
 import { Inspector } from './Inspector';
 import { FinderDialog, useFinder } from '@/components/finder/FinderDialog';
 import { MapModel, REF_CODES, STATUS_CODES, loadDetail, loadMap, loadSearch } from './model';
@@ -47,6 +47,7 @@ function MapReady({ model: m }: { model: MapModel }) {
   const [selection, setSelection] = useState<Selection | null>(initial);
   const [flyTo, setFlyTo] = useState<{ i: number; n: number } | null>(initial ? { i: m.index(initial.id)!, n: 1 } : null);
   const [showAll, setShowAll] = useState(false);
+  const [colorBy, setColorBy] = useState<ColorBy>('area');
   const [detail, setDetail] = useState<NodeDetail | null>(null);
   const finder = useFinder();
   const { show: showFinder } = finder;
@@ -138,6 +139,7 @@ function MapReady({ model: m }: { model: MapModel }) {
         <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-figure bg-well">
           <MapCanvas
             model={m}
+            colorBy={colorBy}
             selected={selIdx}
             litPrefix={litPrefix}
             edges={edges}
@@ -150,14 +152,40 @@ function MapReady({ model: m }: { model: MapModel }) {
             flyTo={flyTo}
             tooltip={(i) => <Tooltip m={m} i={i} />}
           >
-            {/* One floating legend: statuses, edge kinds, and the context toggle. */}
+            {/* One floating legend: how tiles are coloured, edge kinds, and the context toggle. */}
             <div className="absolute top-4 left-1/2 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border border-line-strong bg-paper px-3.5 py-2 text-[12.5px] text-ink-2">
-              {LEGEND.map((s) => (
-                <span key={s} className="inline-flex items-center gap-1.5 whitespace-nowrap" title={STATUS_META[s].description}>
-                  <StatusGlyph status={s} size={11} />
-                  {STATUS_META[s].label}
+              <span className="inline-flex items-center gap-1" role="group" aria-label="Colour tiles by">
+                <span className="mr-1 text-ink-3">Colour</span>
+                {(['area', 'status'] as const).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-pressed={colorBy === c}
+                    onClick={() => setColorBy(c)}
+                    className={cn('px-1.5 py-0.5 transition-colors', colorBy === c ? 'bg-ink text-paper' : 'text-ink-3 hover:text-ink')}
+                  >
+                    {c === 'area' ? 'Area' : 'Lean status'}
+                  </button>
+                ))}
+              </span>
+              <span className="h-3.5 w-px bg-line-strong" aria-hidden />
+              {colorBy === 'area' ? (
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title="Each axis, theorem family and chapter has its own colour; darker tiles are theorems, paler ones definitions and generated primitives.">
+                  <span
+                    className="size-3 border border-line"
+                    style={{ background: 'repeating-linear-gradient(135deg, #adc2ab 0 2px, rgba(255,255,255,0.8) 2px 4px)' }}
+                    aria-hidden
+                  />
+                  Hatched: not verified in Lean yet
                 </span>
-              ))}
+              ) : (
+                LEGEND.map((s) => (
+                  <span key={s} className="inline-flex items-center gap-1.5 whitespace-nowrap" title={STATUS_META[s].description}>
+                    <StatusGlyph status={s} size={11} />
+                    {STATUS_META[s].label}
+                  </span>
+                ))
+              )}
               <span className="h-3.5 w-px bg-line-strong" aria-hidden />
               {EDGE_LEGEND.map((k) => (
                 <span key={k} className="inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -168,11 +196,6 @@ function MapReady({ model: m }: { model: MapModel }) {
                   {EDGE_STYLE[k].label}
                 </span>
               ))}
-              <span className="h-3.5 w-px bg-line-strong" aria-hidden />
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title="Bright tiles hold at least one result; outlined ones have none yet. Groups unfold as you zoom in.">
-                <span className="size-3 border border-line bg-paper" aria-hidden />
-                Holds results
-              </span>
               <span className="h-3.5 w-px bg-line-strong" aria-hidden />
               <button
                 type="button"

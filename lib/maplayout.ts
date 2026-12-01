@@ -19,11 +19,13 @@ const SHARES: Record<string, number> = { assumptions: 0.44, theorems: 0.24, libr
 export function strip(depth: number, w = Infinity, h = Infinity) {
   if (depth === 0) return 0;
   // Bands (assumptions, theorems, library) are large: a fixed title band.
-  if (depth === 1) return 36;
-  const prop = Math.min(w, h * 1.6) * 0.075;
-  // Cards (axes, T1–T6, chapters) keep a readable band even when narrow, within a quarter of their height.
-  if (depth === 2) return Math.min(28, Math.max(18, prop), h * 0.25);
-  return Math.min(22, prop);
+  if (depth === 1) return 38;
+  const prop = Math.min(w, h * 1.6) * 0.08;
+  // Cards (axes, T1–T6, chapters) and the blocks inside them keep a band their name can be read
+  // in at the fitted zoom, within a share of their height; deeper blocks are proportional.
+  if (depth === 2) return Math.min(30, Math.max(22, prop), h * 0.28);
+  if (depth === 3) return Math.min(24, Math.max(15, prop), h * 0.24);
+  return Math.min(20, prop);
 }
 const inner = (w: number, h: number) => Math.min(w, h) * 0.006;
 const outer = (w: number, h: number) => Math.min(w, h) * 0.004;

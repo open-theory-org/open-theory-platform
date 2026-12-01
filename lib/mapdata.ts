@@ -74,6 +74,8 @@ export interface Skeleton {
   kind: number[];
   /** Index into STATUS_CODES, or -1. */
   status: number[];
+  /** Leaf class: index into CLS (lib/trees.ts), 0 for groups. */
+  cls: number[];
   /** Results held in the cell (see TreeDatum.count). */
   count: number[];
   /** x0, y0, x1, y1 per node, in world units. */
@@ -123,6 +125,7 @@ function build() {
     depth,
     kind: order.map((d) => KIND_CODES.indexOf(d.kind)),
     status: order.map((d) => (d.status ? STATUS_CODES.indexOf(d.status) : -1)),
+    cls: order.map((d) => d.cls ?? 0),
     count: order.map((d) => d.count ?? 0),
     rect: order.flatMap((d) => {
       const r = rects.get(d.id)!;

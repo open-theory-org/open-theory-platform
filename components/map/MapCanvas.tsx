@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { select } from 'd3-selection';
 import 'd3-transition';
 import { zoom as d3zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { strip } from '@/lib/maplayout';
 import type { DisplayStatus } from '@/lib/registry';
-import { KIND, STATUS_CODES, type MapModel } from './model';
+import { STATUS_CODES, type MapModel } from './model';
 
 /**
  * The map, drawn on one <canvas> from the skeleton's numbers (components/map/model.ts), in the
@@ -47,12 +47,25 @@ const SIDE = 76; // room for the camera buttons, mirrored on the left
 /** A group smaller than this on screen (px) is filled with its leaves' main colour. */
 const AGGREGATE = 2.5;
 
-/* Leaf colours: the seven statuses, then assumptions that hold results, that hold none, and
-   generated primitives. */
-const B_HOLDS = STATUS_CODES.length;
-const B_EMPTY = B_HOLDS + 1;
-const B_GENERATED = B_HOLDS + 2;
-const BUCKETS = B_HOLDS + 3;
+/* Area colours: muted earth tones, one per axis, theorem family and library chapter, as in the
+   structure-ui map. Kind sets the lightness; each leaf takes one of five shades for texture. */
+const AXIS_HUE: Record<string, string> = {
+  task: '#aab8c8',
+  population: '#d9c6a8',
+  sampling: '#d0b4a2',
+  architecture: '#c3b7c6',
+  algorithm: '#adc2ab',
+  objective: '#cfbcbf',
+};
+const PILLAR_HUE: Record<string, string> = { T1: '#b9c9c8', T2: '#aab8c8', T3: '#adc2ab', T4: '#d9c6a8', T5: '#cfbcbf', T6: '#c3b7c6' };
+const CHAPTER_HUES = ['#aab8c8', '#d9c6a8', '#adc2ab', '#c3b7c6', '#d0b4a2', '#b9c9c8', '#d8cfb6', '#cfbcbf', '#d2c9ba'];
+/** Lightness by leaf class (CLS in lib/trees.ts): negative darkens towards ink, positive lightens towards white. */
+const CLS_TONE = [0, -0.16, 0, -0.08, 0.42, 0.5, -0.1, -0.16, 0.2];
+const SHADES = [-0.07, -0.035, 0, 0.042, 0.084];
+const CLS_RESULT = new Set([1, 2, 3, 7]);
+
+export type ColorBy = 'area' | 'status';
+
 
 /* ───────────────────────────── Paint helpers ───────────────────────────── */
 
@@ -227,44 +240,113 @@ function hexRgb(c: string): [number, number, number] {
   const v = h.length === 3 ? h.split('').map((x) => x + x).join('') : h.slice(0, 6);
   return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
 }
-/** a over b, with a's share t. */
+/** Lighten (t > 0, towards white) or darken (t < 0, towards ink) a colour. */
+function tone(hex: string, t: number) {
+  const to = t >= 0 ? 255 : 20;
+  const a = Math.min(1, Math.abs(t));
+  const [r, g, b] = hexRgb(hex).map((x) => Math.round(x + (to - x) * a));
+  return `rgb(${r},${g},${b})`;
+}
+/** a over b, with a's share t, as hex. */
 function mix(a: string, b: string, t: number) {
   const [r1, g1, b1] = hexRgb(a);
   const [r2, g2, b2] = hexRgb(b);
-  return `rgb(${Math.round(r1 * t + r2 * (1 - t))},${Math.round(g1 * t + g2 * (1 - t))},${Math.round(b1 * t + b2 * (1 - t))})`;
+  return '#' + [r1 * t + r2 * (1 - t), g1 * t + g2 * (1 - t), b1 * t + b2 * (1 - t)].map((x) => Math.round(x).toString(16).padStart(2, '0')).join('');
+}
+/** One of five shades per leaf, from a hash of its index, biased to the middle for a calm texture. */
+function shadeOf(i: number) {
+  let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  const r = (h >>> 0) / 4294967296;
+  return r < 0.08 ? 0 : r < 0.3 ? 1 : r < 0.7 ? 2 : r < 0.92 ? 3 : 4;
 }
 
-function bucketColors(t: Theme): string[] {
-  const st = STATUS_CODES.map((s) => mix(t.status[s], t.wellSoft, s === 'definition' || s === 'unexplored' ? 0.38 : 0.62));
-  return [...st, t.paper, mix(t.ink3, t.wellSoft, 0.22), mix(t.ink3, t.wellSoft, 0.12)];
+interface Paints {
+  colors: string[];
+  /** Colour index of every leaf, and of every group (its first leaf's, for groups drawn as one tile). */
+  area: Int32Array;
+  status: Int32Array;
+  /** Results not verified in Lean: hatched in the area colouring. */
+  hatched: Uint8Array;
 }
 
-/** Colour bucket of each leaf, and the main bucket of each group (for groups drawn as one tile). */
-function computeBuckets(m: MapModel): Uint8Array {
+function computePaints(m: MapModel, t: Theme): Paints {
   const sk = m.sk;
-  const out = new Uint8Array(m.n);
-  const counts = new Int32Array(m.n * BUCKETS);
-  for (let i = m.n - 1; i >= 0; i--) {
-    if (!m.hasChildren(i)) {
-      const b =
-        sk.status[i] >= 0 ? sk.status[i] : sk.kind[i] === KIND.empty ? B_EMPTY : sk.id[i].includes('.generated.') ? B_GENERATED : sk.count[i] > 0 ? B_HOLDS : B_EMPTY;
-      out[i] = b;
-      counts[i * BUCKETS + b]++;
-    } else {
-      let best = 0;
-      for (let b = 1; b < BUCKETS; b++) if (counts[i * BUCKETS + b] > counts[i * BUCKETS + best]) best = b;
-      out[i] = best;
+  const colors: string[] = [];
+  const index = new Map<string, number>();
+  const intern = (c: string) => {
+    let k = index.get(c);
+    if (k === undefined) {
+      k = colors.length;
+      colors.push(c);
+      index.set(c, k);
     }
-    const p = sk.parent[i];
-    if (p >= 0) for (let b = 0; b < BUCKETS; b++) counts[p * BUCKETS + b] += counts[i * BUCKETS + b];
+    return k;
+  };
+  const area = new Int32Array(m.n).fill(-1);
+  const status = new Int32Array(m.n).fill(-1);
+  const hatched = new Uint8Array(m.n);
+  /* Hue of each depth-2 card: its axis, its theorem family, or its chapter. */
+  const hue = new Array<string>(m.n).fill('#cfccc3');
+  let chapter = 0;
+  for (let i = 0; i < m.n; i++) {
+    if (sk.depth[i] === 2) {
+      const band = m.band[i];
+      hue[i] = band === 'assumptions' ? (AXIS_HUE[sk.id[i]] ?? '#cfccc3') : band === 'theorems' ? (PILLAR_HUE[sk.id[i]] ?? '#cfccc3') : CHAPTER_HUES[chapter++ % CHAPTER_HUES.length];
+    } else if (sk.depth[i] > 2) hue[i] = hue[sk.parent[i]];
   }
-  return out;
+  for (let i = m.n - 1; i > 0; i--) {
+    if (m.hasChildren(i)) {
+      area[i] = area[i + 1];
+      status[i] = status[i + 1];
+      continue;
+    }
+    const c = sk.cls[i];
+    const sh = SHADES[shadeOf(i)];
+    // An assumption holding results reads a touch darker than one holding none.
+    const base = c === 8 ? (sk.count[i] > 0 ? -0.05 : 0.22) : (CLS_TONE[c] ?? 0);
+    area[i] = intern(tone(hue[i], base + sh));
+    const st = sk.status[i];
+    if (st >= 0) {
+      const name = STATUS_CODES[st];
+      status[i] = intern(tone(mix(t.status[name], t.wellSoft, name === 'definition' || name === 'unexplored' ? 0.38 : 0.62), sh));
+      if (CLS_RESULT.has(c) && name !== 'verified') hatched[i] = 1;
+    } else status[i] = intern(tone(c === 5 ? '#dedcd6' : sk.count[i] > 0 ? '#f6f5f1' : '#d6d4cd', sh));
+  }
+  return { colors, area, status, hatched };
+}
+
+let hatchTile: HTMLCanvasElement | null = null;
+/** Diagonal white stripes, as the structure-ui map hatches estimates. */
+function hatchPattern(ctx: CanvasRenderingContext2D): CanvasPattern | null {
+  const dpr = window.devicePixelRatio || 1;
+  if (!hatchTile) {
+    const n = Math.round(7 * dpr);
+    hatchTile = document.createElement('canvas');
+    hatchTile.width = hatchTile.height = n;
+    const c = hatchTile.getContext('2d')!;
+    c.strokeStyle = 'rgba(255,255,255,0.75)';
+    c.lineWidth = 1.4 * dpr;
+    c.beginPath();
+    for (const o of [-n, 0, n]) {
+      c.moveTo(o, n);
+      c.lineTo(o + n, 0);
+    }
+    c.stroke();
+  }
+  const p = ctx.createPattern(hatchTile, 'repeat');
+  p?.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, 0, 0]));
+  return p;
 }
 
 /* ─────────────────────────────── Component ─────────────────────────────── */
 
 interface Props {
   model: MapModel;
+  /** Colour leaves by where they are (axis, family, chapter) or by Lean status. */
+  colorBy: ColorBy;
   selected: number | null;
   /** Prefix sums of the "related" marks (length n + 1), or null when nothing is selected. */
   litPrefix: Int32Array | null;
@@ -281,7 +363,7 @@ interface Props {
   children?: ReactNode;
 }
 
-export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, onSelect, flyTo, tooltip, children }: Props) {
+export function MapCanvas({ model: m, colorBy, selected, litPrefix, edges, ring, echo, onSelect, flyTo, tooltip, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const zoomRef = useRef<ZoomBehavior<HTMLDivElement, unknown> | null>(null);
@@ -289,15 +371,14 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
   const sizeRef = useRef({ w: 0, h: 0 });
   const frameReq = useRef(0);
   const themeRef = useRef<Theme | null>(null);
-  const colorsRef = useRef<string[]>([]);
+  const paintsRef = useRef<Paints | null>(null);
   const typeRef = useRef<Typesetter | null>(null);
   const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const bucket = useMemo(() => computeBuckets(m), [m]);
 
   /* Everything the draw needs, readable from the rAF callback without re-subscribing. */
-  const props = useRef({ selected, litPrefix, edges, ring, echo });
-  props.current = { selected, litPrefix, edges, ring, echo };
+  const props = useRef({ colorBy, selected, litPrefix, edges, ring, echo });
+  props.current = { colorBy, selected, litPrefix, edges, ring, echo };
 
   const W = m.sk.W;
   const H = m.sk.H;
@@ -343,9 +424,12 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
     ctx.clearRect(0, 0, SW, SH);
     const t = tRef.current;
     const k = t.k;
-    const { selected, litPrefix, edges, ring, echo } = props.current;
+    const { colorBy, selected, litPrefix, edges, ring, echo } = props.current;
     const sk = m.sk;
-    const colors = colorsRef.current;
+    const paints = paintsRef.current;
+    if (!paints) return;
+    const colors = paints.colors;
+    const paint = colorBy === 'area' ? paints.area : paints.status;
     const sx = (x: number) => x * k + t.x;
     const sy = (y: number) => y * k + t.y;
     const lit = (i: number) => !litPrefix || litPrefix[m.end[i]] - litPrefix[i] > 0;
@@ -353,7 +437,8 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
     /* 1 · Walk the visible tree: groups to frame, tiles to fill (per colour, lit or faded). */
     const groups: number[] = [];
     const tiles: number[] = [];
-    const fills: number[][] = Array.from({ length: BUCKETS * 2 }, () => []);
+    const fills: number[][] = Array.from({ length: colors.length * 2 }, () => []);
+    const hatch: number[] = [];
     for (let i = 1; i < m.n; ) {
       const x0 = sx(m.x0(i));
       const y0 = sy(m.y0(i));
@@ -369,7 +454,8 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
         continue;
       }
       tiles.push(i);
-      fills[bucket[i] * 2 + (lit(i) ? 0 : 1)].push(i);
+      fills[paint[i] * 2 + (lit(i) ? 0 : 1)].push(i);
+      if (colorBy === 'area' && paints.hatched[i]) hatch.push(i);
       i = m.end[i];
     }
 
@@ -399,6 +485,17 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+
+    /* 3b · Results not verified in Lean yet are hatched, so status reads in the area colouring too. */
+    if (hatch.length) {
+      const pat = hatchPattern(ctx);
+      if (pat) {
+        ctx.fillStyle = pat;
+        ctx.beginPath();
+        for (const i of hatch) ctx.rect(sx(m.x0(i)), sy(m.y0(i)), ww(i) * k, wh(i) * k);
+        ctx.fill();
+      }
+    }
 
     /* 4 · Group frames and headers. Frames darken with size; header type scales with the band. */
     ctx.textBaseline = 'middle';
@@ -437,8 +534,8 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
         ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
       }
       const card = d === 2;
-      const fs = Math.min(card ? 13.5 : 12.5, hs * 0.66);
-      if (fs < 7.5 || w < 36) continue;
+      const fs = Math.min(card ? 13.5 : 12.5, hs * 0.7);
+      if (fs < 7 || w < 34) continue;
       const pad = Math.max(4, fs * 0.45);
       const n = sk.count[i];
       const meta = w > 200 && n ? (card ? `${n} ${n === 1 ? 'result' : 'results'}` : String(n)) : '';
@@ -481,7 +578,8 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
       ctx.beginPath();
       ctx.rect(x + 2, y, w - 5, h);
       ctx.clip();
-      const label = sk.label[i];
+      // The canvas cannot typeset TeX: drop the $ delimiters (the panel renders the maths).
+      const label = sk.label[i].replace(/\$/g, '');
       const rows = Math.floor((h - 10) / 15);
       if (status) {
         glyph(ctx, status, x + 11, y + 11, 10, theme);
@@ -580,14 +678,14 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
         ctx.stroke();
       }
     }
-  }, [m, bucket, ww, wh, hdr, aggregated, tileOf]);
+  }, [m, ww, wh, hdr, aggregated, tileOf]);
 
   const schedule = useCallback(() => {
     if (!frameReq.current) frameReq.current = requestAnimationFrame(draw);
   }, [draw]);
 
   /* Redraw when what is drawn changes. */
-  useEffect(schedule, [selected, litPrefix, edges, ring, echo, schedule]);
+  useEffect(schedule, [colorBy, selected, litPrefix, edges, ring, echo, schedule]);
 
   /* ─────────────────────────── Camera and canvas ─────────────────────────── */
 
@@ -596,7 +694,7 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
     const cv = canvas.current;
     if (!el || !cv) return;
     themeRef.current = readTheme();
-    colorsRef.current = bucketColors(themeRef.current);
+    paintsRef.current = computePaints(m, themeRef.current);
     typeRef.current = new Typesetter(cv.getContext('2d')!, themeRef.current);
     // Webfonts measure differently from fallbacks: re-measure and redraw once they are ready.
     document.fonts?.ready.then(() => {
@@ -635,7 +733,7 @@ export function MapCanvas({ model: m, selected, litPrefix, edges, ring, echo, on
       if (frameReq.current) cancelAnimationFrame(frameReq.current);
       frameReq.current = 0;
     };
-  }, [fitTransform, schedule]);
+  }, [m, fitTransform, schedule]);
 
   const animateTo = useCallback((target: ZoomTransform) => {
     const el = box.current;
