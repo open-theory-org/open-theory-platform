@@ -5,7 +5,8 @@ import { Button, ButtonLink, Chip, StatusGlyph, StatusMark } from '@/components/
 import { RichText, Tex } from '@/components/math/Tex';
 import { AgentBox } from '@/components/theorem/AgentBox';
 import type { Row } from '@/lib/agent';
-import type { AssumptionDetail, NodeDetail, PillarDetail, ResultDetail, Selection } from '@/lib/mapdata';
+import type { AssumptionDetail, CoverageDetail, NodeDetail, PillarDetail, ResultDetail, Selection } from '@/lib/mapdata';
+import type { CellState } from '@/lib/schema';
 
 export type { Selection };
 
@@ -107,6 +108,97 @@ function Rows({ rs, total, onSelect, empty }: { rs: Row[]; total?: number; onSel
       ))}
       {total !== undefined && total > rs.length ? <p className="m-0 pt-1 text-note text-ink-3">and {total - rs.length} more</p> : null}
     </div>
+  );
+}
+
+/** A coverage cell as the map draws it: filled when covered, outlined when touched, faint when not covered. */
+export function CellMark({ state, className = '' }: { state: CellState; className?: string }) {
+  const look = {
+    covered: 'bg-ink',
+    'covered-informal': 'bg-ink/55',
+    touched: 'border border-ink',
+    open: 'bg-line-strong',
+  }[state];
+  return <span aria-hidden className={`inline-block size-2.5 shrink-0 ${look} ${className}`} />;
+}
+
+export const CELL_WORD: Record<CellState, string> = {
+  covered: 'Covered by a proved theorem with the region in its Lean statement',
+  'covered-informal': 'Covered by a proved theorem whose region is read informally',
+  touched: 'Touched: a theorem reaches part of it, or only an unproved card covers it',
+  open: 'Not covered',
+};
+
+const BRIDGE_WORD = { testable: 'Testable', untestable: 'Not testable', split: 'Split', open: 'Not known yet' } as const;
+
+function CoverageFold({ c, onSelect }: { c: CoverageDetail; onSelect: Select }) {
+  const M = c.modalities.length;
+  const reached = c.cells.map((cell, i) => ({ ...cell, q: c.quantities[Math.floor(i / M)], mo: c.modalities[i % M] })).filter((x) => x.state !== 'open');
+  return (
+    <Fold title="Coverage" count={reached.length} open={reached.length > 0}>
+      <p className="m-0 mb-3 text-note text-ink-3">The core&apos;s cells for this primitive: each quantity under each modality.</p>
+      {c.cells.length ? (
+        <table className="mb-3 border-collapse text-note">
+          <thead>
+            <tr>
+              <th />
+              {c.quantities.map((q) => (
+                <th key={q.id} title={q.name} className="px-2 pb-1 text-left font-normal text-ink-3">
+                  {q.id}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {c.modalities.map((mo, r) => (
+              <tr key={mo}>
+                <td className="pr-3 text-ink-3">{mo}</td>
+                {c.quantities.map((q, qi) => {
+                  const cell = c.cells[qi * M + r];
+                  return (
+                    <td key={q.id} className="px-2 py-1" title={`${q.id} ${q.name} · ${mo}: ${CELL_WORD[cell.state]}`}>
+                      <CellMark state={cell.state} />
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+      {reached.map((x) => (
+        <div key={`${x.q.id}.${x.mo}`} className="mb-3">
+          <p className="m-0 mb-1 flex items-center gap-2 text-note">
+            <CellMark state={x.state} />
+            <span>
+              {x.q.id} {x.q.name} · {x.mo}
+            </span>
+          </p>
+          <p className="m-0 mb-1 text-note text-ink-3">{CELL_WORD[x.state]}.</p>
+          {x.covering.length ? <Rows rs={x.covering} onSelect={onSelect} /> : null}
+          {x.touching.length ? (
+            <>
+              <p className="m-0 mt-1 mb-1 text-note text-ink-3">Touching</p>
+              <Rows rs={x.touching} onSelect={onSelect} />
+            </>
+          ) : null}
+        </div>
+      ))}
+      {c.bridge.map((b) => (
+        <div key={b.access} className="mb-3">
+          <p className="m-0 mb-1 text-note">
+            Bridge from {b.access === 'samples' ? 'labelled samples' : 'chosen queries'}: <span className="text-ink-2">{BRIDGE_WORD[b.status]}</span>
+          </p>
+          {b.testable.length ? <Rows rs={b.testable} onSelect={onSelect} /> : null}
+          {b.untestable.length ? (
+            <>
+              <p className="m-0 mt-1 mb-1 text-note text-ink-3">Shown untestable by</p>
+              <Rows rs={b.untestable} onSelect={onSelect} />
+            </>
+          ) : null}
+        </div>
+      ))}
+    </Fold>
   );
 }
 
@@ -247,6 +339,7 @@ function AssumptionPanel({ d, onSelect, onFind }: { d: AssumptionDetail; onSelec
           </Button>
         </div>
       ) : null}
+      {d.coverage ? <CoverageFold c={d.coverage} onSelect={onSelect} /> : null}
       <Fold title="Applies here" count={d.coveringTotal} open>
         <p className="m-0 mb-2 text-note text-ink-3">Results that assume this, or something weaker on the same axis.</p>
         <Rows rs={d.covering} total={d.coveringTotal} onSelect={onSelect} empty="Nothing registered covers this region yet." />

@@ -4,6 +4,7 @@ import { resultEdges } from './dag';
 import { agentInfo, row, type AgentInfo, type Row } from './agent';
 import {
   AXIS_IDS,
+  COVERAGE,
   FORMAL,
   FORMAL_LABEL,
   PILLARS,
@@ -26,7 +27,7 @@ import {
   type DisplayStatus,
 } from './registry';
 import { FinderIndex, PRESETS, checkPresets } from './finder';
-import type { Citation, Pillar, Result } from './schema';
+import type { BridgeState, CellState, Citation, Pillar, Result } from './schema';
 
 /**
  * The map's data, computed once on the server and served as static files (app/api/map/*):
@@ -85,7 +86,16 @@ export interface Skeleton {
   refId: string[];
   /** Result-to-result edges as index triples (from, to, 0 depends | 1 generalizes), for "All dependencies". */
   deps: number[];
+  /**
+   * The core's coverage cells, drawn as marks on primitive tiles: node index → one letter per cell
+   * (see COV_CODES), quantity-major in the order of covAxes. Null until the core exports coverage.
+   */
+  cov: Record<number, string> | null;
+  covAxes: { quantities: { id: string; name: string }[]; modalities: string[] } | null;
 }
+
+/** Cell state letters in Skeleton.cov. */
+export const COV_CODES: Record<CellState, string> = { covered: 'c', 'covered-informal': 'i', touched: 't', open: 'o' };
 
 let cache: { skeleton: Skeleton; order: TreeDatum[]; index: Map<string, number> } | null = null;
 
@@ -134,9 +144,28 @@ function build() {
     refType: order.map((d) => (d.ref ? REF_CODES.indexOf(d.ref.type) : 0)),
     refId: order.map((d) => (d.ref && d.ref.id !== d.id ? d.ref.id : '')),
     deps,
+    ...coverageMarks(order),
   };
   cache = { skeleton, order, index };
   return cache;
+}
+
+/** Coverage cells per primitive node, read from the core's export (never recomputed here). */
+function coverageMarks(order: TreeDatum[]): Pick<Skeleton, 'cov' | 'covAxes'> {
+  const C = COVERAGE;
+  if (!C) return { cov: null, covAxes: null };
+  const qs = Object.keys(C.quantities);
+  const ms = C.modalities;
+  const cov: Record<number, string> = {};
+  // One grid per primitive: a primitive drawn as a group and again as its own leaf keeps the group's.
+  const seen = new Set<string>();
+  order.forEach((d, i) => {
+    const ref = d.ref?.type === 'assumption' ? d.ref.id : '';
+    const cells = ref && !seen.has(ref) ? C.cells[ref] : undefined;
+    if (cells) seen.add(ref);
+    if (cells) cov[i] = qs.flatMap((q) => ms.map((mo) => COV_CODES[cells[`${q}.${mo}`]?.state ?? 'open'])).join('');
+  });
+  return { cov, covAxes: { quantities: qs.map((id) => ({ id, name: C.quantities[id] })), modalities: ms } };
 }
 
 export function skeleton(): Skeleton {
@@ -202,6 +231,40 @@ export interface AssumptionDetail extends Common {
   specializing: Row[];
   specializingTotal: number;
   children: { id: string; name: string }[];
+  /** The core's coverage cells for this primitive, and its bridge status per access model. */
+  coverage?: CoverageDetail;
+}
+
+export interface CoverageDetail {
+  quantities: { id: string; name: string }[];
+  modalities: string[];
+  /** Quantity-major, like Skeleton.cov. */
+  cells: { state: CellState; covering: Row[]; touching: Row[] }[];
+  bridge: { access: 'samples' | 'queries'; status: BridgeState; testable: Row[]; untestable: Row[] }[];
+}
+
+function coverageDetail(id: string): CoverageDetail | undefined {
+  const C = COVERAGE;
+  const cells = C?.cells[id];
+  const located = C?.bridge[id];
+  if (!C || (!cells && !located)) return undefined;
+  const qs = Object.keys(C.quantities);
+  return {
+    quantities: qs.map((q) => ({ id: q, name: C.quantities[q] })),
+    modalities: C.modalities,
+    cells: cells
+      ? qs.flatMap((q) =>
+          C.modalities.map((mo) => {
+            const c = cells[`${q}.${mo}`];
+            return { state: c?.state ?? 'open', covering: rowsOf(c?.covering ?? []), touching: rowsOf(c?.touching ?? []) };
+          }),
+        )
+      : [],
+    bridge: (['samples', 'queries'] as const).flatMap((access) => {
+      const b = located?.[access];
+      return b ? [{ access, status: b.status, testable: rowsOf(b.testable), untestable: rowsOf(b.untestable) }] : [];
+    }),
+  };
 }
 
 export interface PillarDetail extends Common {
@@ -331,6 +394,7 @@ function assumptionDetail(id: string): AssumptionDetail {
     specializing: spec.map((r) => row(r.id)),
     specializingTotal: specializing.length,
     children: a.children.map((c) => ({ id: c, name: getAssumption(c)!.name })),
+    coverage: coverageDetail(id),
     edges: [...cov.map((r) => ({ from: id, to: r.id, kind: 'assumes' as const })), ...spec.map((r) => ({ from: id, to: r.id, kind: 'specializes' as const }))],
     regions: [id],
     related: [...cov, ...spec].map((r) => r.id),

@@ -186,6 +186,18 @@ function MapReady({ model: m }: { model: MapModel }) {
                   </span>
                 ))
               )}
+              {m.sk.covAxes ? (
+                <>
+                  <span className="h-3.5 w-px bg-line-strong" aria-hidden />
+                  <span
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap"
+                    title={`Each primitive carries the core's coverage grid: ${m.sk.covAxes.quantities.map((q) => q.id).join(', ')} across, ${m.sk.covAxes.modalities.join(', ')} down. Filled: covered by a proved theorem with the region in its Lean statement. Grey: covered, region read informally. Outlined: touched. Faint: not covered, shown only when zoomed in.`}
+                  >
+                    <CoverageSwatch q={m.sk.covAxes.quantities.length} r={m.sk.covAxes.modalities.length} />
+                    Coverage
+                  </span>
+                </>
+              ) : null}
               <span className="h-3.5 w-px bg-line-strong" aria-hidden />
               {EDGE_LEGEND.map((k) => (
                 <span key={k} className="inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -228,6 +240,26 @@ function MapReady({ model: m }: { model: MapModel }) {
 }
 
 /* ─────────────────────────────── Pieces ─────────────────────────────── */
+
+/** A sample coverage grid for the legend, in the canvas's marks: covered, informal, touched, not covered. */
+function CoverageSwatch({ q, r }: { q: number; r: number }) {
+  const p = 4;
+  const sample = 'citoocoootoo';
+  return (
+    <svg width={q * p + 2} height={r * p + 2} aria-hidden className="shrink-0">
+      {Array.from({ length: q * r }, (_, j) => {
+        const c = sample[j % sample.length];
+        const x = 1 + Math.floor(j / r) * p;
+        const y = 1 + (j % r) * p;
+        return c === 't' ? (
+          <rect key={j} x={x + 0.5} y={y + 0.5} width={p - 2} height={p - 2} fill="none" stroke="var(--ot-ink)" strokeWidth={1} />
+        ) : (
+          <rect key={j} x={x} y={y} width={p - 1} height={p - 1} fill={c === 'o' ? 'var(--ot-line-strong)' : 'var(--ot-ink)'} opacity={c === 'i' ? 0.55 : 1} />
+        );
+      })}
+    </svg>
+  );
+}
 
 function Tooltip({ m, i }: { m: MapModel; i: number }) {
   const sk = m.sk;

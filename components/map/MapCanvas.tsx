@@ -539,6 +539,37 @@ export function MapCanvas({ model: m, colorBy, selected, litPrefix, edges, ring,
       ctx.setLineDash([]);
     }
 
+    /*
+     * Coverage marks: the core's quantity × modality cells for a primitive, a small grid (quantities
+     * across, modalities down) in the top-right corner of its tile or header. Covered and touched
+     * cells always show once the grid fits; a primitive with every cell open only when zoomed in,
+     * since most open cells are not real questions.
+     */
+    const marks = new Map<number, { x: number; y: number; p: number }>();
+    const cov = sk.cov;
+    const QN = sk.covAxes?.quantities.length ?? 0;
+    const MN = sk.covAxes?.modalities.length ?? 0;
+    if (cov && QN && MN) {
+      const place = (i: number, isGroup: boolean) => {
+        const code = cov[i];
+        if (!code) return;
+        const w = ww(i) * k;
+        const h = wh(i) * k;
+        const p = isGroup ? Math.min(6, (hdr(i) * k - 4) / MN) : Math.min(6, Math.min(w, h) * 0.12);
+        if (p < 2.5 || (p < 4 && !/[cit]/.test(code))) return;
+        const gw = QN * p;
+        if (w < gw + (isGroup ? 60 : 12) || h < MN * p + 6) return;
+        const inset = isGroup ? Math.max(3, (hdr(i) * k - MN * p) / 2) : Math.max(3, p * 0.8);
+        marks.set(i, { x: sx(m.x1(i)) - gw - inset, y: sy(m.y0(i)) + inset, p });
+      };
+      for (const i of groups) if (sk.depth[i] > 1) place(i, true);
+      for (const i of tiles) place(i, false);
+    }
+    const markRoom = (i: number) => {
+      const mk = marks.get(i);
+      return mk ? QN * mk.p + 6 : 0;
+    };
+
     /* 4 · Group frames and headers. Frames darken with size; header type scales with the band. */
     ctx.textBaseline = 'middle';
     for (const i of groups) {
@@ -583,7 +614,8 @@ export function MapCanvas({ model: m, colorBy, selected, litPrefix, edges, ring,
       const meta = w > 200 && n ? (card ? `${n} ${n === 1 ? 'result' : 'results'}` : String(n)) : '';
       const ms = fs * 0.84;
       const metaW = meta ? ts.width(meta, ms, 400, true) : 0;
-      const avail = w - 2 * pad - (metaW ? metaW + 10 : 0);
+      const room = markRoom(i);
+      const avail = w - 2 * pad - room - (metaW ? metaW + 10 : 0);
       const weight = card ? 500 : 400;
       ctx.globalAlpha = on ? 1 : 0.45;
       ctx.font = ts.font(fs, weight);
@@ -600,7 +632,7 @@ export function MapCanvas({ model: m, colorBy, selected, litPrefix, edges, ring,
         ctx.font = ts.font(ms, 400, true);
         ctx.fillStyle = theme.ink3;
         ctx.textAlign = 'right';
-        ctx.fillText(meta, x0 + w - pad, y0 + hs / 2 + 0.5);
+        ctx.fillText(meta, x0 + w - pad - room, y0 + hs / 2 + 0.5);
         ctx.textAlign = 'left';
       }
       ctx.globalAlpha = 1;
@@ -618,7 +650,7 @@ export function MapCanvas({ model: m, colorBy, selected, litPrefix, edges, ring,
       // Text never leaves its tile: a word longer than the tile is cut at its edge.
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x + 2, y, w - 5, h);
+      ctx.rect(x + 2, y, w - 5 - markRoom(i), h);
       ctx.clip();
       // The canvas cannot typeset TeX: drop the $ delimiters (the panel renders the maths).
       const label = sk.label[i].replace(/\$/g, '');
@@ -652,6 +684,37 @@ export function MapCanvas({ model: m, colorBy, selected, litPrefix, edges, ring,
       ctx.restore();
       ctx.globalAlpha = 1;
     }
+
+    /* 5b · Coverage marks, on a light plate so they read on any tile colour. */
+    for (const [i, { x, y, p }] of marks) {
+      const code = cov![i];
+      ctx.globalAlpha = lit(i) ? 1 : 0.35;
+      ctx.fillStyle = theme.paper;
+      ctx.globalAlpha *= 0.7;
+      ctx.fillRect(x - 1, y - 1, QN * p + 2, MN * p + 2);
+      ctx.globalAlpha = lit(i) ? 1 : 0.35;
+      const s = p - (p >= 3.5 ? 1 : 0.5);
+      for (let q = 0; q < QN; q++) {
+        for (let r = 0; r < MN; r++) {
+          const c = code[q * MN + r];
+          const cx = x + q * p;
+          const cy = y + r * p;
+          if (c === 't' && p >= 4) {
+            ctx.strokeStyle = theme.ink;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cx + 0.5, cy + 0.5, s - 1, s - 1);
+            continue;
+          }
+          ctx.fillStyle = c === 'o' ? theme.lineStrong : theme.ink;
+          const a = c === 'c' ? 1 : c === 'i' ? 0.55 : c === 't' ? 0.3 : 1;
+          const base = ctx.globalAlpha;
+          ctx.globalAlpha = base * a;
+          ctx.fillRect(cx, cy, s, s);
+          ctx.globalAlpha = base;
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
 
     /* 6 · Outlines: the selection (or the tile holding it) and the theorem-space groups echoing it. */
     const outline = (i: number, color: string, width: number, dash: number[] = []) => {
