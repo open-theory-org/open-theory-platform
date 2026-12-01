@@ -16,7 +16,8 @@
  */
 
 /** The six axes of the learning-problem space. A fully specified instance is a point in their product. */
-export type Axis = 'task' | 'population' | 'sampling' | 'architecture' | 'algorithm' | 'objective';
+/** The six axes, and `joint` for conditions that span several of them (core atlas/assumptions/joint). */
+export type Axis = 'task' | 'population' | 'sampling' | 'architecture' | 'algorithm' | 'objective' | 'joint';
 
 /** The six permanent theorem families. Once the core's cards carry a quantity and a modality, a
  *  theorem's pillar is its quantity (T1–T4), as in the core's blueprint metadata. */
@@ -24,7 +25,7 @@ export type Pillar = 'T1' | 'T2' | 'T3' | 'T4' | 'T5' | 'T6';
 
 /** What a theorem proves about its quantity on the region: a guarantee, a limit, or independence
  *  from the region's details. Upper and universal results pass down to subregions; lower ones up. */
-export type Modality = 'upper' | 'lower' | 'universal';
+export type Modality = 'upper' | 'lower' | 'universal' | 'exact';
 
 /** How the theorem space is organized at the synced core commit. */
 export type TheoremScheme = 'pillars' | 'quantity-modality';
@@ -129,6 +130,8 @@ export interface Result {
   modality?: Modality;
   /** Bridge cards: their kind and fields. Their `assumptions` are the primitives they locate. */
   bridge?: BridgeInfo;
+  /** A certificate card: a guarantee about one saved artifact, obtained from a theorem card (or a spec claim). */
+  certificate?: { claim: string; artifact: string; assumes?: string[]; theorem?: string; spec?: string };
   /** Blueprint chapter of an entry that is not itself a card (no pillar or region: only cards carry those). */
   chapter?: string;
   /** Blueprint entries: the cards this entry is part of (it declares one of their Lean names). */
@@ -137,6 +140,8 @@ export interface Result {
   usedBy?: Anchor[];
   /** Blueprint entries no atlas card reaches but that a spec claim card names (core specs/). */
   specClaims?: string[];
+  /** Why the core declares this blueprint entry needs no card (atlas/gaps.toml): it is shown in its part's Foundations. */
+  dismissed?: string;
   /** Label in the core's blueprint, e.g. `lem:ridge_risk`. */
   blueprint?: string;
   status: MathStatus;

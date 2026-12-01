@@ -57,6 +57,7 @@ const AXIS_HUE: Record<string, string> = {
   architecture: '#c3b7c6',
   algorithm: '#adc2ab',
   objective: '#cfbcbf',
+  joint: '#c9c2b4',
 };
 const PILLAR_HUE: Record<string, string> = { T1: '#b9c9c8', T2: '#aab8c8', T3: '#adc2ab', T4: '#d9c6a8', T5: '#cfbcbf', T6: '#c3b7c6' };
 /** Bridge kinds, in the order they compose. */
@@ -66,6 +67,7 @@ const BRIDGE_HUE: Record<string, string> = {
   'bridge.tester': '#adc2ab',
   'bridge.transfer': '#d9c6a8',
   'bridge.limit': '#cfbcbf',
+  'bridge.certificate': '#c8c0ad',
 };
 const FOUNDATION_HUE = '#d2c9ba';
 /** The "No card yet" group closing each part: neutral, so its chapters' pale hues read as waiting. */

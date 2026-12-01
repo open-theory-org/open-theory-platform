@@ -85,8 +85,9 @@ function validate() {
     [...(r.dependsOn ?? []), ...(r.generalizes ?? []), ...(r.contradicts ?? [])].forEach(
       (d) => !results.has(d) && errors.push(`${r.id}: unknown result "${d}"`),
     );
-    if (r.kind !== 'definition' && !r.pillar && !r.bridge && !r.chapter)
-      errors.push(`${r.id}: a result needs a pillar (theorem card), bridge fields (bridge card) or a chapter (blueprint entry)`);
+    if (r.kind !== 'definition' && !r.pillar && !r.bridge && !r.certificate && !r.chapter)
+      errors.push(`${r.id}: a result needs a pillar (theorem card), bridge fields (bridge card), certificate fields or a chapter (blueprint entry)`);
+    if (r.certificate?.theorem && !results.has(r.certificate.theorem)) errors.push(`${r.id}: certificate of unknown theorem "${r.certificate.theorem}"`);
     if (
       r.status === 'proved' &&
       r.kind !== 'definition' &&
@@ -227,6 +228,7 @@ export function pillarMeta(p: Pillar) {
 /** Where a result sits in the atlas, in words: its theorem family, bridge kind or blueprint chapter. */
 export function familyLabel(r: Result): string {
   if (r.bridge) return `Bridge · ${BRIDGE_KINDS.find((k) => k.id === r.bridge!.kind)?.name ?? r.bridge.kind}`;
+  if (r.certificate) return 'Bridge · Certificate';
   if (r.pillar) {
     const name = COVERAGE?.quantities[r.pillar] ?? pillarMeta(r.pillar).name;
     const modality = r.modality ? MODALITIES.find((m) => m.id === r.modality)?.name : undefined;

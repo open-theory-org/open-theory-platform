@@ -310,7 +310,7 @@ function resultDetail(id: string): ResultDetail {
     type: 'result',
     id,
     title: r.title,
-    kind: r.kind,
+    kind: r.certificate ? 'certificate' : r.kind,
     status: displayStatus(r),
     statusWord: statusWord(id),
     mono: r.lean?.decl ?? id,
@@ -338,7 +338,7 @@ function resultDetail(id: string): ResultDetail {
     genBy: rowsOf(genBy),
     literature: r.literature ?? [],
     agent: agentInfo(id),
-    bridge: r.bridge ? bridgeRows(r.bridge) : undefined,
+    bridge: r.bridge ? bridgeRows(r.bridge) : r.certificate ? certificateRows(r.certificate) : undefined,
     edges,
     regions: r.assumptions,
     related: [],
@@ -352,6 +352,16 @@ const BRIDGE_KIND: Record<string, string> = {
   transfer: 'Transfer',
   limit: 'Limit',
 };
+
+/** A certificate's fields in words, for the inspector. */
+function certificateRows(c: NonNullable<Result['certificate']>): { label: string; value: string }[] {
+  const rows = [{ label: 'Certifies', value: c.claim }];
+  if (c.theorem) rows.push({ label: 'From', value: `${getResult(c.theorem)?.title ?? c.theorem} (\`${c.theorem}\`)` });
+  if (c.spec) rows.push({ label: 'Spec claim', value: `\`${c.spec}\`` });
+  rows.push({ label: 'Artifact', value: `\`${c.artifact}\`` });
+  c.assumes?.forEach((a, i) => rows.push({ label: i ? '' : 'Assumes', value: a }));
+  return rows;
+}
 
 /** A bridge card's fields in words, for the inspector. */
 function bridgeRows(b: NonNullable<Result['bridge']>): { label: string; value: string }[] {

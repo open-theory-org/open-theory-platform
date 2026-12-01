@@ -16,7 +16,7 @@ export const PILLARS: { id: Pillar; name: string; question: string; target: stri
   {
     id: 'T3',
     name: 'Training',
-    question: 'What does optimization discover, and how fast?',
+    question: 'What does the optimizer output?',
     target: String.raw`\operatorname{Law}(U_{0:t}\mid S)`,
   },
   {
@@ -44,6 +44,7 @@ export const MODALITIES: { id: Modality; name: string; meaning: string }[] = [
   { id: 'upper', name: 'Upper bounds', meaning: 'The quantity is controlled on the region: a guarantee. Holds on every subregion.' },
   { id: 'lower', name: 'Lower bounds', meaning: 'No method of the class does better on the region: a limit. Holds on every larger family.' },
   { id: 'universal', name: 'Universality', meaning: 'The quantity does not depend on the details of the region. Holds on every subregion.' },
+  { id: 'exact', name: 'Exact', meaning: 'For one algorithm, the quantity is characterized on the region: a two-sided limit or an equality. Holds on every subregion.' },
 ];
 
 /** The five kinds of bridge card (core docs/atlas.md §4), in the order they compose. */

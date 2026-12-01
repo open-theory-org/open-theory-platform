@@ -99,11 +99,13 @@ function anchorPath(anchor: string): string[] | null {
   if (type === 'quantity') return ['theorems', id];
   const r = type === 'result' ? getResult(id) : undefined;
   if (r?.bridge) return ['bridge', bridgeKindId(r.bridge.kind), r.id];
+  if (r?.certificate) return ['bridge', CERTIFICATES, r.id];
   if (r?.pillar) return ['theorems', ...theoremPath(r)];
   return null;
 }
 
 const bridgeKindId = (kind: string) => `bridge.${kind}`;
+const CERTIFICATES = 'bridge.certificate';
 /** Group ids of a theorem card: its pillar, or its quantity then its (quantity, modality) pair. */
 function theoremPath(r: Result): string[] {
   return THEOREM_SCHEME === 'quantity-modality' && r.modality ? [r.pillar!, `${r.pillar}.${r.modality}`, r.id] : [r.pillar!, r.id];
@@ -123,7 +125,10 @@ function placeEntries(): { placed: Map<string, Result[]>; unplaced: Result[] } {
     .filter((r) => r.chapter)
     .forEach((r) => {
       const anchors = r.partOf?.length ? r.partOf : (r.usedBy ?? []);
-      const paths = anchors.map(anchorPath).filter((p): p is string[] => p !== null);
+      // `chapter:` (reached only by something the map does not draw, such as a spec claim): its chapter's part.
+      const paths = anchors.map((a) => (a === 'chapter:' ? [partOf(r.chapter)] : anchorPath(a))).filter((p): p is string[] => p !== null);
+      // Declared by the core as needing no card: its part's Foundations, not "No card yet".
+      if (!paths.length && r.dismissed) paths.push([partOf(r.chapter)]);
       if (!paths.length) return void unplaced.push(r);
       const at = commonPrefix(paths);
       // Shared across parts: the part its chapter belongs to.
@@ -231,7 +236,7 @@ function theoremTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum
     const name = quantityNames[p.id] ?? p.name;
     const inner: TreeDatum[] =
       THEOREM_SCHEME === 'quantity-modality'
-        ? MODALITIES.map((m) => {
+        ? MODALITIES.filter((m) => (COVERAGE?.modalities ?? ['upper', 'lower', 'universal']).includes(m.id)).map((m) => {
             const id = `${p.id}.${m.id}`;
             const ms = rs.filter((r) => r.modality === m.id);
             return {
@@ -259,7 +264,7 @@ function theoremTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum
   return {
     id: 'theorems',
     label: 'Theorem space',
-    sublabel: THEOREM_SCHEME === 'quantity-modality' ? 'What we prove: 4 quantities × 3 modalities' : 'What we prove',
+    sublabel: THEOREM_SCHEME === 'quantity-modality' ? `What we prove: 4 quantities × ${COVERAGE?.modalities.length ?? 3} modalities` : 'What we prove',
     kind: 'group',
     children: [...children, ...partEnd('theorems', placed, nocard)],
   };
@@ -288,9 +293,26 @@ function bridgeTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum 
           children: ks.length ? [...ks.map((r) => cardTile(r, placed)), ...foundations(id, k.name, placed.get(id))] : [empty(id, 'No card yet')],
         };
       }),
+      ...certificateGroup(placed),
       ...partEnd('bridge', placed, nocard),
     ],
   };
+}
+
+/** Certificates: guarantees about one saved network or pool, each obtained from a theorem card. */
+function certificateGroup(placed: Map<string, Result[]>): TreeDatum[] {
+  const cs = allResults().filter((r) => r.certificate);
+  if (!cs.length) return [];
+  return [
+    {
+      id: CERTIFICATES,
+      label: 'Certificates',
+      sublabel: 'A guarantee about one saved artifact, from a theorem',
+      count: cs.length,
+      kind: 'group',
+      children: [...cs.map((r) => cardTile(r, placed)), ...foundations(CERTIFICATES, 'the certificates', placed.get(CERTIFICATES))],
+    },
+  ];
 }
 
 /* ──────────────────── A part's Foundations and its entries with no card ──────────────────── */
