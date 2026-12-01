@@ -1,8 +1,8 @@
 {
  "schema": "opentheory.atlas/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "69cf88ca7c457daa7fff452291910d42a62c279b",
- "committedAt": "2026-12-01T11:37:16Z",
+ "commit": "a6f370813081360b2d234fe549b9288f401a4433",
+ "committedAt": "2026-12-01T12:53:38Z",
  "theoremSpace": "quantity-modality",
  "assumptions": [
   {
@@ -16010,7 +16010,7 @@
    "pillar": "T4",
    "modality": "upper",
    "status": "proved",
-   "summary": "This is what still applies to a real task whose population and task are unknown. Take a fixed model, any probability population and any task kernel. Assume the held-out set consists of IID draws from the law on which the risk is measured, and that the loss takes values in `{0,1}`. Then the exact binomial tail bounds the population risk. This restates `BinomialTail.testSet_bound` and `BinomialTail.clopperPearson` on `Assumptions.Setting`.\n\nThe instance is `examples/certified_accuracy` (scikit-learn 8×8 digits). Its held-out split is a seeded permutation of a fixed corpus, so the IID assumption is a superpopulation assumption. The split does not establish it.",
+   "summary": "This is what still applies to a real task whose population and task are unknown. Take a fixed model, any probability population and any task kernel. Assume the held-out set consists of IID draws from the law on which the risk is measured, and that the loss takes values in `{0,1}`. Then the exact binomial tail bounds the population risk. This restates `BinomialTail.testSet_bound` and `BinomialTail.clopperPearson` on `Assumptions.Setting`.\n\nThe instance is `examples/certified_accuracy` in open-theory-methods (scikit-learn 8×8 digits). Its held-out split is a seeded permutation of a fixed corpus, so the IID assumption is a superpopulation assumption. The split does not establish it.",
    "regionLean": "statement",
    "assumptions": [
     "sampling.independent.iid"
@@ -16063,7 +16063,7 @@
    "pillar": "T4",
    "modality": "upper",
    "status": "proved",
-   "summary": "The end-to-end chain on `𝔽₂^d`. The population is uniform and the architecture is the parity family. Draw `m` query pairs for a BLR tester with threshold `τ`, and `n` IID examples for ERM under the 0-1 loss. Then Pr(the tester accepts **and** not [the setting is in `Near (τ + t)` of the additive maps and the ERM risk is ≤ `τ + t + 2√((d log 2 + log(2/δ))/(2n))`]) is at most `max(exp(-2mt²), δ)`. This is a joint event, not a conditional given acceptance. The adaptive version picks the first accepting threshold on a grid of `K` thresholds and pays `K exp(-2mt²) + δ`.\n\nThe task is a fixed noiseless target and the sampling is IID. The supporting lemmas are the generic `OpenTheory.Bridge.Chain.chain`, the bridge step `Chain.locate_below` and the T4 step `Chain.erm_risk_le_of_near`. They are stated with `Architecture.Realizes` for any finite architecture. Demo: `examples/bridge_chain`.",
+   "summary": "The end-to-end chain on `𝔽₂^d`. The population is uniform and the architecture is the parity family. Draw `m` query pairs for a BLR tester with threshold `τ`, and `n` IID examples for ERM under the 0-1 loss. Then Pr(the tester accepts **and** not [the setting is in `Near (τ + t)` of the additive maps and the ERM risk is ≤ `τ + t + 2√((d log 2 + log(2/δ))/(2n))`]) is at most `max(exp(-2mt²), δ)`. This is a joint event, not a conditional given acceptance. The adaptive version picks the first accepting threshold on a grid of `K` thresholds and pays `K exp(-2mt²) + δ`.\n\nThe task is a fixed noiseless target and the sampling is IID. The supporting lemmas are the generic `OpenTheory.Bridge.Chain.chain`, the bridge step `Chain.locate_below` and the T4 step `Chain.erm_risk_le_of_near`. They are stated with `Architecture.Realizes` for any finite architecture. Demo: `examples/bridge_chain` in open-theory-methods.",
    "regionLean": "statement",
    "assumptions": [
     "population.named.uniform",

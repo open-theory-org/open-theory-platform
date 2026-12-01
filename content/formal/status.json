@@ -1,9 +1,9 @@
 {
  "schema": "opentheory.formal/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "69cf88ca7c457daa7fff452291910d42a62c279b",
+ "commit": "a6f370813081360b2d234fe549b9288f401a4433",
  "toolchain": "leanprover/lean4:v4.34.0",
- "generatedAt": "2026-12-01T11:37:16Z",
+ "generatedAt": "2026-12-01T12:53:38Z",
  "declarations": {
   "analytic-rlct": {
    "decl": "OpenTheory.Singular.exists_isRLCT",
@@ -1302,7 +1302,9 @@
   "lem-binomial_mlp_certificate": {
    "decl": "OpenTheory.BinomialMLPDigits.tailNumerator_le",
    "status": "verified",
-   "axioms": []
+   "axioms": [],
+   "file": "formal/certificates/CertifiedDigits/BinomialMLPDigits.lean",
+   "line": 26
   },
   "lem-kronecker_dot": {
    "decl": "OpenTheory.Kronecker.ofDigits_conv",
