@@ -48,6 +48,7 @@ const SOURCE_NAMES = {
   'torch-op': 'TorchLean operators',
   'torch-activation': 'TorchLean activations',
   'torch-optimizer': 'TorchLean updates',
+  'torch-layer': 'TorchLean layers',
 };
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
