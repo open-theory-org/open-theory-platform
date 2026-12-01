@@ -1,8 +1,8 @@
 {
  "schema": "opentheory.atlas/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "a55530bcacf297232ed30930ebec5bacda483133",
- "committedAt": "2026-12-01T16:15:29Z",
+ "commit": "ea74068ebc4aef04dcbc3fe3410bc9882020fc6b",
+ "committedAt": "2026-12-01T19:03:22Z",
  "theoremSpace": "quantity-modality",
  "assumptions": [
   {
@@ -435,6 +435,12 @@
         "OpenTheory.Assumptions.Task.Analytic"
        ],
        "status": "defined"
+      },
+      {
+       "key": "barron",
+       "name": "Barron class",
+       "summary": "The Fourier transform `F` of the target has a finite first moment, `∫ ‖ω‖ |F ω| dω < ∞` (Barron's constant): the class that two-layer networks approximate at a rate free of the dimension.",
+       "status": "planned"
       },
       {
        "key": "holder",
@@ -13877,6 +13883,18 @@
        "status": "defined"
       },
       {
+       "key": "finite-vc",
+       "name": "Finite VC dimension",
+       "summary": "The classifiers `x ↦ sign (f_θ x)` form a class of VC dimension at most `d`. Finite and threshold-network classes are instances.",
+       "status": "planned"
+      },
+      {
+       "key": "param-dim-le",
+       "name": "Parameter dimension at most D",
+       "summary": "`Θ = ℝ^d` with `d ≤ D`, a constant that does not grow with the sample size or the number of training steps.",
+       "status": "planned"
+      },
+      {
        "key": "realizes",
        "name": "Realizable",
        "summary": "Some parameter computes the target exactly.",
@@ -13884,6 +13902,12 @@
         "OpenTheory.Assumptions.Architecture.Realizes"
        ],
        "status": "defined"
+      },
+      {
+       "key": "norm-bounded",
+       "name": "Weights bounded in norm",
+       "summary": "The parameters range over a norm ball: each weight matrix has a norm (Frobenius, spectral, `(2,1)` or `(1,∞)`) at most a given bound, the setting of norm-based generalization bounds.",
+       "status": "planned"
       },
       {
        "key": "width-le",
@@ -14046,6 +14070,12 @@
         "OpenTheory.Grammar.Zoo.cnn_spec_eq"
        ],
        "status": "defined"
+      },
+      {
+       "key": "deep-linear",
+       "name": "Deep linear network",
+       "summary": "`f_θ x = W_L ⋯ W_1 x`: a product of weight matrices with no activation. The function is linear in `x`, but the parameterization is not, so the training landscape differs from `linear`.",
+       "status": "planned"
       },
       {
        "key": "s4",
@@ -14469,6 +14499,12 @@
      "name": "Regularity",
      "children": [
       {
+       "key": "convex-in-params",
+       "name": "Convex in the parameters",
+       "summary": "For every input `x`, `θ ↦ f_θ x` is convex. With the identity loss (or a convex nondecreasing one) this is stochastic convex optimization: the risk is convex in `θ`. A linear predictor is the main instance.",
+       "status": "planned"
+      },
+      {
        "key": "input-lipschitz",
        "name": "Lipschitz in the input",
        "summary": "Each network is Lipschitz in its input.",
@@ -14512,6 +14548,18 @@
         "OpenTheory.Assumptions.Architecture.PositivelyHomogeneous"
        ],
        "status": "defined"
+      },
+      {
+       "key": "smooth-in-params",
+       "name": "Smooth in the parameters",
+       "summary": "For every input `x`, `θ ↦ f_θ x` is differentiable with a `β`-Lipschitz gradient.",
+       "status": "planned"
+      },
+      {
+       "key": "strongly-convex-in-params",
+       "name": "Strongly convex in the parameters",
+       "summary": "For every input `x`, `θ ↦ f_θ x` is `λ`-strongly convex, so the risk is (with the identity loss) a `λ`-strongly convex function of `θ`.",
+       "status": "planned"
       }
      ]
     },
@@ -16082,6 +16130,33 @@
    "registered": "2026-11"
   },
   {
+   "id": "deep-linear-gd-exponential-time",
+   "title": "T3 lower bound: gradient descent on deep linear networks can take exponential time",
+   "kind": "theorem",
+   "pillar": "T3",
+   "modality": "lower",
+   "status": "proved",
+   "summary": "Shamir (COLT 2019) studies gradient descent on objectives `f(w₁ w₂ ⋯ w_k)` of a product of scalar weights, the training objective of a depth-`k` linear network of width one. Under a standard random initialization and mild assumptions on `f`, the number of iterations gradient descent needs to converge grows exponentially with the depth `k`; `exp(Õ(k))` iterations also suffice. Experiments in the paper suggest the same when each weight is a matrix.",
+   "regionLean": "informal",
+   "assumptions": [
+    "algorithm.dynamics.gradient-descent",
+    "algorithm.initialization.init-law",
+    "architecture.family.deep-linear",
+    "architecture.capacity.width-le",
+    "objective.form.squared"
+   ],
+   "literature": [
+    {
+     "authors": "Shamir",
+     "year": 2019,
+     "title": "Exponential Convergence Time of Gradient Descent for One-Dimensional Deep Linear Neural Networks",
+     "venue": "Proceedings of the Thirty-Second Conference on Learning Theory",
+     "role": "proof"
+    }
+   ],
+   "registered": "2026-12"
+  },
+  {
    "id": "demo-heldout-certificate",
    "title": "T4 with no structure: the held-out certificate on a setting",
    "kind": "theorem",
@@ -16160,6 +16235,41 @@
    "registered": "2026-11"
   },
   {
+   "id": "depth-separation-beyond-three",
+   "title": "T2 lower bound (open): depth separation beyond depth three",
+   "kind": "theorem",
+   "pillar": "T2",
+   "modality": "lower",
+   "status": "conjectured",
+   "summary": "Depth separations are known between two hidden layers and one (Eldan and Shamir) and between depth `O(L²)` and depth `L` (Telgarsky 2015, 2016; the notes' Theorem 5.1). Telgarsky's notes record that \"other variants of this problem are open\", with evidence that separating constant depths is hard: Vardi and Shamir (2020) show that a separation between ReLU networks of constant depth `k ≥ 4` and a larger constant depth would separate threshold circuits of depth `k − 2` from a larger constant depth, a long-standing open problem in circuit complexity with a natural-proofs barrier.\n\n**Open:** for some constants `k′ > k ≥ 3`, a family of functions on `[0, 1]^d`, with values and Lipschitz constants polynomial in `d`, that ReLU networks of depth `k′` and size `poly(d)` approximate within `ε` in `L²` of the uniform law, while every ReLU network of depth `k` and size `poly(d)` has error at least `ε`.",
+   "regionLean": "informal",
+   "assumptions": [
+    "task.regularity.lipschitz",
+    "population.named.continuous-uniform",
+    "architecture.family.deep-mlp",
+    "architecture.generated.torch-activation.torch-activation-torch-lean.gen-torch-activation-activation-relu",
+    "architecture.capacity.depth-le",
+    "architecture.capacity.width-le"
+   ],
+   "literature": [
+    {
+     "authors": "Telgarsky",
+     "year": 2021,
+     "title": "Deep Learning Theory Lecture Notes",
+     "url": "https://mjt.cs.illinois.edu/dlt/",
+     "role": "background"
+    },
+    {
+     "authors": "Vardi and Shamir",
+     "year": 2020,
+     "title": "Neural Networks with Small Weights and Depth-Separation Barriers",
+     "venue": "Advances in Neural Information Processing Systems",
+     "role": "background"
+    }
+   ],
+   "registered": "2026-12"
+  },
+  {
    "id": "excess-risk-split",
    "title": "Excess risk ≤ approximation + optimization + generalization",
    "kind": "theorem",
@@ -16212,6 +16322,31 @@
     "decl": "OpenTheory.Regions.uniformDeviation_le"
    },
    "registered": "2026-11"
+  },
+  {
+   "id": "finite-class-minimax-lower",
+   "title": "T4 lower bound: the sample complexity of finite classes",
+   "kind": "theorem",
+   "pillar": "T4",
+   "modality": "lower",
+   "status": "proved",
+   "summary": "The quantitative fundamental theorem of statistical learning (Shalev-Shwartz and Ben-David 2014, Theorem 6.8) bounds the sample complexity of a class of VC dimension `d` from below: in the agnostic case every learner needs at least `C (d + log(1/δ)) / ε²` IID examples to reach excess zero-one risk `ε` with probability `1 − δ` for every law, and `C (d + log(1/δ)) / ε` in the realizable case. The class of all labelings of `⌊log₂ N⌋` points is a finite class of `N` classifiers with `d = ⌊log₂ N⌋`, so finite classes need `Ω(log N / ε²)` examples: the `√(log N / n)` deviation of the finite-class upper bounds cannot be improved in general.",
+   "regionLean": "informal",
+   "assumptions": [
+    "sampling.independent.iid",
+    "objective.form.zero-one",
+    "architecture.capacity.finite-class"
+   ],
+   "literature": [
+    {
+     "authors": "Shalev-Shwartz and Ben-David",
+     "year": 2014,
+     "title": "Understanding Machine Learning: From Theory to Algorithms",
+     "venue": "Cambridge University Press",
+     "role": "proof"
+    }
+   ],
+   "registered": "2026-12"
   },
   {
    "id": "fixed-design-ridge",
@@ -16342,6 +16477,66 @@
     "decl": "OpenTheory.risk_exponential_approach"
    },
    "registered": "2026-11"
+  },
+  {
+   "id": "sgd-last-iterate-constant-dimension",
+   "title": "T3 upper bound (open): the last iterate of SGD in constant dimension",
+   "kind": "theorem",
+   "pillar": "T3",
+   "modality": "upper",
+   "status": "conjectured",
+   "summary": "Stochastic gradient descent on a convex, Lipschitz objective: the expected suboptimality of the *last* iterate after `T` steps is known to be `O(log T / √T)` in any dimension, and the `log T` factor is necessary when the dimension grows with `T`. Koren and Segal (COLT 2020) point out that the gap between this and the `Ω(1/√T)` lower bound is open when the dimension `d` is a constant independent of `T`, even for `d = 1`, give evidence that the rate is `Θ(1/√T)` in one dimension, and conjecture the same in every constant dimension. Liu and Lu (2021) prove `Ω(log d / √T)` lower bounds for `d ≤ T`, consistent with the conjecture, and add evidence for `d = 1`.\n\n**Open:** the last iterate of SGD reaches expected suboptimality `O(1/√T)` on convex Lipschitz objectives over `ℝ^d` with `d` constant.",
+   "regionLean": "informal",
+   "assumptions": [
+    "algorithm.dynamics.sgd",
+    "architecture.regularity.convex-in-params",
+    "architecture.regularity.lipschitz-in-params",
+    "architecture.capacity.param-dim-le"
+   ],
+   "literature": [
+    {
+     "authors": "Koren and Segal",
+     "year": 2020,
+     "title": "Open Problem: Tight Convergence of SGD in Constant Dimension",
+     "venue": "Proceedings of Thirty Third Conference on Learning Theory",
+     "role": "background"
+    },
+    {
+     "authors": "Liu and Lu",
+     "year": 2021,
+     "title": "The Convergence Rate of SGD's Final Iterate: Analysis on Dimension Dependence",
+     "role": "background"
+    }
+   ],
+   "registered": "2026-12"
+  },
+  {
+   "id": "sgd-leap-complexity",
+   "title": "T4 upper bound (open): the leap-complexity conjecture for SGD",
+   "kind": "theorem",
+   "pillar": "T4",
+   "modality": "upper",
+   "status": "conjectured",
+   "summary": "Abbe, Boix-Adserà and Misiakiewicz (COLT 2023) define the *leap* of a target with low-dimensional support, a measure of how hierarchical it is, and conjecture that for `d`-dimensional uniform Boolean or isotropic Gaussian inputs, SGD on fully connected networks learns such a target in time `Θ̃(d^max(Leap(f), 2))`, the complexity of correlational statistical-query algorithms. They prove a version of the conjecture for a class of functions on Gaussian inputs with two-layer networks, under additional technical assumptions on how SGD is run, with a saddle-to-saddle dynamic that learns the support coordinate by coordinate.\n\n**Open:** the upper bound in general: online SGD on a two-layer network learns every target with low-dimensional support on isotropic Gaussian (or uniform Boolean) inputs to small excess risk in time `Õ(d^max(Leap(f), 2))`, without the extra assumptions on the run.",
+   "regionLean": "informal",
+   "assumptions": [
+    "sampling.independent.iid",
+    "population.named.std-gaussian",
+    "task.dependence.multi-index",
+    "architecture.family.two-layer",
+    "algorithm.dynamics.sgd",
+    "objective.form.squared"
+   ],
+   "literature": [
+    {
+     "authors": "Abbe et al.",
+     "year": 2023,
+     "title": "SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics",
+     "venue": "Proceedings of Thirty Sixth Conference on Learning Theory",
+     "role": "background"
+    }
+   ],
+   "registered": "2026-12"
   },
   {
    "id": "t1-iid-identifies",
@@ -16519,6 +16714,71 @@
     "decl": "OpenTheory.TrainedRidge.trained_ridge_tail"
    },
    "registered": "2026-11"
+  },
+  {
+   "id": "universal-approximation",
+   "title": "T2 upper bound: universal approximation by two-layer networks",
+   "kind": "theorem",
+   "pillar": "T2",
+   "modality": "upper",
+   "status": "proved",
+   "summary": "Cybenko (1989): with a continuous sigmoidal activation `σ`, finite sums `Σ aⱼ σ(wⱼ · x + bⱼ)` are dense in the continuous functions on the unit cube, for the uniform norm. So for every continuous target on a compact domain and every `ε > 0`, some width makes the uniform error, and hence the approximation error under any loss continuous in the prediction, at most `ε`. The theorem gives no width: rates need more structure on the target (Barron's class, smoothness). Hornik, Stinchcombe and White (1989) prove it for arbitrary squashing activations (Telgarsky's notes, Theorem 2.3).",
+   "regionLean": "informal",
+   "assumptions": [
+    "task.morphism.continuous",
+    "architecture.family.two-layer",
+    "architecture.generated.torch-activation.torch-activation-torch-lean.gen-torch-activation-activation-sigmoid",
+    "population.property.bounded-support"
+   ],
+   "literature": [
+    {
+     "authors": "Cybenko",
+     "year": 1989,
+     "title": "Approximation by superpositions of a sigmoidal function",
+     "venue": "Mathematics of Control, Signals and Systems",
+     "role": "proof"
+    },
+    {
+     "authors": "Telgarsky",
+     "year": 2021,
+     "title": "Deep Learning Theory Lecture Notes",
+     "url": "https://mjt.cs.illinois.edu/dlt/",
+     "role": "background"
+    }
+   ],
+   "registered": "2026-12"
+  },
+  {
+   "id": "vc-piecewise-polynomial-depth",
+   "title": "T4 upper bound (open): the depth dependence of the VC dimension, piecewise-polynomial activations",
+   "kind": "theorem",
+   "pillar": "T4",
+   "modality": "upper",
+   "status": "conjectured",
+   "summary": "For networks with `W` parameters and `L` layers, the VC dimension depends on depth according to the activation: not at all for piecewise-constant, linearly for piecewise-linear (`Θ(W L log W)` up to the log factor, Bartlett, Harvey, Liaw and Mehrabian 2019), and \"no more than quadratic\" for piecewise-polynomial activations of degree at least 2, whose best upper bound grows with `L²` while the best lower bound grows with `L`. Telgarsky's notes (Remark 17.9): \"it's not known where the looseness is\". Through the VC theorem the upper bound is the generalization bound of empirical risk minimization over these networks.\n\n**Open:** whether the VC dimension of depth-`L` networks with piecewise-polynomial activations is `O(W L log W)`, which would give the generalization gap `O(√(W L log W · log n / n))`, or grows with `L²`.",
+   "regionLean": "informal",
+   "assumptions": [
+    "sampling.independent.iid",
+    "objective.form.zero-one",
+    "architecture.family.deep-mlp"
+   ],
+   "literature": [
+    {
+     "authors": "Telgarsky",
+     "year": 2021,
+     "title": "Deep Learning Theory Lecture Notes",
+     "url": "https://mjt.cs.illinois.edu/dlt/",
+     "role": "background"
+    },
+    {
+     "authors": "Bartlett et al.",
+     "year": 2019,
+     "title": "Nearly-tight VC-dimension and Pseudodimension Bounds for Piecewise Linear Neural Networks",
+     "venue": "Journal of Machine Learning Research",
+     "role": "background"
+    }
+   ],
+   "registered": "2026-12"
   },
   {
    "id": "zero-sample-obstruction",
@@ -16966,6 +17226,9 @@
     "assumption:architecture.capacity.countable-class",
     "assumption:architecture.capacity.depth-le",
     "assumption:architecture.capacity.finite-class",
+    "assumption:architecture.capacity.finite-vc",
+    "assumption:architecture.capacity.norm-bounded",
+    "assumption:architecture.capacity.param-dim-le",
     "assumption:architecture.capacity.realizes",
     "assumption:architecture.capacity.width-le",
     "assumption:architecture.decoding.autoregressive",
@@ -16979,6 +17242,7 @@
     "assumption:architecture.decoding.top-p",
     "assumption:architecture.family.autoencoder",
     "assumption:architecture.family.cnn",
+    "assumption:architecture.family.deep-linear",
     "assumption:architecture.family.deep-mlp",
     "assumption:architecture.family.gated-mlp",
     "assumption:architecture.family.gcn",
@@ -17015,10 +17279,13 @@
     "assumption:architecture.grammar.architecture-exactly-pack",
     "assumption:architecture.grammar.architecture-is",
     "assumption:architecture.grammar.architecture-is-pack",
+    "assumption:architecture.regularity.convex-in-params",
     "assumption:architecture.regularity.input-lipschitz",
     "assumption:architecture.regularity.lipschitz-in-params",
     "assumption:architecture.regularity.piecewise-affine",
     "assumption:architecture.regularity.positively-homogeneous",
+    "assumption:architecture.regularity.smooth-in-params",
+    "assumption:architecture.regularity.strongly-convex-in-params",
     "assumption:architecture.symmetry.equivariant-model",
     "assumption:architecture.symmetry.model-is-hom",
     "assumption:architecture.symmetry.model-respects",
@@ -17194,6 +17461,7 @@
     "assumption:task.noise.no-signal",
     "assumption:task.noise.symmetric-label-noise",
     "assumption:task.regularity.analytic",
+    "assumption:task.regularity.barron",
     "assumption:task.regularity.holder",
     "assumption:task.regularity.isometric",
     "assumption:task.regularity.lipschitz",
@@ -17259,6 +17527,9 @@
     "assumption:architecture.capacity.countable-class",
     "assumption:architecture.capacity.depth-le",
     "assumption:architecture.capacity.finite-class",
+    "assumption:architecture.capacity.finite-vc",
+    "assumption:architecture.capacity.norm-bounded",
+    "assumption:architecture.capacity.param-dim-le",
     "assumption:architecture.capacity.realizes",
     "assumption:architecture.capacity.width-le",
     "assumption:architecture.decoding.autoregressive",
@@ -17272,6 +17543,7 @@
     "assumption:architecture.decoding.top-p",
     "assumption:architecture.family.autoencoder",
     "assumption:architecture.family.cnn",
+    "assumption:architecture.family.deep-linear",
     "assumption:architecture.family.deep-mlp",
     "assumption:architecture.family.gated-mlp",
     "assumption:architecture.family.gcn",
@@ -17308,10 +17580,13 @@
     "assumption:architecture.grammar.architecture-exactly-pack",
     "assumption:architecture.grammar.architecture-is",
     "assumption:architecture.grammar.architecture-is-pack",
+    "assumption:architecture.regularity.convex-in-params",
     "assumption:architecture.regularity.input-lipschitz",
     "assumption:architecture.regularity.lipschitz-in-params",
     "assumption:architecture.regularity.piecewise-affine",
     "assumption:architecture.regularity.positively-homogeneous",
+    "assumption:architecture.regularity.smooth-in-params",
+    "assumption:architecture.regularity.strongly-convex-in-params",
     "assumption:architecture.symmetry.equivariant-model",
     "assumption:architecture.symmetry.model-is-hom",
     "assumption:architecture.symmetry.model-respects",
@@ -17487,6 +17762,7 @@
     "assumption:task.noise.no-signal",
     "assumption:task.noise.symmetric-label-noise",
     "assumption:task.regularity.analytic",
+    "assumption:task.regularity.barron",
     "assumption:task.regularity.holder",
     "assumption:task.regularity.isometric",
     "assumption:task.regularity.lipschitz",
@@ -21312,24 +21588,32 @@
    "universal"
   ],
   "summary": {
-   "primitives": 163,
+   "primitives": 171,
    "generated_primitives": 1454,
    "instances": 4,
-   "theorems": 20,
+   "theorems": 27,
    "bridge_cards": 13,
    "cells": {
     "covered": 6,
     "covered-informal": 2,
-    "touched": 48,
-    "open": 1900
+    "touched": 66,
+    "open": 1978
    },
-   "pairs_with_a_theorem": 6,
-   "world_primitives": 89,
+   "pairs_with_a_theorem": 8,
+   "open_theorems": 4,
+   "world_primitives": 90,
    "bridge_known": {
     "samples": 4,
     "queries": 7
    },
-   "unreached_blueprint_entries": 102
+   "unreached_blueprint_entries": 102,
+   "unreached_blueprint_dismissed": 0,
+   "gaps": {
+    "total": 53,
+    "addressed": 0,
+    "dismissed": 0,
+    "untriaged": 53
+   }
   },
   "cells": {
    "architecture.feature.activations-are": {
@@ -21833,6 +22117,44 @@
      "state": "open"
     }
    },
+   "task.regularity.barron": {
+    "T1.upper": {
+     "state": "open"
+    },
+    "T1.lower": {
+     "state": "open"
+    },
+    "T1.universal": {
+     "state": "open"
+    },
+    "T2.upper": {
+     "state": "open"
+    },
+    "T2.lower": {
+     "state": "open"
+    },
+    "T2.universal": {
+     "state": "open"
+    },
+    "T3.upper": {
+     "state": "open"
+    },
+    "T3.lower": {
+     "state": "open"
+    },
+    "T3.universal": {
+     "state": "open"
+    },
+    "T4.upper": {
+     "state": "open"
+    },
+    "T4.lower": {
+     "state": "open"
+    },
+    "T4.universal": {
+     "state": "open"
+    }
+   },
    "algorithm.dynamics.bayes-posterior": {
     "T1.upper": {
      "state": "open"
@@ -22075,7 +22397,10 @@
      "state": "open"
     },
     "T2.upper": {
-     "state": "open"
+     "state": "touched",
+     "touching": [
+      "universal-approximation"
+     ]
     },
     "T2.lower": {
      "state": "open"
@@ -22146,6 +22471,7 @@
     "T4.lower": {
      "state": "covered",
      "covering": [
+      "finite-class-minimax-lower",
       "t5-no-extrapolation"
      ]
     },
@@ -22469,7 +22795,10 @@
      ]
     },
     "T4.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "finite-class-minimax-lower"
+     ]
     },
     "T4.universal": {
      "state": "touched",
@@ -22489,7 +22818,10 @@
      "state": "open"
     },
     "T2.upper": {
-     "state": "open"
+     "state": "touched",
+     "touching": [
+      "universal-approximation"
+     ]
     },
     "T2.lower": {
      "state": "open"
@@ -22592,6 +22924,44 @@
      "state": "open"
     }
    },
+   "architecture.regularity.convex-in-params": {
+    "T1.upper": {
+     "state": "open"
+    },
+    "T1.lower": {
+     "state": "open"
+    },
+    "T1.universal": {
+     "state": "open"
+    },
+    "T2.upper": {
+     "state": "open"
+    },
+    "T2.lower": {
+     "state": "open"
+    },
+    "T2.universal": {
+     "state": "open"
+    },
+    "T3.upper": {
+     "state": "open"
+    },
+    "T3.lower": {
+     "state": "open"
+    },
+    "T3.universal": {
+     "state": "open"
+    },
+    "T4.upper": {
+     "state": "open"
+    },
+    "T4.lower": {
+     "state": "open"
+    },
+    "T4.universal": {
+     "state": "open"
+    }
+   },
    "architecture.capacity.countable-class": {
     "T1.upper": {
      "state": "open"
@@ -22629,7 +22999,10 @@
      ]
     },
     "T4.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "finite-class-minimax-lower"
+     ]
     },
     "T4.universal": {
      "state": "open"
@@ -22697,6 +23070,47 @@
     },
     "T3.lower": {
      "state": "open"
+    },
+    "T3.universal": {
+     "state": "open"
+    },
+    "T4.upper": {
+     "state": "open"
+    },
+    "T4.lower": {
+     "state": "open"
+    },
+    "T4.universal": {
+     "state": "open"
+    }
+   },
+   "architecture.family.deep-linear": {
+    "T1.upper": {
+     "state": "open"
+    },
+    "T1.lower": {
+     "state": "open"
+    },
+    "T1.universal": {
+     "state": "open"
+    },
+    "T2.upper": {
+     "state": "open"
+    },
+    "T2.lower": {
+     "state": "open"
+    },
+    "T2.universal": {
+     "state": "open"
+    },
+    "T3.upper": {
+     "state": "open"
+    },
+    "T3.lower": {
+     "state": "touched",
+     "covering": [
+      "deep-linear-gd-exponential-time"
+     ]
     },
     "T3.universal": {
      "state": "open"
@@ -22896,7 +23310,10 @@
      ]
     },
     "T3.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "deep-linear-gd-exponential-time"
+     ]
     },
     "T3.universal": {
      "state": "open"
@@ -23227,7 +23644,10 @@
      ]
     },
     "T4.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "finite-class-minimax-lower"
+     ]
     },
     "T4.universal": {
      "state": "touched",
@@ -23348,7 +23768,10 @@
      ]
     },
     "T4.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "finite-class-minimax-lower"
+     ]
     },
     "T4.universal": {
      "state": "open"
@@ -23429,6 +23852,44 @@
       "demo-modular-addition-chain",
       "demo-sparse-parity-chain"
      ]
+    },
+    "T4.lower": {
+     "state": "open"
+    },
+    "T4.universal": {
+     "state": "open"
+    }
+   },
+   "architecture.capacity.finite-vc": {
+    "T1.upper": {
+     "state": "open"
+    },
+    "T1.lower": {
+     "state": "open"
+    },
+    "T1.universal": {
+     "state": "open"
+    },
+    "T2.upper": {
+     "state": "open"
+    },
+    "T2.lower": {
+     "state": "open"
+    },
+    "T2.universal": {
+     "state": "open"
+    },
+    "T3.upper": {
+     "state": "open"
+    },
+    "T3.lower": {
+     "state": "open"
+    },
+    "T3.universal": {
+     "state": "open"
+    },
+    "T4.upper": {
+     "state": "open"
     },
     "T4.lower": {
      "state": "open"
@@ -23808,7 +24269,10 @@
      ]
     },
     "T3.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "deep-linear-gd-exponential-time"
+     ]
     },
     "T3.universal": {
      "state": "open"
@@ -24335,7 +24799,10 @@
      ]
     },
     "T4.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "finite-class-minimax-lower"
+     ]
     },
     "T4.universal": {
      "state": "touched",
@@ -24467,7 +24934,10 @@
      ]
     },
     "T4.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "finite-class-minimax-lower"
+     ]
     },
     "T4.universal": {
      "state": "touched",
@@ -24499,7 +24969,10 @@
      "state": "open"
     },
     "T3.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "deep-linear-gd-exponential-time"
+     ]
     },
     "T3.universal": {
      "state": "open"
@@ -25249,7 +25722,10 @@
      ]
     },
     "T4.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "finite-class-minimax-lower"
+     ]
     },
     "T4.universal": {
      "state": "touched",
@@ -25741,7 +26217,10 @@
      ]
     },
     "T3.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "deep-linear-gd-exponential-time"
+     ]
     },
     "T3.universal": {
      "state": "open"
@@ -25761,6 +26240,7 @@
     "T4.lower": {
      "state": "covered",
      "covering": [
+      "finite-class-minimax-lower",
       "t5-no-extrapolation"
      ]
     },
@@ -25769,6 +26249,44 @@
      "touching": [
       "t6-heldout-law"
      ]
+    }
+   },
+   "architecture.capacity.norm-bounded": {
+    "T1.upper": {
+     "state": "open"
+    },
+    "T1.lower": {
+     "state": "open"
+    },
+    "T1.universal": {
+     "state": "open"
+    },
+    "T2.upper": {
+     "state": "open"
+    },
+    "T2.lower": {
+     "state": "open"
+    },
+    "T2.universal": {
+     "state": "open"
+    },
+    "T3.upper": {
+     "state": "open"
+    },
+    "T3.lower": {
+     "state": "open"
+    },
+    "T3.universal": {
+     "state": "open"
+    },
+    "T4.upper": {
+     "state": "open"
+    },
+    "T4.lower": {
+     "state": "open"
+    },
+    "T4.universal": {
+     "state": "open"
     }
    },
    "algorithm.parameterization.ntk": {
@@ -25848,6 +26366,44 @@
     }
    },
    "task.morphism.order-hom": {
+    "T1.upper": {
+     "state": "open"
+    },
+    "T1.lower": {
+     "state": "open"
+    },
+    "T1.universal": {
+     "state": "open"
+    },
+    "T2.upper": {
+     "state": "open"
+    },
+    "T2.lower": {
+     "state": "open"
+    },
+    "T2.universal": {
+     "state": "open"
+    },
+    "T3.upper": {
+     "state": "open"
+    },
+    "T3.lower": {
+     "state": "open"
+    },
+    "T3.universal": {
+     "state": "open"
+    },
+    "T4.upper": {
+     "state": "open"
+    },
+    "T4.lower": {
+     "state": "open"
+    },
+    "T4.universal": {
+     "state": "open"
+    }
+   },
+   "architecture.capacity.param-dim-le": {
     "T1.upper": {
      "state": "open"
     },
@@ -26811,6 +27367,44 @@
      "state": "open"
     }
    },
+   "architecture.regularity.smooth-in-params": {
+    "T1.upper": {
+     "state": "open"
+    },
+    "T1.lower": {
+     "state": "open"
+    },
+    "T1.universal": {
+     "state": "open"
+    },
+    "T2.upper": {
+     "state": "open"
+    },
+    "T2.lower": {
+     "state": "open"
+    },
+    "T2.universal": {
+     "state": "open"
+    },
+    "T3.upper": {
+     "state": "open"
+    },
+    "T3.lower": {
+     "state": "open"
+    },
+    "T3.universal": {
+     "state": "open"
+    },
+    "T4.upper": {
+     "state": "open"
+    },
+    "T4.lower": {
+     "state": "open"
+    },
+    "T4.universal": {
+     "state": "open"
+    }
+   },
    "task.generator.sparse": {
     "T1.upper": {
      "state": "open"
@@ -26917,7 +27511,10 @@
      ]
     },
     "T3.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "deep-linear-gd-exponential-time"
+     ]
     },
     "T3.universal": {
      "state": "open"
@@ -26983,7 +27580,10 @@
      ]
     },
     "T4.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "finite-class-minimax-lower"
+     ]
     },
     "T4.universal": {
      "state": "touched",
@@ -27031,6 +27631,44 @@
     }
    },
    "sampling.independent.stratified": {
+    "T1.upper": {
+     "state": "open"
+    },
+    "T1.lower": {
+     "state": "open"
+    },
+    "T1.universal": {
+     "state": "open"
+    },
+    "T2.upper": {
+     "state": "open"
+    },
+    "T2.lower": {
+     "state": "open"
+    },
+    "T2.universal": {
+     "state": "open"
+    },
+    "T3.upper": {
+     "state": "open"
+    },
+    "T3.lower": {
+     "state": "open"
+    },
+    "T3.universal": {
+     "state": "open"
+    },
+    "T4.upper": {
+     "state": "open"
+    },
+    "T4.lower": {
+     "state": "open"
+    },
+    "T4.universal": {
+     "state": "open"
+    }
+   },
+   "architecture.regularity.strongly-convex-in-params": {
     "T1.upper": {
      "state": "open"
     },
@@ -27383,7 +28021,10 @@
      "state": "open"
     },
     "T2.upper": {
-     "state": "open"
+     "state": "touched",
+     "touching": [
+      "universal-approximation"
+     ]
     },
     "T2.lower": {
      "state": "covered-informal",
@@ -27637,7 +28278,10 @@
      "state": "open"
     },
     "T3.lower": {
-     "state": "open"
+     "state": "touched",
+     "covering": [
+      "deep-linear-gd-exponential-time"
+     ]
     },
     "T3.universal": {
      "state": "open"
@@ -27767,6 +28411,7 @@
     "T4.lower": {
      "state": "covered",
      "covering": [
+      "finite-class-minimax-lower",
       "t5-no-extrapolation"
      ]
     },
@@ -27818,6 +28463,18 @@
     }
    },
    "task.regularity.analytic": {
+    "samples": {
+     "status": "open",
+     "testable": [],
+     "untestable": []
+    },
+    "queries": {
+     "status": "open",
+     "testable": [],
+     "untestable": []
+    }
+   },
+   "task.regularity.barron": {
     "samples": {
      "status": "open",
      "testable": [],
@@ -28942,7 +29599,9 @@
    {
     "instance": "task.instances.mnist",
     "pair": "T4.lower",
-    "theorems": []
+    "theorems": [
+     "finite-class-minimax-lower"
+    ]
    },
    {
     "instance": "task.instances.mnist",
@@ -29178,9 +29837,7 @@
    "emptyPairs": [
     "T1.lower",
     "T1.universal",
-    "T2.upper",
     "T2.universal",
-    "T3.lower",
     "T3.universal"
    ],
    "instancePairs": [
@@ -29218,10 +29875,6 @@
     },
     {
      "instance": "task.instances.mnist",
-     "pair": "T4.lower"
-    },
-    {
-     "instance": "task.instances.mnist",
      "pair": "T4.universal"
     },
     {
@@ -29329,7 +29982,33 @@
      "pair": "T4.lower"
     }
    ],
-   "matchedBounds": [],
+   "matchedBounds": [
+    {
+     "quantity": "T4",
+     "upper": "binomial-test-set",
+     "lower": "finite-class-minimax-lower"
+    },
+    {
+     "quantity": "T4",
+     "upper": "catoni-pac-bayes",
+     "lower": "finite-class-minimax-lower"
+    },
+    {
+     "quantity": "T4",
+     "upper": "demo-heldout-certificate",
+     "lower": "finite-class-minimax-lower"
+    },
+    {
+     "quantity": "T4",
+     "upper": "finite-class-deviation",
+     "lower": "finite-class-minimax-lower"
+    },
+    {
+     "quantity": "T4",
+     "upper": "occam-binomial",
+     "lower": "finite-class-minimax-lower"
+    }
+   ],
    "unmatchedUpper": [
     {
      "quantity": "T1",
@@ -29338,6 +30017,10 @@
     {
      "quantity": "T1",
      "theorem": "t1-uniform-identifies-task"
+    },
+    {
+     "quantity": "T2",
+     "theorem": "universal-approximation"
     },
     {
      "quantity": "T3",
@@ -29357,18 +30040,6 @@
     },
     {
      "quantity": "T4",
-     "theorem": "binomial-test-set"
-    },
-    {
-     "quantity": "T4",
-     "theorem": "catoni-pac-bayes"
-    },
-    {
-     "quantity": "T4",
-     "theorem": "demo-heldout-certificate"
-    },
-    {
-     "quantity": "T4",
      "theorem": "demo-modular-addition-chain"
     },
     {
@@ -29377,15 +30048,7 @@
     },
     {
      "quantity": "T4",
-     "theorem": "finite-class-deviation"
-    },
-    {
-     "quantity": "T4",
      "theorem": "fixed-design-ridge"
-    },
-    {
-     "quantity": "T4",
-     "theorem": "occam-binomial"
     },
     {
      "quantity": "T4",
@@ -29398,11 +30061,51 @@
      "theorem": "zero-sample-obstruction"
     },
     {
+     "quantity": "T3",
+     "theorem": "deep-linear-gd-exponential-time"
+    },
+    {
      "quantity": "T4",
      "theorem": "t5-no-extrapolation"
     }
    ],
-   "openCards": []
+   "openCards": [
+    {
+     "id": "deep-linear-gd-exponential-time",
+     "part": "theorem",
+     "status": "published"
+    },
+    {
+     "id": "depth-separation-beyond-three",
+     "part": "theorem",
+     "status": "open"
+    },
+    {
+     "id": "finite-class-minimax-lower",
+     "part": "theorem",
+     "status": "published"
+    },
+    {
+     "id": "sgd-last-iterate-constant-dimension",
+     "part": "theorem",
+     "status": "open"
+    },
+    {
+     "id": "sgd-leap-complexity",
+     "part": "theorem",
+     "status": "open"
+    },
+    {
+     "id": "universal-approximation",
+     "part": "theorem",
+     "status": "published"
+    },
+    {
+     "id": "vc-piecewise-polynomial-depth",
+     "part": "theorem",
+     "status": "open"
+    }
+   ]
   }
  },
  "chapterParts": {
