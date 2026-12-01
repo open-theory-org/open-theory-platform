@@ -1,8 +1,8 @@
 {
  "schema": "opentheory.atlas/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "a6f370813081360b2d234fe549b9288f401a4433",
- "committedAt": "2026-12-01T12:53:38Z",
+ "commit": "a55530bcacf297232ed30930ebec5bacda483133",
+ "committedAt": "2026-12-01T16:15:29Z",
  "theoremSpace": "quantity-modality",
  "assumptions": [
   {
@@ -1072,7 +1072,7 @@
         {
          "key": "hom-analysis",
          "name": "Hom analysis",
-         "summary": "25 primitives generated from Mathlib.",
+         "summary": "27 primitives generated from Mathlib.",
          "generated": true,
          "children": [
           {
@@ -1135,6 +1135,15 @@
            "summary": "`f` is a map of type `CompletelyPositiveMap A₁ A₂`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Task.IsCompletelyPositiveMap"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-hom-cont-diff-map-supported-in",
+           "name": "ContDiffMapSupportedIn",
+           "summary": "`f` is a map of type `ContDiffMapSupportedIn E F n K`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.IsContDiffMapSupportedIn"
            ],
            "generated": true
           },
@@ -1299,15 +1308,33 @@
             "OpenTheory.Assumptions.Generated.Task.IsSeminorm"
            ],
            "generated": true
+          },
+          {
+           "key": "gen-hom-test-function",
+           "name": "TestFunction",
+           "summary": "`f` is a map of type `TestFunction Ω F n`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.IsTestFunction"
+           ],
+           "generated": true
           }
          ]
         },
         {
          "key": "hom-basic",
          "name": "Hom basic",
-         "summary": "1 primitive generated from Mathlib.",
+         "summary": "2 primitives generated from Mathlib.",
          "generated": true,
          "children": [
+          {
+           "key": "gen-hom-p-equiv",
+           "name": "PEquiv",
+           "summary": "`f` is a map of type `α ≃. β`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.IsPEquiv"
+           ],
+           "generated": true
+          },
           {
            "key": "gen-hom-set-rel-hom",
            "name": "SetRel.Hom",
@@ -1473,7 +1500,7 @@
         {
          "key": "hom-data",
          "name": "Hom data",
-         "summary": "5 primitives generated from Mathlib.",
+         "summary": "4 primitives generated from Mathlib.",
          "generated": true,
          "children": [
           {
@@ -1482,15 +1509,6 @@
            "summary": "`f` is a map of type `α →₀ M`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Task.IsFinsupp"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-hom-p-equiv",
-           "name": "PEquiv",
-           "summary": "`f` is a map of type `α ≃. β`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.IsPEquiv"
            ],
            "generated": true
           },
@@ -4272,7 +4290,7 @@
         {
          "key": "predicate-analysis",
          "name": "Predicate analysis",
-         "summary": "103 primitives generated from Mathlib.",
+         "summary": "105 primitives generated from Mathlib.",
          "generated": true,
          "children": [
           {
@@ -4650,6 +4668,15 @@
            "summary": "`f` satisfies `_root_.Function.HasTemperateGrowth f`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Task.SatFunctionHasTemperateGrowth"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-predicate-sat-function-is-radial",
+           "name": "Function.IsRadial",
+           "summary": "`f` satisfies `_root_.Function.IsRadial f`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.SatFunctionIsRadial"
            ],
            "generated": true
           },
@@ -5154,6 +5181,15 @@
            "summary": "`u` satisfies `_root_.Subadditive u`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Task.SatSubadditive"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-predicate-sat-submultiplicative",
+           "name": "Submultiplicative",
+           "summary": "`u` satisfies `_root_.Submultiplicative u`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.SatSubmultiplicative"
            ],
            "generated": true
           },
@@ -5908,6 +5944,15 @@
            "generated": true
           },
           {
+           "key": "gen-predicate-sat-list-interleaves",
+           "name": "List.Interleaves",
+           "summary": "`r` satisfies `_root_.List.Interleaves r a a_1`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.SatListInterleaves"
+           ],
+           "generated": true
+          },
+          {
            "key": "gen-predicate-sat-list-shortlex",
            "name": "List.Shortlex",
            "summary": "`r` satisfies `_root_.List.Shortlex r a a_1`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
@@ -6111,15 +6156,6 @@
            "summary": "`f` satisfies `_root_.Set.SurjOn f s t`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Task.SatSetSurjOn"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-predicate-sat-sigma-lex",
-           "name": "Sigma.Lex",
-           "summary": "`r` satisfies `_root_.Sigma.Lex r s x x_1`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.SatSigmaLex"
            ],
            "generated": true
           },
@@ -7492,7 +7528,7 @@
         {
          "key": "predicate-linear-algebra",
          "name": "Predicate linear algebra",
-         "summary": "18 primitives generated from Mathlib.",
+         "summary": "20 primitives generated from Mathlib.",
          "generated": true,
          "children": [
           {
@@ -7501,6 +7537,24 @@
            "summary": "`p` satisfies `_root_.AffineIndependent k p`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Task.SatAffineIndependent"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-predicate-sat-affine-indep-on",
+           "name": "AffineIndepOn",
+           "summary": "`p` satisfies `_root_.AffineIndepOn k p s`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.SatAffineIndepOn"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-predicate-sat-echelon-decomposition",
+           "name": "Echelon.Decomposition",
+           "summary": "`pivot` satisfies `_root_.Echelon.Decomposition A L σ pivot`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.SatEchelonDecomposition"
            ],
            "generated": true
           },
@@ -8169,15 +8223,6 @@
            "generated": true
           },
           {
-           "key": "gen-predicate-sat-measure-quasi-measure-preserving",
-           "name": "MeasureTheory.Measure.QuasiMeasurePreserving",
-           "summary": "`f` satisfies `_root_.MeasureTheory.Measure.QuasiMeasurePreserving f μa μb`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.SatMeasureQuasiMeasurePreserving"
-           ],
-           "generated": true
-          },
-          {
            "key": "gen-predicate-sat-mem-lp",
            "name": "MeasureTheory.MemLp",
            "summary": "`f` satisfies `_root_.MeasureTheory.MemLp f p μ`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
@@ -8192,6 +8237,15 @@
            "summary": "`f` satisfies `_root_.MeasureTheory.NullMeasurable f μ`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Task.SatNullMeasurable"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-predicate-sat-quasi-measure-preserving",
+           "name": "MeasureTheory.QuasiMeasurePreserving",
+           "summary": "`f` satisfies `_root_.MeasureTheory.QuasiMeasurePreserving f μa μb`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.SatQuasiMeasurePreserving"
            ],
            "generated": true
           },
@@ -8468,7 +8522,7 @@
         {
          "key": "predicate-order",
          "name": "Predicate order",
-         "summary": "101 primitives generated from Mathlib.",
+         "summary": "102 primitives generated from Mathlib.",
          "generated": true,
          "children": [
           {
@@ -9309,6 +9363,15 @@
            "generated": true
           },
           {
+           "key": "gen-predicate-sat-sigma-lex",
+           "name": "Sigma.Lex",
+           "summary": "`r` satisfies `_root_.Sigma.Lex r s x x_1`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.SatSigmaLex"
+           ],
+           "generated": true
+          },
+          {
            "key": "gen-predicate-sat-strict-anti",
            "name": "StrictAnti",
            "summary": "`f` satisfies `_root_.StrictAnti f`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
@@ -9385,9 +9448,18 @@
         {
          "key": "predicate-probability",
          "name": "Predicate probability",
-         "summary": "47 primitives generated from Mathlib.",
+         "summary": "48 primitives generated from Mathlib.",
          "generated": true,
          "children": [
+          {
+           "key": "gen-predicate-sat-filtration-has-limit-process",
+           "name": "MeasureTheory.Filtration.HasLimitProcess",
+           "summary": "`X` satisfies `_root_.MeasureTheory.Filtration.HasLimitProcess X 𝓕 P`. Through the canonical forms (`Assumptions.Canonical`), a predicate on maps also applies to the map that generates a population or a sampling law.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.SatFiltrationHasLimitProcess"
+           ],
+           "generated": true
+          },
           {
            "key": "gen-predicate-sat-has-pdf",
            "name": "MeasureTheory.HasPDF",
@@ -11711,18 +11783,9 @@
         {
          "key": "quotient-data",
          "name": "Quotient data",
-         "summary": "14 primitives generated from Mathlib.",
+         "summary": "6 primitives generated from Mathlib.",
          "generated": true,
          "children": [
-          {
-           "key": "gen-quotient-respects-indexed-partition-setoid",
-           "name": "IndexedPartition.setoid",
-           "summary": "`f` is constant on the classes of `hs.setoid`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.RespectsIndexedPartitionSetoid"
-           ],
-           "generated": true
-          },
           {
            "key": "gen-quotient-respects-list-is-rotated-setoid",
            "name": "List.IsRotated.setoid",
@@ -11756,69 +11819,6 @@
            "summary": "`f` is constant on the classes of `QPF.Wsetoid`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Task.RespectsQPFWsetoid"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-quotient-respects-setoid-comap",
-           "name": "Setoid.comap",
-           "summary": "`f` is constant on the classes of `Setoid.comap f_1 r`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidComap"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-quotient-respects-setoid-ker",
-           "name": "Setoid.ker",
-           "summary": "`f` is constant on the classes of `Setoid.ker f_1`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidKer"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-quotient-respects-setoid-map",
-           "name": "Setoid.map",
-           "summary": "`f` is constant on the classes of `r.map f_1`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidMap"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-quotient-respects-setoid-map-of-surjective",
-           "name": "Setoid.mapOfSurjective",
-           "summary": "`f` is constant on the classes of `r.mapOfSurjective f_1 h hf`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidMapOfSurjective"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-quotient-respects-setoid-mk-classes",
-           "name": "Setoid.mkClasses",
-           "summary": "`f` is constant on the classes of `Setoid.mkClasses c H`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidMkClasses"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-quotient-respects-setoid-prod",
-           "name": "Setoid.prod",
-           "summary": "`f` is constant on the classes of `r.prod s`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidProd"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-quotient-respects-setoid-setoid-of-disjoint-union",
-           "name": "Setoid.setoidOfDisjointUnion",
-           "summary": "`f` is constant on the classes of `Setoid.setoidOfDisjointUnion hu H`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidSetoidOfDisjointUnion"
            ],
            "generated": true
           },
@@ -12134,7 +12134,7 @@
         {
          "key": "quotient-order",
          "name": "Quotient order",
-         "summary": "6 primitives generated from Mathlib.",
+         "summary": "14 primitives generated from Mathlib.",
          "generated": true,
          "children": [
           {
@@ -12174,6 +12174,15 @@
            "generated": true
           },
           {
+           "key": "gen-quotient-respects-indexed-partition-setoid",
+           "name": "IndexedPartition.setoid",
+           "summary": "`f` is constant on the classes of `hs.setoid`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.RespectsIndexedPartitionSetoid"
+           ],
+           "generated": true
+          },
+          {
            "key": "gen-quotient-respects-lattice-con-to-setoid",
            "name": "LatticeCon.toSetoid",
            "summary": "`f` is constant on the classes of `self.toSetoid`.",
@@ -12188,6 +12197,69 @@
            "summary": "`f` is constant on the classes of `OrderType.instSetoid.{u_1}`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Task.RespectsOrderTypeInstSetoid"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-quotient-respects-setoid-comap",
+           "name": "Setoid.comap",
+           "summary": "`f` is constant on the classes of `Setoid.comap f_1 r`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidComap"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-quotient-respects-setoid-ker",
+           "name": "Setoid.ker",
+           "summary": "`f` is constant on the classes of `Setoid.ker f_1`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidKer"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-quotient-respects-setoid-map",
+           "name": "Setoid.map",
+           "summary": "`f` is constant on the classes of `r.map f_1`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidMap"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-quotient-respects-setoid-map-of-surjective",
+           "name": "Setoid.mapOfSurjective",
+           "summary": "`f` is constant on the classes of `r.mapOfSurjective f_1 h hf`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidMapOfSurjective"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-quotient-respects-setoid-mk-classes",
+           "name": "Setoid.mkClasses",
+           "summary": "`f` is constant on the classes of `Setoid.mkClasses c H`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidMkClasses"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-quotient-respects-setoid-prod",
+           "name": "Setoid.prod",
+           "summary": "`f` is constant on the classes of `r.prod s`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidProd"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-quotient-respects-setoid-setoid-of-disjoint-union",
+           "name": "Setoid.setoidOfDisjointUnion",
+           "summary": "`f` is constant on the classes of `Setoid.setoidOfDisjointUnion hu H`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Task.RespectsSetoidSetoidOfDisjointUnion"
            ],
            "generated": true
           }
@@ -12750,7 +12822,7 @@
         {
          "key": "law-probability",
          "name": "Law probability",
-         "summary": "22 primitives generated from Mathlib.",
+         "summary": "21 primitives generated from Mathlib.",
          "generated": true,
          "children": [
           {
@@ -12799,11 +12871,29 @@
            "generated": true
           },
           {
+           "key": "gen-law-measure-of-multiset",
+           "name": "MeasureTheory.Measure.ofMultiset",
+           "summary": "The input law is `MeasureTheory.Measure.ofMultiset s`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Population.IsMeasureOfMultiset"
+           ],
+           "generated": true
+          },
+          {
            "key": "gen-law-measure-to-pmf",
            "name": "MeasureTheory.Measure.toPMF",
            "summary": "The input law is `μ.toPMF` (a mass function).",
            "lean": [
             "OpenTheory.Assumptions.Generated.Population.IsMeasureToPMF"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-law-measure-uniform-of-finset",
+           "name": "MeasureTheory.Measure.uniformOfFinset",
+           "summary": "The input law is `MeasureTheory.Measure.uniformOfFinset s`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Population.IsMeasureUniformOfFinset"
            ],
            "generated": true
           },
@@ -12871,15 +12961,6 @@
            "generated": true
           },
           {
-           "key": "gen-law-pmf-of-multiset",
-           "name": "PMF.ofMultiset",
-           "summary": "The input law is `PMF.ofMultiset s hs` (a mass function).",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Population.IsPMFOfMultiset"
-           ],
-           "generated": true
-          },
-          {
            "key": "gen-law-pmf-pure",
            "name": "PMF.pure",
            "summary": "The input law is `PMF.pure a` (a mass function).",
@@ -12894,24 +12975,6 @@
            "summary": "The input law is `q.seq p` (a mass function).",
            "lean": [
             "OpenTheory.Assumptions.Generated.Population.IsPMFSeq"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-law-pmf-uniform-of-finset",
-           "name": "PMF.uniformOfFinset",
-           "summary": "The input law is `PMF.uniformOfFinset s hs` (a mass function).",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Population.IsPMFUniformOfFinset"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-law-pmf-uniform-of-fintype",
-           "name": "PMF.uniformOfFintype",
-           "summary": "The input law is `PMF.uniformOfFintype α` (a mass function).",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Population.IsPMFUniformOfFintype"
            ],
            "generated": true
           },
@@ -13455,7 +13518,7 @@
         {
          "key": "measure-predicate-probability",
          "name": "Measure predicate probability",
-         "summary": "4 primitives generated from Mathlib.",
+         "summary": "5 primitives generated from Mathlib.",
          "generated": true,
          "children": [
           {
@@ -13473,6 +13536,15 @@
            "summary": "`μ` satisfies `_root_.MeasureTheory.SigmaFiniteFiltration μ f`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Population.SatSigmaFiniteFiltration"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-measure-predicate-sat-indistinguishable",
+           "name": "ProbabilityTheory.Indistinguishable",
+           "summary": "`P` satisfies `X ≡ᵐ[P] Y`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Population.SatIndistinguishable"
            ],
            "generated": true
           },
@@ -15908,6 +15980,12 @@
      ]
     }
    ]
+  },
+  {
+   "key": "joint",
+   "name": "Joint conditions",
+   "summary": "Hypotheses that span several axes at once, such as the empirical risk being smooth, convex or PL in the parameters.",
+   "children": []
   }
  ],
  "results": [
@@ -17025,7 +17103,7 @@
     "assumption:task.dictionary.polynomial-degree",
     "assumption:task.generated.hom.hom-algebra",
     "assumption:task.generated.hom.hom-analysis",
-    "assumption:task.generated.hom.hom-basic.gen-hom-set-rel-hom",
+    "assumption:task.generated.hom.hom-basic",
     "assumption:task.generated.hom.hom-category-theory",
     "assumption:task.generated.hom.hom-combinatorics",
     "assumption:task.generated.hom.hom-data",
@@ -17318,7 +17396,7 @@
     "assumption:task.dictionary.polynomial-degree",
     "assumption:task.generated.hom.hom-algebra",
     "assumption:task.generated.hom.hom-analysis",
-    "assumption:task.generated.hom.hom-basic.gen-hom-set-rel-hom",
+    "assumption:task.generated.hom.hom-basic",
     "assumption:task.generated.hom.hom-category-theory",
     "assumption:task.generated.hom.hom-combinatorics",
     "assumption:task.generated.hom.hom-data",
@@ -21235,7 +21313,7 @@
   ],
   "summary": {
    "primitives": 163,
-   "generated_primitives": 1446,
+   "generated_primitives": 1454,
    "instances": 4,
    "theorems": 20,
    "bridge_cards": 13,
@@ -29326,5 +29404,27 @@
    ],
    "openCards": []
   }
+ },
+ "chapterParts": {
+  "The assumption space": "assumptions",
+  "The theorem space": "theorems",
+  "The model grammar": "assumptions",
+  "The bridge: from a real task to a region": "bridge",
+  "From data to a guarantee": "bridge",
+  "Atlas of the assumption space": "assumptions",
+  "Data": "assumptions",
+  "Architectures": "assumptions",
+  "Parameterization": "assumptions",
+  "Representation": "theorems",
+  "Optimization": "theorems",
+  "Generalization": "theorems",
+  "Dynamics": "theorems",
+  "Checked reuse foundation": "theorems",
+  "Certified generalization of a trained network": "theorems",
+  "Design-based certificates from a public seed": "bridge",
+  "Gradient-descent plateau and singular learning": "theorems",
+  "Resolution of singularities and the learning coefficient": "theorems",
+  "Exact integer networks and region certificates": "bridge",
+  "Specifications": "bridge"
  }
 }
