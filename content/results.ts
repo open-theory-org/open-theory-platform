@@ -15,3 +15,9 @@ export const THEOREM_SCHEME = ((atlas as { theoremSpace?: TheoremScheme }).theor
 
 /** The core's coverage cells, bridge status and gap views (atlas/atlas.json), when it exports them. */
 export const COVERAGE = (atlas as { coverage?: Coverage }).coverage ?? null;
+
+/**
+ * The atlas part (assumptions | theorems | bridge) of each blueprint chapter, as the core assigns it.
+ * Absent until the core exports it; lib/trees.ts then falls back to a provisional assignment.
+ */
+export const CHAPTER_PARTS = (atlas as { chapterParts?: Record<string, 'assumptions' | 'theorems' | 'bridge'> }).chapterParts ?? null;

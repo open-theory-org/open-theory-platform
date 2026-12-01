@@ -408,9 +408,9 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
           <p className="m-0 text-body text-ink">How to read the map</p>
           <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
             <li>Top: the assumption space. Every learning problem is a point in it; nested blocks are stronger assumptions.</li>
-            <li>Then the theorem space, one column per quantity (rows by modality once the core has them). A theorem holding blueprint entries opens into them: the lemmas and definitions it is built from. Dashed cells are gaps: no theorem yet.</li>
+            <li>Then the theorem space: one column per quantity, one row per modality. A theorem holding blueprint entries opens into them: the lemmas and definitions it is built from. Dashed cells are gaps: no theorem yet.</li>
             <li>Then the bridge: how to decide from data that a real task lies in a region (distances, local-to-global, testers, transfer, limits).</li>
-            <li>At the bottom, foundations shared by several parts, and blueprint entries awaiting a card, by chapter.</li>
+            <li>Each part ends with its Foundations, the entries several of its cards share, and No card yet: Lean entries of its chapters that no atlas card uses yet.</li>
             <li>Select a result to draw what it assumes and depends on. Select an assumption to draw every result that applies to it.</li>
             <li>Scroll to zoom, drag to pan, double-click a block to frame it. Groups unfold and labels appear as blocks grow.</li>
           </ul>

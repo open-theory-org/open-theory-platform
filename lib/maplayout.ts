@@ -9,12 +9,12 @@ import type { TreeDatum } from './trees';
 export const W = 1600;
 export const H = 880;
 /**
- * Share of the world height each band gets, whatever its number of leaves. The bands mirror the
- * core atlas: assumption space, theorem space and bridge, then the blueprint entries shared by
- * several parts (foundations) and those no card reaches yet (unplaced, "Awaiting a card").
- * A band missing from this table still gets a small share, never zero height.
+ * Share of the world height each band gets, whatever its number of leaves. The bands are the core
+ * atlas's three parts: assumption space, theorem space and bridge. Each ends with its Foundations
+ * and its blueprint entries with no card yet. A band missing from this table still gets a small
+ * share, never zero height.
  */
-const SHARES: Record<string, number> = { assumptions: 0.39, theorems: 0.22, bridge: 0.14, foundations: 0.09, unplaced: 0.16 };
+const SHARES: Record<string, number> = { assumptions: 0.44, theorems: 0.32, bridge: 0.24 };
 const OTHER_SHARE = 0.06;
 
 /**

@@ -1,5 +1,5 @@
 import { ASSUMPTION_SPACE } from '@/content/assumptions';
-import { COVERAGE, RESULTS, THEOREM_SCHEME } from '@/content/results';
+import { CHAPTER_PARTS, COVERAGE, RESULTS, THEOREM_SCHEME } from '@/content/results';
 import { STAGES } from '@/content/stages';
 import { PROGRAMME_PROBLEMS } from '@/content/open-problems';
 import { BRIDGE_KINDS, MODALITIES, PILLARS } from '@/content/pillars';
@@ -235,7 +235,7 @@ export function familyLabel(r: Result): string {
   return r.chapter ? `Blueprint · ${r.chapter}` : 'Foundations';
 }
 
-export { STAGES, PILLARS, MODALITIES, BRIDGE_KINDS, PROGRAMME_PROBLEMS, THEOREM_SCHEME, COVERAGE };
+export { STAGES, PILLARS, MODALITIES, BRIDGE_KINDS, PROGRAMME_PROBLEMS, THEOREM_SCHEME, COVERAGE, CHAPTER_PARTS };
 
 export const FORMAL_LABEL: Record<FormalStatus, string> = {
   none: 'Not formalized',

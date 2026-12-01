@@ -68,6 +68,8 @@ const BRIDGE_HUE: Record<string, string> = {
   'bridge.limit': '#cfbcbf',
 };
 const FOUNDATION_HUE = '#d2c9ba';
+/** The "No card yet" group closing each part: neutral, so its chapters' pale hues read as waiting. */
+const NOCARD_HUE = '#dcd9d2';
 const CHAPTER_HUES = ['#aab8c8', '#d9c6a8', '#adc2ab', '#c3b7c6', '#d0b4a2', '#b9c9c8', '#d8cfb6', '#cfbcbf', '#d2c9ba'];
 /** Lightness by leaf class (CLS in lib/trees.ts): negative darkens towards ink, positive lightens towards white. */
 const CLS_TONE = [0, -0.16, 0, -0.08, 0.42, 0.5, -0.1, -0.16, 0.2];
@@ -308,15 +310,22 @@ function computePaints(m: MapModel, t: Theme): Paints {
       hue[i] =
         band === 'assumptions'
           ? (AXIS_HUE[id] ?? '#cfccc3')
-          : id.endsWith(':foundations') || band === 'foundations'
+          : id.endsWith(':foundations')
             ? FOUNDATION_HUE
-            : band === 'theorems'
-              ? (PILLAR_HUE[id] ?? '#cfccc3')
-              : band === 'bridge'
-                ? (BRIDGE_HUE[id] ?? '#cfccc3')
-                : // Blueprint chapters awaiting a card: their chapter's hue, paled.
-                  mix(CHAPTER_HUES[chapter++ % CHAPTER_HUES.length], '#ffffff', 0.82);
-    } else if (sk.depth[i] > 2) hue[i] = sk.id[i].endsWith(':foundations') ? FOUNDATION_HUE : hue[sk.parent[i]];
+            : id.endsWith(':nocard')
+              ? NOCARD_HUE
+              : band === 'theorems'
+                ? (PILLAR_HUE[id] ?? '#cfccc3')
+                : band === 'bridge'
+                  ? (BRIDGE_HUE[id] ?? '#cfccc3')
+                  : '#cfccc3';
+    } else if (sk.depth[i] > 2)
+      hue[i] = sk.id[i].endsWith(':foundations')
+        ? FOUNDATION_HUE
+        : sk.id[sk.parent[i]].endsWith(':nocard')
+          ? // Blueprint chapters with no card yet: their chapter's hue, paled.
+            mix(CHAPTER_HUES[chapter++ % CHAPTER_HUES.length], '#ffffff', 0.82)
+          : hue[sk.parent[i]];
   }
   for (let i = m.n - 1; i > 0; i--) {
     if (m.hasChildren(i)) {

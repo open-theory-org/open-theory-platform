@@ -4,6 +4,7 @@ import {
   assumptionPath,
   bridgeCards,
   BRIDGE_KINDS,
+  CHAPTER_PARTS,
   COVERAGE,
   displayStatus,
   getAssumption,
@@ -42,8 +43,43 @@ export interface TreeDatum {
 export const CLS = ['', 'theorem', 'lemma', 'corollary', 'definition', 'generated', 'instance', 'counterexample', 'assumption'] as const;
 const cls = (c: (typeof CLS)[number]) => CLS.indexOf(c);
 
-/** The map's bands: the core atlas's three parts, what they share, and the blueprint entries no card uses yet. */
-export type Branch = 'assumptions' | 'theorems' | 'bridge' | 'foundations' | 'unplaced';
+/** The map's bands: the core atlas's three parts, and nothing else. */
+export type Branch = 'assumptions' | 'theorems' | 'bridge';
+type Part = Branch;
+
+/**
+ * PROVISIONAL, until the core exports its own assignment (CHAPTER_PARTS: "chapters" in
+ * atlas/atlas.json, from atlas/chapters.toml; core PR #12): the part each blueprint chapter belongs to.
+ * Mirrors that PR; delete it once the sync has brought the key in. The platform does not decide the taxonomy; this only
+ * keeps every entry inside one of the three parts meanwhile. A chapter not listed goes to theorems.
+ */
+const PROVISIONAL_CHAPTER_PARTS: Record<string, Part> = {
+  'The assumption space': 'assumptions',
+  'Atlas of the assumption space': 'assumptions',
+  'The model grammar': 'assumptions',
+  Data: 'assumptions',
+  Architectures: 'assumptions',
+  Parameterization: 'assumptions',
+  'The theorem space': 'theorems',
+  Representation: 'theorems',
+  Optimization: 'theorems',
+  Generalization: 'theorems',
+  Dynamics: 'theorems',
+  'Gradient-descent plateau and singular learning': 'theorems',
+  'Resolution of singularities and the learning coefficient': 'theorems',
+  'Certified generalization of a trained network': 'theorems',
+  'Checked reuse foundation': 'theorems',
+  'The bridge: from a real task to a region': 'bridge',
+  'From data to a guarantee': 'bridge',
+
+  'Design-based certificates from a public seed': 'bridge',
+  'Exact integer networks and region certificates': 'bridge',
+  Specifications: 'bridge',
+};
+
+function partOf(chapter: string | undefined): Part {
+  return (chapter && (CHAPTER_PARTS?.[chapter] ?? PROVISIONAL_CHAPTER_PARTS[chapter])) || 'theorems';
+}
 
 /* ──────────────────────── Where blueprint entries go ────────────────────────
  *
@@ -51,7 +87,8 @@ export type Branch = 'assumptions' | 'theorems' | 'bridge' | 'foundations' | 'un
  * part of (it declares one of the card's Lean names) or, failing that, every card that uses it
  * (through blueprint dependencies; the sync records both). Inside a single card, it is one of the
  * card's tiles. Above a card, it goes in that group's Foundations; shared by several parts, in the
- * Foundations band. An entry no card reaches waits in the last band until the core gives it a card. */
+ * Foundations of the part its blueprint chapter belongs to. An entry no card reaches goes in its
+ * chapter's part, under "No card yet", until the core gives it a card. */
 
 /** Ids from the band down to the node an anchor names (a card, an assumption, a quantity). */
 function anchorPath(anchor: string): string[] | null {
@@ -89,7 +126,8 @@ function placeEntries(): { placed: Map<string, Result[]>; unplaced: Result[] } {
       const paths = anchors.map(anchorPath).filter((p): p is string[] => p !== null);
       if (!paths.length) return void unplaced.push(r);
       const at = commonPrefix(paths);
-      const home = at.length ? at[at.length - 1] : 'map';
+      // Shared across parts: the part its chapter belongs to.
+      const home = at.length ? at[at.length - 1] : partOf(r.chapter);
       if (!placed.has(home)) placed.set(home, []);
       placed.get(home)!.push(r);
     });
@@ -134,13 +172,13 @@ function withEntries(self: TreeDatum, entries: Result[] | undefined): TreeDatum 
 }
 
 /** Entries shared by several cards of a group: the group's Foundations. */
-function foundations(groupId: string, groupLabel: string, entries: Result[] | undefined): TreeDatum[] {
+function foundations(groupId: string, groupLabel: string, entries: Result[] | undefined, sublabel?: string): TreeDatum[] {
   if (!entries?.length) return [];
   return [
     {
       id: `${groupId}:foundations`,
       label: 'Foundations',
-      sublabel: `Used by several cards in ${groupLabel}`,
+      sublabel: sublabel ?? `Used by several cards in ${groupLabel}`,
       count: proofs(entries),
       kind: 'group',
       children: entries.sort(byKindThenTitle).map(entryLeaf),
@@ -152,7 +190,7 @@ const empty = (id: string, label: string): TreeDatum => ({ id: `${id}:empty`, la
 
 /* ───────────────────────── Assumption space ───────────────────────── */
 
-function assumptionTree(placed: Map<string, Result[]>): TreeDatum {
+function assumptionTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum {
   const cards = allResults().filter((r) => !r.chapter);
   const build = (id: string): TreeDatum => {
     const a = getAssumption(id)!;
@@ -173,7 +211,7 @@ function assumptionTree(placed: Map<string, Result[]>): TreeDatum {
     label: 'Assumption space',
     sublabel: 'What we assume',
     kind: 'group',
-    children: [...axes.map((a) => build(a.id)), ...foundations('assumptions', 'the assumption space', placed.get('assumptions'))],
+    children: [...axes.map((a) => build(a.id)), ...partEnd('assumptions', placed, nocard)],
   };
 }
 
@@ -185,7 +223,7 @@ const cardTile = (r: Result, placed: Map<string, Result[]>) => withEntries(leaf(
  * The core's theorem space: 4 quantities × 3 modalities, each theorem in exactly one pair, every
  * pair shown even when empty (a gap). Before the core's cards carry modalities: six pillars.
  */
-function theoremTree(placed: Map<string, Result[]>): TreeDatum {
+function theoremTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum {
   const quantityNames = COVERAGE?.quantities ?? {};
   const quantities = THEOREM_SCHEME === 'quantity-modality' ? PILLARS.filter((p) => ['T1', 'T2', 'T3', 'T4'].includes(p.id)) : PILLARS;
   const children = quantities.map((p): TreeDatum => {
@@ -223,14 +261,14 @@ function theoremTree(placed: Map<string, Result[]>): TreeDatum {
     label: 'Theorem space',
     sublabel: THEOREM_SCHEME === 'quantity-modality' ? 'What we prove: 4 quantities × 3 modalities' : 'What we prove',
     kind: 'group',
-    children: [...children, ...foundations('theorems', 'the theorem space', placed.get('theorems'))],
+    children: [...children, ...partEnd('theorems', placed, nocard)],
   };
 }
 
 /* ─────────────────────────────── Bridge ─────────────────────────────── */
 
 /** The bridge: how a real task is located near a region, and what survives the move. By kind. */
-function bridgeTree(placed: Map<string, Result[]>): TreeDatum {
+function bridgeTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum {
   const cards = bridgeCards();
   return {
     id: 'bridge',
@@ -250,61 +288,61 @@ function bridgeTree(placed: Map<string, Result[]>): TreeDatum {
           children: ks.length ? [...ks.map((r) => cardTile(r, placed)), ...foundations(id, k.name, placed.get(id))] : [empty(id, 'No card yet')],
         };
       }),
-      ...foundations('bridge', 'the bridge', placed.get('bridge')),
+      ...partEnd('bridge', placed, nocard),
     ],
   };
 }
 
-/* ────────────────────────── Awaiting a card ────────────────────────── */
+/* ──────────────────── A part's Foundations and its entries with no card ──────────────────── */
 
-/** Blueprint entries no atlas card reaches, by blueprint chapter: each is a card the core still needs. */
-function unplacedTree(unplaced: Result[]): TreeDatum | null {
-  if (!unplaced.length) return null;
+const PART_NAME: Record<Part, string> = { assumptions: 'the assumption space', theorems: 'the theorem space', bridge: 'the bridge' };
+
+/**
+ * What closes a part: its Foundations (entries shared by several of its cards, or by several parts
+ * and written in its chapters), then its blueprint entries no card reaches yet, by chapter.
+ */
+function partEnd(part: Part, placed: Map<string, Result[]>, nocard: Result[]): TreeDatum[] {
+  const mine = nocard.filter((r) => partOf(r.chapter) === part);
   const byChapter = new Map<string, Result[]>();
-  unplaced.forEach((r) => {
+  mine.forEach((r) => {
     if (!byChapter.has(r.chapter!)) byChapter.set(r.chapter!, []);
     byChapter.get(r.chapter!)!.push(r);
   });
-  return {
-    id: 'unplaced',
-    label: 'Awaiting a card',
-    sublabel: 'In the Lean blueprint, but no atlas card uses them yet',
-    count: proofs(unplaced),
-    kind: 'group',
-    children: [...byChapter].map(([chapter, rs], i) => ({
-      id: `unplaced:${i}`,
-      label: chapter,
-      count: proofs(rs),
-      kind: 'group' as const,
-      children: rs.sort(byKindThenTitle).map(entryLeaf),
-    })),
-  };
+  const waiting: TreeDatum[] = mine.length
+    ? [
+        {
+          id: `${part}:nocard`,
+          label: 'No card yet',
+          sublabel: 'In the Lean blueprint; no atlas card uses them yet',
+          count: proofs(mine),
+          kind: 'group',
+          children: [...byChapter].map(([chapter, rs], i) => ({
+            id: `${part}:nocard:${i}`,
+            label: chapter,
+            count: proofs(rs),
+            kind: 'group' as const,
+            // Half the area of a placed entry, so a part's cards, not what waits for one, set its look.
+            children: rs.sort(byKindThenTitle).map((r) => {
+              const d = entryLeaf(r);
+              return { ...d, weight: (d.weight ?? 1) / 2 };
+            }),
+          })),
+        },
+      ]
+    : [];
+  return [...foundations(part, PART_NAME[part], placed.get(part), `Used by several cards in ${PART_NAME[part]}, or across parts`), ...waiting];
 }
 
 /* ─────────────────────────────── The map ─────────────────────────────── */
 
-/** Entries used by more than one part of the atlas (the setting, risks, the bridge's checks). */
-function sharedTree(entries: Result[] | undefined): TreeDatum | null {
-  if (!entries?.length) return null;
-  return {
-    id: 'foundations',
-    label: 'Foundations',
-    sublabel: 'Used by more than one part of the atlas',
-    count: proofs(entries),
-    kind: 'group',
-    children: entries.sort(byKindThenTitle).map(entryLeaf),
-  };
-}
-
-/** One tree holding the atlas's three parts, what they share, and the entries awaiting a card. The map gives each band a share of the canvas. */
+/** One tree holding the atlas's three parts. The map gives each a share of the canvas. */
 export function mapTree(): TreeDatum {
   const { placed, unplaced } = placeEntries();
-  const extra = [sharedTree(placed.get('map')), unplacedTree(unplaced)].filter((d): d is TreeDatum => d !== null);
   return {
     id: 'map',
     label: 'Map',
     kind: 'root',
-    children: [assumptionTree(placed), theoremTree(placed), bridgeTree(placed), ...extra],
+    children: [assumptionTree(placed, unplaced), theoremTree(placed, unplaced), bridgeTree(placed, unplaced)],
   };
 }
 

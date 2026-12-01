@@ -457,6 +457,19 @@ function run() {
 
   const coverage = coverageOf(coreAtlas);
 
+  /*
+   * The atlas part of each blueprint chapter (atlas/chapters.toml, exported as "chapters"): the map
+   * draws every entry inside one of the three parts. Once the core exports it, every chapter an
+   * entry is in must have a part.
+   */
+  const PARTS = ['assumptions', 'theorems', 'bridge'];
+  const chapterParts = coreAtlas?.chapters ?? undefined;
+  if (chapterParts) {
+    for (const [ch, part] of Object.entries(chapterParts)) if (!PARTS.includes(part)) errors.push(`atlas/atlas.json chapters: "${ch}" has part "${part}", not ${PARTS.join(', ')}`);
+    const missing = [...new Set(results.map((r) => r.chapter).filter((ch) => ch && !(ch in chapterParts)))];
+    if (missing.length) errors.push(`atlas/atlas.json chapters: no part for ${missing.map((c) => `"${c}"`).join(', ')}`);
+  }
+
   /* An empty atlas means the core at this commit has none (or the layout moved): keep the current map. */
   if (!theorems.length || !pathOf.size) errors.push(`no atlas cards in ${REPO} at ${commit.slice(0, 7)} (atlas/theorems, atlas/assumptions)`);
   if (errors.length) {
@@ -473,6 +486,7 @@ function run() {
     assumptions: tree,
     results,
     coverage,
+    chapterParts,
   });
   writeJson(OUT_FORMAL, {
     schema: 'opentheory.formal/v1',
