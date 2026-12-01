@@ -1,8 +1,8 @@
 {
  "schema": "opentheory.atlas/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "4f0b38baad86062091573ae967501ffa2b0a706d",
- "committedAt": "2026-12-01T10:08:28Z",
+ "commit": "69cf88ca7c457daa7fff452291910d42a62c279b",
+ "committedAt": "2026-12-01T11:37:16Z",
  "theoremSpace": "quantity-modality",
  "assumptions": [
   {
@@ -13916,7 +13916,9 @@
        ],
        "lean": [
         "OpenTheory.Assumptions.Architecture.Temperature",
-        "OpenTheory.Assumptions.Architecture.softmaxLaw"
+        "OpenTheory.Assumptions.Architecture.softmaxLaw",
+        "OpenTheory.Assumptions.Architecture.isProbabilityMeasure_softmaxLaw",
+        "OpenTheory.Assumptions.Architecture.softmaxLaw_cond_singleton"
        ],
        "status": "defined"
       },
@@ -14002,7 +14004,8 @@
        "lean": [
         "OpenTheory.Assumptions.Architecture.GatedMLP",
         "OpenTheory.Grammar.Zoo.gatedMlp",
-        "OpenTheory.Grammar.Zoo.gatedMlpParams"
+        "OpenTheory.Grammar.Zoo.gatedMlpParams",
+        "OpenTheory.Grammar.Zoo.gatedMlp_activationsAre"
        ],
        "status": "defined"
       },
@@ -14081,7 +14084,8 @@
         "OpenTheory.Assumptions.Architecture.DeepMLP",
         "OpenTheory.Grammar.Zoo.deepMlp",
         "OpenTheory.Grammar.Zoo.deepMlpParams",
-        "OpenTheory.Grammar.Zoo.deepMlp_relu_single"
+        "OpenTheory.Grammar.Zoo.deepMlp_relu_single",
+        "OpenTheory.Grammar.Zoo.deepMlp_activationsAre"
        ],
        "status": "defined"
       },
@@ -14204,18 +14208,36 @@
        "lean": [
         "OpenTheory.Assumptions.Architecture.HeadsLE",
         "OpenTheory.Grammar.Arch.HeadsLE",
-        "OpenTheory.Grammar.Atom.heads"
+        "OpenTheory.Grammar.Atom.heads",
+        "OpenTheory.Assumptions.Architecture.HeadsLEPack",
+        "OpenTheory.Grammar.Arch.AnySub",
+        "OpenTheory.Grammar.Arch.not_live_of_not_anySub"
        ],
        "status": "defined"
       },
       {
        "key": "causal-attention",
        "name": "Causal attention",
-       "summary": "The architecture is the given term `t`, which uses attention, and every live self-attention atom of `t` carries TorchLean's causal mask `Spec.causalMask`: position `i` attends to the positions `j ≤ i`. A decoder-only Transformer is causal; the encoder is not.",
+       "summary": "The architecture is the given term `t`, which uses attention, and every live self-attention atom of `t` carries TorchLean's causal mask `Spec.causalMask`: position `i` attends to the positions `j ≤ i`. A decoder-only Transformer is causal; the encoder is not. The Transformer encoder stack with the causal mask is causal (`TransformerEncoder.causalAttention`): the decoder-only Transformer of language models.",
        "lean": [
         "OpenTheory.Assumptions.Architecture.CausalAttention",
         "OpenTheory.Grammar.Arch.CausalAttention",
-        "OpenTheory.Grammar.Atom.NonCausal"
+        "OpenTheory.Grammar.Atom.NonCausal",
+        "OpenTheory.Assumptions.Architecture.CausalAttentionPack",
+        "OpenTheory.Assumptions.Architecture.TransformerEncoder.causalAttention",
+        "OpenTheory.Grammar.Zoo.encoder_causalAttention"
+       ],
+       "status": "defined"
+      },
+      {
+       "key": "activations-in",
+       "name": "Every activation is in a set",
+       "summary": "The architecture is the given term `t`, and every live activation atom of `t` is of a kind in the list `ks`. A GRU and an LSTM use only sigmoid and tanh (`GRU.activationsInPack`, `LSTM.activationsInPack`).",
+       "lean": [
+        "OpenTheory.Assumptions.Architecture.ActivationsIn",
+        "OpenTheory.Assumptions.Architecture.ActivationsInPack",
+        "OpenTheory.Grammar.Arch.ActivationsIn",
+        "OpenTheory.Grammar.Arch.IsActivationOutsideNode"
        ],
        "status": "defined"
       },
@@ -14225,7 +14247,8 @@
        "summary": "The architecture is the given term `t`, which uses the activation `k` and no other: a ReLU network, a GELU network. The gates of a GRU or an LSTM count as activations, so these use sigmoid and tanh.",
        "lean": [
         "OpenTheory.Assumptions.Architecture.ActivationsAre",
-        "OpenTheory.Grammar.Arch.ActivationsAre"
+        "OpenTheory.Grammar.Arch.ActivationsAre",
+        "OpenTheory.Assumptions.Architecture.ActivationsArePack"
        ],
        "status": "defined"
       },
@@ -14236,7 +14259,10 @@
        "lean": [
         "OpenTheory.Assumptions.Architecture.HeadsEq",
         "OpenTheory.Grammar.Arch.HeadsEq",
-        "OpenTheory.Grammar.Arch.HeadsGE"
+        "OpenTheory.Grammar.Arch.HeadsGE",
+        "OpenTheory.Assumptions.Architecture.HeadsEqPack",
+        "OpenTheory.Grammar.Zoo.encoder_headsEq",
+        "OpenTheory.Grammar.Zoo.transformer_headsEq"
        ],
        "status": "defined"
       },
@@ -14269,7 +14295,8 @@
        "name": "Single-head attention",
        "summary": "`HeadsEq 1`: the term uses attention and every live attention atom has one head.",
        "lean": [
-        "OpenTheory.Assumptions.Architecture.SingleHead"
+        "OpenTheory.Assumptions.Architecture.SingleHead",
+        "OpenTheory.Assumptions.Architecture.SingleHeadPack"
        ],
        "status": "defined"
       },
@@ -14293,7 +14320,8 @@
        "lean": [
         "OpenTheory.Assumptions.Architecture.UsesActivation",
         "OpenTheory.Grammar.Arch.UsesActivation",
-        "OpenTheory.Grammar.Atom.activation"
+        "OpenTheory.Grammar.Atom.activation",
+        "OpenTheory.Assumptions.Architecture.UsesActivationPack"
        ],
        "status": "defined"
       },
@@ -14528,7 +14556,7 @@
         {
          "key": "torch-layer-torch-lean",
          "name": "Torch layer torch lean",
-         "summary": "73 primitives generated from TorchLean.",
+         "summary": "53 primitives generated from TorchLean.",
          "generated": true,
          "children": [
           {
@@ -14564,33 +14592,6 @@
            "summary": "The layer is `Activation.logSoftmaxSpec`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Architecture.IsLayerLogSoftmax"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-log-softmax-vec",
-           "name": "Activation.logSoftmaxVecSpec",
-           "summary": "The layer is `Activation.logSoftmaxVecSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerLogSoftmaxVec"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-max-shifted-exp-vec",
-           "name": "Activation.maxShiftedExpVecSpec",
-           "summary": "The layer is `Activation.maxShiftedExpVecSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerMaxShiftedExpVec"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-max-vec",
-           "name": "Activation.maxVecSpec",
-           "summary": "The layer is `Activation.maxVecSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerMaxVec"
            ],
            "generated": true
           },
@@ -14636,15 +14637,6 @@
            "summary": "The layer is `Activation.softmaxSpec`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Architecture.IsLayerSoftmax"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-softmax-vec",
-           "name": "Activation.softmaxVecSpec",
-           "summary": "The layer is `Activation.softmaxVecSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerSoftmaxVec"
            ],
            "generated": true
           },
@@ -14748,51 +14740,6 @@
            "generated": true
           },
           {
-           "key": "gen-torch-layer-layer-broadcast-channel",
-           "name": "Spec.broadcastChannel",
-           "summary": "The layer is `Spec.broadcastChannel`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerBroadcastChannel"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-combine-heads",
-           "name": "Spec.combineHeadsSpec",
-           "summary": "The layer is `Spec.combineHeadsSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerCombineHeads"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-conv-bias-broadcast-dilated",
-           "name": "Spec.convBiasBroadcastDilatedSpec",
-           "summary": "The layer is `Spec.convBiasBroadcastDilatedSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerConvBiasBroadcastDilated"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-conv-bias-broadcast",
-           "name": "Spec.convBiasBroadcastSpec",
-           "summary": "The layer is `Spec.convBiasBroadcastSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerConvBiasBroadcast"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-conv-core",
-           "name": "Spec.convCoreSpec",
-           "summary": "The layer is `Spec.convCoreSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerConvCore"
-           ],
-           "generated": true
-          },
-          {
            "key": "gen-torch-layer-layer-conv",
            "name": "Spec.convSpec",
            "summary": "The layer is `Spec.convSpec`.",
@@ -14816,15 +14763,6 @@
            "summary": "The layer is `Spec.DiagonalTransition.apply`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Architecture.IsLayerDiagonalTransitionApply"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-diagonal-transition-compose",
-           "name": "Spec.DiagonalTransition.compose",
-           "summary": "The layer is `Spec.DiagonalTransition.compose`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerDiagonalTransitionCompose"
            ],
            "generated": true
           },
@@ -14870,33 +14808,6 @@
            "summary": "The layer is `Spec.gcnLayerSpec`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Architecture.IsLayerGcnLayer"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-grouped-conv-core",
-           "name": "Spec.groupedConvCoreSpec",
-           "summary": "The layer is `Spec.groupedConvCoreSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerGroupedConvCore"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-grouped-conv-dense-weights",
-           "name": "Spec.groupedConvDenseWeights",
-           "summary": "The layer is `Spec.groupedConvDenseWeights`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerGroupedConvDenseWeights"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-grouped-conv-packed-core",
-           "name": "Spec.groupedConvPackedCoreSpec",
-           "summary": "The layer is `Spec.groupedConvPackedCoreSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerGroupedConvPackedCore"
            ],
            "generated": true
           },
@@ -14955,15 +14866,6 @@
            "generated": true
           },
           {
-           "key": "gen-torch-layer-layer-gru-reset-after-spec-of-py-torch",
-           "name": "Spec.GRUResetAfterSpec.ofPyTorch",
-           "summary": "The layer is `Spec.GRUResetAfterSpec.ofPyTorch`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerGRUResetAfterSpecOfPyTorch"
-           ],
-           "generated": true
-          },
-          {
            "key": "gen-torch-layer-layer-gru-sequence",
            "name": "Spec.gruSequenceSpec",
            "summary": "The layer is `Spec.gruSequenceSpec`.",
@@ -14973,29 +14875,11 @@
            "generated": true
           },
           {
-           "key": "gen-torch-layer-layer-hard-masked-max",
-           "name": "Spec.hardMaskedMax?",
-           "summary": "The layer is `Spec.hardMaskedMax?`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerHardMaskedMax"
-           ],
-           "generated": true
-          },
-          {
            "key": "gen-torch-layer-layer-hard-masked-softmax",
            "name": "Spec.hardMaskedSoftmaxSpec",
            "summary": "The layer is `Spec.hardMaskedSoftmaxSpec`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Architecture.IsLayerHardMaskedSoftmax"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-hard-masked-softmax-vec",
-           "name": "Spec.hardMaskedSoftmaxVecSpec",
-           "summary": "The layer is `Spec.hardMaskedSoftmaxVecSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerHardMaskedSoftmaxVec"
            ],
            "generated": true
           },
@@ -15063,15 +14947,6 @@
            "generated": true
           },
           {
-           "key": "gen-torch-layer-layer-normalize-core",
-           "name": "Spec.normalizeCore",
-           "summary": "The layer is `Spec.normalizeCore`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerNormalizeCore"
-           ],
-           "generated": true
-          },
-          {
            "key": "gen-torch-layer-layer-rms-norm",
            "name": "Spec.rmsNorm",
            "summary": "The layer is `Spec.rmsNorm`.",
@@ -15117,29 +14992,11 @@
            "generated": true
           },
           {
-           "key": "gen-torch-layer-layer-rope-rotate-pairs",
-           "name": "Spec.ropeRotatePairsSpec",
-           "summary": "The layer is `Spec.ropeRotatePairsSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerRopeRotatePairs"
-           ],
-           "generated": true
-          },
-          {
            "key": "gen-torch-layer-layer-run-diagonal-transitions",
            "name": "Spec.runDiagonalTransitions",
            "summary": "The layer is `Spec.runDiagonalTransitions`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Architecture.IsLayerRunDiagonalTransitions"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-scalar-affine-transition-compose",
-           "name": "Spec.ScalarAffineTransition.compose",
-           "summary": "The layer is `Spec.ScalarAffineTransition.compose`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerScalarAffineTransitionCompose"
            ],
            "generated": true
           },
@@ -15176,15 +15033,6 @@
            "summary": "The layer is `Spec.smoothMaxPoolSpec`.",
            "lean": [
             "OpenTheory.Assumptions.Generated.Architecture.IsLayerSmoothMaxPool"
-           ],
-           "generated": true
-          },
-          {
-           "key": "gen-torch-layer-layer-split-heads",
-           "name": "Spec.splitHeadsSpec",
-           "summary": "The layer is `Spec.splitHeadsSpec`.",
-           "lean": [
-            "OpenTheory.Assumptions.Generated.Architecture.IsLayerSplitHeads"
            ],
            "generated": true
           }
@@ -15934,6 +15782,128 @@
         "OpenTheory.Assumptions.Objective.LipschitzInOutput"
        ],
        "status": "defined"
+      }
+     ]
+    },
+    {
+     "key": "generated",
+     "name": "Generated from Mathlib",
+     "summary": "One primitive for every case of a generator found in Mathlib or TorchLean (tools/atlas/generate.py), shown by family.",
+     "generated": true,
+     "children": [
+      {
+       "key": "torch-loss",
+       "name": "TorchLean losses",
+       "generated": true,
+       "children": [
+        {
+         "key": "torch-loss-torch-lean",
+         "name": "Torch loss torch lean",
+         "summary": "11 primitives generated from TorchLean.",
+         "generated": true,
+         "children": [
+          {
+           "key": "gen-torch-loss-loss-binary-cross-entropy",
+           "name": "Spec.binaryCrossEntropySpec",
+           "summary": "The loss is `Spec.binaryCrossEntropySpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossBinaryCrossEntropy"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-torch-loss-loss-binary-cross-entropy-tensor",
+           "name": "Spec.binaryCrossEntropyTensorSpec",
+           "summary": "The loss is `Spec.binaryCrossEntropyTensorSpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossBinaryCrossEntropyTensor"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-torch-loss-loss-cosine-similarity",
+           "name": "Spec.cosineSimilaritySpec",
+           "summary": "The loss is `Spec.cosineSimilaritySpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossCosineSimilarity"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-torch-loss-loss-cross-entropy-logits",
+           "name": "Spec.crossEntropyLogitsSpec",
+           "summary": "The loss is `Spec.crossEntropyLogitsSpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossCrossEntropyLogits"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-torch-loss-loss-cross-entropy",
+           "name": "Spec.crossEntropySpec",
+           "summary": "The loss is `Spec.crossEntropySpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossCrossEntropy"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-torch-loss-loss-hinge",
+           "name": "Spec.hingeSpec",
+           "summary": "The loss is `Spec.hingeSpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossHinge"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-torch-loss-loss-huber",
+           "name": "Spec.huberSpec",
+           "summary": "The loss is `Spec.huberSpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossHuber"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-torch-loss-loss-log-cosh",
+           "name": "Spec.logCoshSpec",
+           "summary": "The loss is `Spec.logCoshSpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossLogCosh"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-torch-loss-loss-mae",
+           "name": "Spec.maeSpec",
+           "summary": "The loss is `Spec.maeSpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossMae"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-torch-loss-loss-mse",
+           "name": "Spec.mseSpec",
+           "summary": "The loss is `Spec.mseSpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossMse"
+           ],
+           "generated": true
+          },
+          {
+           "key": "gen-torch-loss-loss-poisson",
+           "name": "Spec.poissonSpec",
+           "summary": "The loss is `Spec.poissonSpec`.",
+           "lean": [
+            "OpenTheory.Assumptions.Generated.Objective.IsLossPoisson"
+           ],
+           "generated": true
+          }
+         ]
+        }
+       ]
       }
      ]
     }
@@ -16950,6 +16920,7 @@
     "assumption:architecture.family.two-layer",
     "assumption:architecture.family.vae",
     "assumption:architecture.feature.activations-are",
+    "assumption:architecture.feature.activations-in",
     "assumption:architecture.feature.causal-attention",
     "assumption:architecture.feature.has-residual",
     "assumption:architecture.feature.heads-eq",
@@ -16977,6 +16948,7 @@
     "assumption:objective.form.log-loss",
     "assumption:objective.form.squared",
     "assumption:objective.form.zero-one",
+    "assumption:objective.generated.torch-loss.torch-loss-torch-lean",
     "assumption:objective.range.bounded01",
     "assumption:objective.range.nonneg",
     "assumption:objective.regularity.convex-in-output",
@@ -17241,6 +17213,7 @@
     "assumption:architecture.family.two-layer",
     "assumption:architecture.family.vae",
     "assumption:architecture.feature.activations-are",
+    "assumption:architecture.feature.activations-in",
     "assumption:architecture.feature.causal-attention",
     "assumption:architecture.feature.has-residual",
     "assumption:architecture.feature.heads-eq",
@@ -17268,6 +17241,7 @@
     "assumption:objective.form.log-loss",
     "assumption:objective.form.squared",
     "assumption:objective.form.zero-one",
+    "assumption:objective.generated.torch-loss.torch-loss-torch-lean",
     "assumption:objective.range.bounded01",
     "assumption:objective.range.nonneg",
     "assumption:objective.regularity.convex-in-output",
@@ -21260,16 +21234,16 @@
    "universal"
   ],
   "summary": {
-   "primitives": 162,
-   "generated_primitives": 1455,
+   "primitives": 163,
+   "generated_primitives": 1446,
    "instances": 4,
    "theorems": 20,
    "bridge_cards": 13,
    "cells": {
     "covered": 6,
     "covered-informal": 2,
-    "touched": 42,
-    "open": 1894
+    "touched": 48,
+    "open": 1900
    },
    "pairs_with_a_theorem": 6,
    "world_primitives": 89,
@@ -21281,6 +21255,44 @@
   },
   "cells": {
    "architecture.feature.activations-are": {
+    "T1.upper": {
+     "state": "open"
+    },
+    "T1.lower": {
+     "state": "open"
+    },
+    "T1.universal": {
+     "state": "open"
+    },
+    "T2.upper": {
+     "state": "open"
+    },
+    "T2.lower": {
+     "state": "open"
+    },
+    "T2.universal": {
+     "state": "open"
+    },
+    "T3.upper": {
+     "state": "open"
+    },
+    "T3.lower": {
+     "state": "open"
+    },
+    "T3.universal": {
+     "state": "open"
+    },
+    "T4.upper": {
+     "state": "open"
+    },
+    "T4.lower": {
+     "state": "open"
+    },
+    "T4.universal": {
+     "state": "open"
+    }
+   },
+   "architecture.feature.activations-in": {
     "T1.upper": {
      "state": "open"
     },
@@ -25114,7 +25126,11 @@
    },
    "sampling.dependent.m-dependent": {
     "T1.upper": {
-     "state": "open"
+     "state": "touched",
+     "touching": [
+      "t1-iid-identifies",
+      "t1-uniform-identifies-task"
+     ]
     },
     "T1.lower": {
      "state": "open"
@@ -25141,13 +25157,27 @@
      "state": "open"
     },
     "T4.upper": {
-     "state": "open"
+     "state": "touched",
+     "touching": [
+      "analytic-rlct",
+      "binomial-test-set",
+      "catoni-pac-bayes",
+      "demo-heldout-certificate",
+      "demo-modular-addition-chain",
+      "demo-sparse-parity-chain",
+      "finite-class-deviation",
+      "occam-binomial",
+      "trained-ridge-tail"
+     ]
     },
     "T4.lower": {
      "state": "open"
     },
     "T4.universal": {
-     "state": "open"
+     "state": "touched",
+     "touching": [
+      "t6-heldout-law"
+     ]
     }
    },
    "architecture.family.mamba": {
@@ -26830,7 +26860,11 @@
    },
    "sampling.dependent.stationary": {
     "T1.upper": {
-     "state": "open"
+     "state": "touched",
+     "touching": [
+      "t1-iid-identifies",
+      "t1-uniform-identifies-task"
+     ]
     },
     "T1.lower": {
      "state": "open"
@@ -26857,13 +26891,27 @@
      "state": "open"
     },
     "T4.upper": {
-     "state": "open"
+     "state": "touched",
+     "touching": [
+      "analytic-rlct",
+      "binomial-test-set",
+      "catoni-pac-bayes",
+      "demo-heldout-certificate",
+      "demo-modular-addition-chain",
+      "demo-sparse-parity-chain",
+      "finite-class-deviation",
+      "occam-binomial",
+      "trained-ridge-tail"
+     ]
     },
     "T4.lower": {
      "state": "open"
     },
     "T4.universal": {
-     "state": "open"
+     "state": "touched",
+     "touching": [
+      "t6-heldout-law"
+     ]
     }
    },
    "population.named.std-gaussian": {
