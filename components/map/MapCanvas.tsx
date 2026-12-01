@@ -6,7 +6,7 @@ import 'd3-transition';
 import { zoom as d3zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { strip } from '@/lib/maplayout';
 import type { DisplayStatus } from '@/lib/registry';
-import { STATUS_CODES, type MapModel } from './model';
+import { KIND, STATUS_CODES, type MapModel } from './model';
 
 /**
  * The map, drawn on one <canvas> from the skeleton's numbers (components/map/model.ts), in the
@@ -47,8 +47,9 @@ const SIDE = 76; // room for the camera buttons, mirrored on the left
 /** A group smaller than this on screen (px) is filled with its leaves' main colour. */
 const AGGREGATE = 2.5;
 
-/* Area colours: muted earth tones, one per axis, theorem family and library chapter, as in the
-   structure-ui map. Kind sets the lightness; each leaf takes one of five shades for texture. */
+/* Area colours: muted earth tones, one per axis, theorem quantity, bridge kind and blueprint
+   chapter, as in the structure-ui map. Kind sets the lightness; each leaf takes one of five shades
+   for texture. Foundations (entries shared by several cards) are a neutral stone. */
 const AXIS_HUE: Record<string, string> = {
   task: '#aab8c8',
   population: '#d9c6a8',
@@ -58,6 +59,15 @@ const AXIS_HUE: Record<string, string> = {
   objective: '#cfbcbf',
 };
 const PILLAR_HUE: Record<string, string> = { T1: '#b9c9c8', T2: '#aab8c8', T3: '#adc2ab', T4: '#d9c6a8', T5: '#cfbcbf', T6: '#c3b7c6' };
+/** Bridge kinds, in the order they compose. */
+const BRIDGE_HUE: Record<string, string> = {
+  'bridge.distance': '#b9c9c8',
+  'bridge.local-to-global': '#aab8c8',
+  'bridge.tester': '#adc2ab',
+  'bridge.transfer': '#d9c6a8',
+  'bridge.limit': '#cfbcbf',
+};
+const FOUNDATION_HUE = '#d2c9ba';
 const CHAPTER_HUES = ['#aab8c8', '#d9c6a8', '#adc2ab', '#c3b7c6', '#d0b4a2', '#b9c9c8', '#d8cfb6', '#cfbcbf', '#d2c9ba'];
 /** Lightness by leaf class (CLS in lib/trees.ts): negative darkens towards ink, positive lightens towards white. */
 const CLS_TONE = [0, -0.16, 0, -0.08, 0.42, 0.5, -0.1, -0.16, 0.2];
@@ -294,8 +304,19 @@ function computePaints(m: MapModel, t: Theme): Paints {
   for (let i = 0; i < m.n; i++) {
     if (sk.depth[i] === 2) {
       const band = m.band[i];
-      hue[i] = band === 'assumptions' ? (AXIS_HUE[sk.id[i]] ?? '#cfccc3') : band === 'theorems' ? (PILLAR_HUE[sk.id[i]] ?? '#cfccc3') : CHAPTER_HUES[chapter++ % CHAPTER_HUES.length];
-    } else if (sk.depth[i] > 2) hue[i] = hue[sk.parent[i]];
+      const id = sk.id[i];
+      hue[i] =
+        band === 'assumptions'
+          ? (AXIS_HUE[id] ?? '#cfccc3')
+          : id.endsWith(':foundations') || band === 'foundations'
+            ? FOUNDATION_HUE
+            : band === 'theorems'
+              ? (PILLAR_HUE[id] ?? '#cfccc3')
+              : band === 'bridge'
+                ? (BRIDGE_HUE[id] ?? '#cfccc3')
+                : // Blueprint chapters awaiting a card: their chapter's hue, paled.
+                  mix(CHAPTER_HUES[chapter++ % CHAPTER_HUES.length], '#ffffff', 0.82);
+    } else if (sk.depth[i] > 2) hue[i] = sk.id[i].endsWith(':foundations') ? FOUNDATION_HUE : hue[sk.parent[i]];
   }
   for (let i = m.n - 1; i > 0; i--) {
     if (m.hasChildren(i)) {
@@ -439,6 +460,7 @@ export function MapCanvas({ model: m, colorBy, selected, litPrefix, edges, ring,
     const tiles: number[] = [];
     const fills: number[][] = Array.from({ length: colors.length * 2 }, () => []);
     const hatch: number[] = [];
+    const empties: number[] = [];
     for (let i = 1; i < m.n; ) {
       const x0 = sx(m.x0(i));
       const y0 = sy(m.y0(i));
@@ -454,6 +476,12 @@ export function MapCanvas({ model: m, colorBy, selected, litPrefix, edges, ring,
         continue;
       }
       tiles.push(i);
+      // An empty cell (a quantity × modality pair with no theorem yet) is a gap: an outline, not a tile.
+      if (sk.kind[i] === KIND.empty) {
+        empties.push(i);
+        i = m.end[i];
+        continue;
+      }
       fills[paint[i] * 2 + (lit(i) ? 0 : 1)].push(i);
       if (colorBy === 'area' && paints.hatched[i]) hatch.push(i);
       i = m.end[i];
@@ -495,6 +523,20 @@ export function MapCanvas({ model: m, colorBy, selected, litPrefix, edges, ring,
         for (const i of hatch) ctx.rect(sx(m.x0(i)), sy(m.y0(i)), ww(i) * k, wh(i) * k);
         ctx.fill();
       }
+    }
+
+    /* 3c · Gaps: dashed outlines, so missing theorems stay visible. */
+    if (empties.length) {
+      ctx.strokeStyle = theme.lineInk;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      for (const i of empties) {
+        const w = ww(i) * k;
+        const h = wh(i) * k;
+        if (w < 3 || h < 3) continue;
+        ctx.strokeRect(sx(m.x0(i)) + 1.5, sy(m.y0(i)) + 1.5, w - 3, h - 3);
+      }
+      ctx.setLineDash([]);
     }
 
     /* 4 · Group frames and headers. Frames darken with size; header type scales with the band. */
@@ -595,7 +637,7 @@ export function MapCanvas({ model: m, colorBy, selected, litPrefix, edges, ring,
         const folded = m.hasChildren(i);
         const weight = folded ? 500 : 400;
         ctx.font = ts.font(12, weight);
-        ctx.fillStyle = theme.ink;
+        ctx.fillStyle = sk.kind[i] === KIND.empty ? theme.ink3 : theme.ink;
         const n = sk.count[i];
         const meta = folded ? `${m.childCount(i)} parts${n ? ` · ${n} results` : ''}` : n ? `${n} ${n === 1 ? 'result' : 'results'}` : '';
         const metaRow = meta && rows >= 2 ? 1 : 0;

@@ -1,8 +1,8 @@
 import { ASSUMPTION_SPACE } from '@/content/assumptions';
-import { RESULTS } from '@/content/results';
+import { COVERAGE, RESULTS, THEOREM_SCHEME } from '@/content/results';
 import { STAGES } from '@/content/stages';
 import { PROGRAMME_PROBLEMS } from '@/content/open-problems';
-import { PILLARS } from '@/content/pillars';
+import { BRIDGE_KINDS, MODALITIES, PILLARS } from '@/content/pillars';
 import formalJson from '@/content/formal/status.json';
 import type {
   Assumption,
@@ -85,7 +85,8 @@ function validate() {
     [...(r.dependsOn ?? []), ...(r.generalizes ?? []), ...(r.contradicts ?? [])].forEach(
       (d) => !results.has(d) && errors.push(`${r.id}: unknown result "${d}"`),
     );
-    if (r.kind !== 'definition' && !r.pillar && !r.chapter) errors.push(`${r.id}: a result needs a pillar (atlas card) or a chapter (proof library)`);
+    if (r.kind !== 'definition' && !r.pillar && !r.bridge && !r.chapter)
+      errors.push(`${r.id}: a result needs a pillar (theorem card), bridge fields (bridge card) or a chapter (blueprint entry)`);
     if (
       r.status === 'proved' &&
       r.kind !== 'definition' &&
@@ -110,6 +111,10 @@ export function allResults(): Result[] {
 }
 export function resultsInPillar(p: Pillar): Result[] {
   return allResults().filter((r) => r.pillar === p);
+}
+/** The bridge cards (core atlas/bridge). */
+export function bridgeCards(): Result[] {
+  return allResults().filter((r) => r.bridge);
 }
 
 /* ───────────────────────────── Formal overlay ───────────────────────────── */
@@ -219,7 +224,18 @@ export function pillarMeta(p: Pillar) {
   return PILLARS.find((x) => x.id === p)!;
 }
 
-export { STAGES, PILLARS, PROGRAMME_PROBLEMS };
+/** Where a result sits in the atlas, in words: its theorem family, bridge kind or blueprint chapter. */
+export function familyLabel(r: Result): string {
+  if (r.bridge) return `Bridge · ${BRIDGE_KINDS.find((k) => k.id === r.bridge!.kind)?.name ?? r.bridge.kind}`;
+  if (r.pillar) {
+    const name = COVERAGE?.quantities[r.pillar] ?? pillarMeta(r.pillar).name;
+    const modality = r.modality ? MODALITIES.find((m) => m.id === r.modality)?.name : undefined;
+    return [`${r.pillar} · ${name}`, modality].filter(Boolean).join(' · ');
+  }
+  return r.chapter ? `Blueprint · ${r.chapter}` : 'Foundations';
+}
+
+export { STAGES, PILLARS, MODALITIES, BRIDGE_KINDS, PROGRAMME_PROBLEMS, THEOREM_SCHEME, COVERAGE };
 
 export const FORMAL_LABEL: Record<FormalStatus, string> = {
   none: 'Not formalized',

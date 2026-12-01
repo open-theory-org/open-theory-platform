@@ -19,8 +19,8 @@ import {
   generalizationPath,
   generalizedBy,
   getAssumption,
+  familyLabel,
   getResult,
-  pillarMeta,
   stageOf,
 } from '@/lib/registry';
 import type { Result } from '@/lib/schema';
@@ -81,7 +81,7 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
               Map
             </Link>
             <span aria-hidden>/</span>
-            <span>{r.pillar ? `${r.pillar} · ${pillarMeta(r.pillar).name}` : r.chapter ? `Proof library · ${r.chapter}` : 'Foundations'}</span>
+            <span>{familyLabel(r)}</span>
           </nav>
           <p className="m-0 text-index text-ink-4 capitalize">{r.kind} {r.id}</p>
           <h1 className="m-0 max-w-4xl text-headline font-heavy">{r.title}</h1>
@@ -135,7 +135,13 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
             </table>
           ) : (
             <p className="m-0 text-note text-ink-3">
-              {r.chapter && !r.pillar ? 'Not stated: only atlas cards record the region a result covers.' : r.kind === 'definition' ? 'None: a definition of the foundations layer.' : 'None: it holds in every setting.'}
+              {r.chapter && !r.pillar
+                ? 'Not stated: only atlas cards record the region a result covers.'
+                : r.bridge
+                  ? 'None: a generic card, for any region.'
+                  : r.kind === 'definition'
+                    ? 'None: a definition of the foundations layer.'
+                    : 'None: it holds in every setting.'}
             </p>
           )}
           {r.regionLean === 'statement' ? (
@@ -300,7 +306,7 @@ export default async function TheoremPage({ params }: { params: Promise<{ id: st
 
         <dl className="m-0 grid grid-cols-[110px_minmax(0,1fr)] gap-x-4 gap-y-2 text-note">
           <dt className="text-ink-3">Family</dt>
-          <dd className="m-0">{r.pillar ? `${r.pillar} · ${pillarMeta(r.pillar).name}` : r.chapter ? `Proof library · ${r.chapter}` : 'Foundations'}</dd>
+          <dd className="m-0">{familyLabel(r)}</dd>
           <dt className="text-ink-3">Stage</dt>
           <dd className="m-0">{stage ? `${stage.id} · ${stage.name}` : '—'}</dd>
           {r.blueprint ? (

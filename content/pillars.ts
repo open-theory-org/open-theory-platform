@@ -1,4 +1,4 @@
-import type { Axis, Pillar } from '@/lib/schema';
+import type { Axis, BridgeKind, Modality, Pillar } from '@/lib/schema';
 
 export const PILLARS: { id: Pillar; name: string; question: string; target: string }[] = [
   {
@@ -37,6 +37,22 @@ export const PILLARS: { id: Pillar; name: string; question: string; target: stri
     question: 'How do T1–T5 extend and compose across families?',
     target: String.raw`\text{T1–T5 on }\mathfrak L\ \Longrightarrow\ \text{T1–T5 on }\mathfrak L'\supseteq\mathfrak L`,
   },
+];
+
+/** The three modalities of the theorem space (core docs/atlas.md §3). */
+export const MODALITIES: { id: Modality; name: string; meaning: string }[] = [
+  { id: 'upper', name: 'Upper bounds', meaning: 'The quantity is controlled on the region: a guarantee. Holds on every subregion.' },
+  { id: 'lower', name: 'Lower bounds', meaning: 'No method of the class does better on the region: a limit. Holds on every larger family.' },
+  { id: 'universal', name: 'Universality', meaning: 'The quantity does not depend on the details of the region. Holds on every subregion.' },
+];
+
+/** The five kinds of bridge card (core docs/atlas.md §4), in the order they compose. */
+export const BRIDGE_KINDS: { id: BridgeKind; name: string; meaning: string }[] = [
+  { id: 'distance', name: 'Distances', meaning: 'How far two tasks, populations or sampling laws are, so a neighbourhood of a region is a region.' },
+  { id: 'local-to-global', name: 'Local-to-global', meaning: 'If a local check rarely fails on a task, the task is near the region, within a constant.' },
+  { id: 'tester', name: 'Testers', meaning: 'Draws estimate how often the check fails: accepting places the task near the region, with high probability.' },
+  { id: 'transfer', name: 'Transfer', meaning: 'A theorem on a region holds on its neighbourhood, at a stated price.' },
+  { id: 'limit', name: 'Limits', meaning: 'No test under its access model can locate the region.' },
 ];
 
 export const AXES: { id: Axis; name: string; object: string; summary: string }[] = [

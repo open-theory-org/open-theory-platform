@@ -143,6 +143,18 @@ function ResultPanel({ d, onSelect }: { d: ResultDetail; onSelect: Select }) {
           </>
         ) : null}
       </dl>
+      {d.bridge?.length ? (
+        <dl className="m-0 mb-5 grid grid-cols-[96px_minmax(0,1fr)] gap-y-1.5 bg-well px-3 py-2.5 text-note">
+          {d.bridge.map((row, i) => (
+            <div key={i} className="contents">
+              <dt className="text-ink-3">{row.label}</dt>
+              <dd className="m-0">
+                <RichText>{row.value}</RichText>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       <div className="flex flex-wrap gap-2.5 pb-5">
         <ButtonLink href={`/theorems/${encodeURIComponent(d.id)}`} arrow>
           Theorem card

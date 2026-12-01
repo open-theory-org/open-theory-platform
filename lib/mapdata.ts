@@ -26,7 +26,7 @@ import {
   type DisplayStatus,
 } from './registry';
 import { FinderIndex, PRESETS, checkPresets } from './finder';
-import type { Citation, Pillar } from './schema';
+import type { Citation, Pillar, Result } from './schema';
 
 /**
  * The map's data, computed once on the server and served as static files (app/api/map/*):
@@ -183,6 +183,8 @@ export interface ResultDetail extends Common {
   genBy: Row[];
   literature: Citation[];
   agent: AgentInfo | null;
+  /** A bridge card's fields, as label/value rows. */
+  bridge?: { label: string; value: string }[];
 }
 
 export interface AssumptionDetail extends Common {
@@ -273,10 +275,37 @@ function resultDetail(id: string): ResultDetail {
     genBy: rowsOf(genBy),
     literature: r.literature ?? [],
     agent: agentInfo(id),
+    bridge: r.bridge ? bridgeRows(r.bridge) : undefined,
     edges,
     regions: r.assumptions,
     related: [],
   };
+}
+
+const BRIDGE_KIND: Record<string, string> = {
+  distance: 'Distance',
+  'local-to-global': 'Local-to-global',
+  tester: 'Tester',
+  transfer: 'Transfer',
+  limit: 'Limit',
+};
+
+/** A bridge card's fields in words, for the inspector. */
+function bridgeRows(b: NonNullable<Result['bridge']>): { label: string; value: string }[] {
+  const name = (a: string) => getAssumption(a)?.name ?? a;
+  const rows: { label: string; value: string }[] = [
+    { label: 'Bridge', value: BRIDGE_KIND[b.kind] ?? b.kind },
+    { label: 'Locates', value: `the ${b.axis} axis` },
+  ];
+  if (b.access) rows.push({ label: 'Access', value: b.access === 'samples' ? 'labelled samples' : 'queries the tester chooses' });
+  if (b.against?.length) rows.push({ label: 'Against', value: b.against.map(name).join(', ') });
+  if (b.downward) rows.push({ label: 'Holds', value: 'for every subregion' });
+  if (b.check) rows.push({ label: 'Local check', value: b.check });
+  if (b.query) rows.push({ label: 'Query law', value: b.query });
+  if (b.population) rows.push({ label: 'Population', value: b.population });
+  if (b.constant) rows.push({ label: b.kind === 'transfer' ? 'Price' : 'Constant', value: b.constant });
+  b.hypotheses?.forEach((h, i) => rows.push({ label: i ? '' : 'Conditions', value: h }));
+  return rows;
 }
 
 function assumptionDetail(id: string): AssumptionDetail {

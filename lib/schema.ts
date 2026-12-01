@@ -4,11 +4,12 @@
  * The assumption space and the results come from the core repo's atlas (content/atlas.json,
  * written by `npm run sync:atlas`); stages and programme questions are written here.
  *
- * One graph, many views. The map (both spaces in one treemap, with the proof graph
+ * One graph, many views. The map (the atlas's three parts in one treemap, with the proof graph
  * drawn on it), the research matrix, the timeline and the open-problem list are all derived from:
  *
  *   - the assumption space   (content/assumptions.ts, from content/atlas.json)
- *   - the result registry    (content/results.ts, from content/atlas.json)
+ *   - the result registry    (content/results.ts, from content/atlas.json): theorem cards, bridge
+ *                            cards and the blueprint entries they are made of
  *   - the research stages    (content/stages.ts)
  *   - programme questions    (content/open-problems.ts)
  *   - formal status overlay  (content/formal/status.json, published by the Lean core repo)
@@ -17,8 +18,49 @@
 /** The six axes of the learning-problem space. A fully specified instance is a point in their product. */
 export type Axis = 'task' | 'population' | 'sampling' | 'architecture' | 'algorithm' | 'objective';
 
-/** The six permanent theorem families. */
+/** The six permanent theorem families. Once the core's cards carry a quantity and a modality, a
+ *  theorem's pillar is its quantity (T1–T4), as in the core's blueprint metadata. */
 export type Pillar = 'T1' | 'T2' | 'T3' | 'T4' | 'T5' | 'T6';
+
+/** What a theorem proves about its quantity on the region: a guarantee, a limit, or independence
+ *  from the region's details. Upper and universal results pass down to subregions; lower ones up. */
+export type Modality = 'upper' | 'lower' | 'universal';
+
+/** How the theorem space is organized at the synced core commit. */
+export type TheoremScheme = 'pillars' | 'quantity-modality';
+
+/** The five kinds of bridge card (core atlas/bridge). */
+export type BridgeKind = 'distance' | 'local-to-global' | 'tester' | 'transfer' | 'limit';
+
+/** A bridge card's own fields: how a real task is located near a region, and what survives. */
+export interface BridgeInfo {
+  kind: BridgeKind;
+  /** The axis whose region is located. */
+  axis: Axis;
+  /** samples: passive labelled examples; queries: evaluations at inputs the tester chooses. */
+  access?: 'samples' | 'queries';
+  /** Assumption ids of the alternative (limit and tester cards). */
+  against?: string[];
+  /** Limit cards: the obstruction holds for every subregion. */
+  downward?: boolean;
+  /** Local-to-global: the Lean local check. */
+  check?: string;
+  /** Local-to-global: the query law. */
+  query?: string;
+  /** The population of the distance. */
+  population?: string;
+  /** Local-to-global: the constant c; transfer: the price in ε. */
+  constant?: string;
+  /** Side conditions, in words. */
+  hypotheses?: string[];
+}
+
+/**
+ * Where a blueprint entry is used, as anchors the map can place: `result:<card id>` (a theorem or
+ * bridge card), `assumption:<assumption id>` (a primitive, instance, generated family or axis) or
+ * `quantity:<T1…T4>`.
+ */
+export type Anchor = string;
 
 /** Authoring shape for the assumption tree. Ids are built from the parent path: `task.alg.group`. */
 export interface AssumptionInput {
@@ -81,10 +123,20 @@ export interface Result {
   id: string;
   title: string;
   kind: ResultKind;
-  /** Atlas cards have a pillar. Proof-library entries (blueprint lemmas, definitions…) do not. */
+  /** Theorem cards have a pillar (their quantity, under the quantity × modality scheme). */
   pillar?: Pillar;
-  /** Blueprint chapter of a proof-library entry (no pillar or region: only atlas cards carry those). */
+  /** Theorem cards, once the core states it. */
+  modality?: Modality;
+  /** Bridge cards: their kind and fields. Their `assumptions` are the primitives they locate. */
+  bridge?: BridgeInfo;
+  /** Blueprint chapter of an entry that is not itself a card (no pillar or region: only cards carry those). */
   chapter?: string;
+  /** Blueprint entries: the cards this entry is part of (it declares one of their Lean names). */
+  partOf?: Anchor[];
+  /** Blueprint entries: the cards that use it, directly or through other entries. */
+  usedBy?: Anchor[];
+  /** Blueprint entries no atlas card reaches but that a spec claim card names (core specs/). */
+  specClaims?: string[];
   /** Label in the core's blueprint, e.g. `lem:ridge_risk`. */
   blueprint?: string;
   status: MathStatus;
@@ -112,6 +164,32 @@ export interface Result {
   lean?: { decl: string };
   /** YYYY-MM the atlas card was added. */
   registered?: string;
+}
+
+/** A cell's state in the core's coverage matrix (primitive × quantity × modality). */
+export type CellState = 'covered' | 'covered-informal' | 'touched' | 'open';
+/** A world primitive's bridge status under one access model. */
+export type BridgeState = 'testable' | 'untestable' | 'split' | 'open';
+
+/**
+ * The core's coverage export (atlas/atlas.json, computed by check_atlas.py), keyed by assumption id.
+ * Pairs are `<quantity>.<modality>`, e.g. `T4.upper`. Absent before the core exports it.
+ */
+export interface Coverage {
+  quantities: Record<string, string>;
+  modalities: Modality[];
+  summary: Record<string, unknown>;
+  cells: Record<string, Record<string, { state: CellState; covering?: string[]; touching?: string[] }>>;
+  bridge: Record<string, Partial<Record<'samples' | 'queries', { status: BridgeState; testable: string[]; untestable: string[] }>>>;
+  instances: { instance: string; pair: string; theorems: string[] }[];
+  gaps: {
+    emptyPairs: string[];
+    instancePairs: { instance: string; pair: string }[];
+    matchedBounds: { quantity: string; upper: string; lower: string }[];
+    unmatchedUpper: { quantity: string; theorem: string }[];
+    unmatchedLower: { quantity: string; theorem: string }[];
+    openCards: { id: string; part: string; status: string }[];
+  };
 }
 
 export interface Stage {

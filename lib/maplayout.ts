@@ -1,4 +1,4 @@
-import { hierarchy, treemap, treemapDice, treemapSlice, treemapSquarify, type HierarchyRectangularNode } from 'd3-hierarchy';
+import { hierarchy, treemap, treemapDice, treemapSlice, treemapSquarify, type HierarchyNode, type HierarchyRectangularNode } from 'd3-hierarchy';
 import type { TreeDatum } from './trees';
 
 /**
@@ -7,9 +7,15 @@ import type { TreeDatum } from './trees';
  */
 
 export const W = 1600;
-export const H = 820;
-/** Share of the world height each band gets, whatever its number of leaves. */
-const SHARES: Record<string, number> = { assumptions: 0.44, theorems: 0.24, library: 0.32 };
+export const H = 880;
+/**
+ * Share of the world height each band gets, whatever its number of leaves. The bands mirror the
+ * core atlas: assumption space, theorem space and bridge, then the blueprint entries shared by
+ * several parts (foundations) and those no card reaches yet (unplaced, "Awaiting a card").
+ * A band missing from this table still gets a small share, never zero height.
+ */
+const SHARES: Record<string, number> = { assumptions: 0.39, theorems: 0.22, bridge: 0.14, foundations: 0.09, unplaced: 0.16 };
+const OTHER_SHARE = 0.06;
 
 /**
  * Header band of a group of size w × h, in world units: proportional to the box (as in the
@@ -19,7 +25,7 @@ const SHARES: Record<string, number> = { assumptions: 0.44, theorems: 0.24, libr
 export function strip(depth: number, w = Infinity, h = Infinity) {
   if (depth === 0) return 0;
   // Bands (assumptions, theorems, library) are large: a fixed title band.
-  if (depth === 1) return 38;
+  if (depth === 1) return Math.min(34, h * 0.4);
   const prop = Math.min(w, h * 1.6) * 0.08;
   // Cards (axes, T1–T6, chapters) and the blocks inside them keep a band their name can be read
   // in at the fitted zoom, within a share of their height; deeper blocks are proportional.
@@ -33,9 +39,37 @@ const outer = (w: number, h: number) => Math.min(w, h) * 0.004;
 type Cell = HierarchyRectangularNode<TreeDatum>;
 
 const squarify = treemapSquarify.ratio(1.3);
+/** A theorem-space card whose children are its modalities ('T1.upper', 'T1.lower', 'T1.universal'). */
+const modalCard = (node: HierarchyNode<TreeDatum>) =>
+  node.parent?.data.id === 'theorems' && !!node.children?.length && node.children.every((c) => c.data.id.startsWith(node.data.id + '.'));
+
+/** Each modality row gets at least this share of its quantity column, so a gap ("No theorem yet") stays readable. */
+const MIN_ROW = 0.2;
+
+/** Give every child at least `min` of the node's value, taking it proportionally from the larger children. */
+function floorShares(node: HierarchyNode<TreeDatum>, min: number) {
+  const kids = node.children ?? [];
+  const total = node.value ?? 0;
+  const floor = total * min;
+  const small = kids.filter((c) => (c.value ?? 0) < floor);
+  if (!small.length || small.length * floor >= total) return;
+  const bigTotal = kids.reduce((s, c) => s + ((c.value ?? 0) >= floor ? (c.value ?? 0) : 0), 0);
+  const rest = total - floor * small.length;
+  kids.forEach((c) => {
+    const v = c.value || 1e-9;
+    const target = v < floor ? floor : (v * rest) / bigTotal;
+    const f = target / v;
+    // d3 types `value` as read-only, but rescaling it after sum() is the supported way to reweight.
+    c.each((n) => {
+      (n as { value?: number }).value = (n.value ?? 0) * f;
+    });
+  });
+}
+
 function tile(node: Cell, x0: number, y0: number, x1: number, y1: number) {
   if (node.depth === 0) return treemapSlice(node, x0, y0, x1, y1); // bands stacked top to bottom
-  if (node.data.id === 'theorems') return treemapDice(node, x0, y0, x1, y1); // T1–T6 as columns
+  if (node.data.id === 'theorems') return treemapDice(node, x0, y0, x1, y1); // quantities as columns
+  if (modalCard(node)) return treemapSlice(node, x0, y0, x1, y1); // modalities as rows: a quantity × modality grid
   return squarify(node, x0, y0, x1, y1);
 }
 
@@ -50,16 +84,20 @@ export interface Rect {
 export function layout(tree: TreeDatum): Map<string, Rect> {
   const root = hierarchy(tree)
     .sum((d) => (d.children?.length ? 0 : (d.weight ?? 1)))
-    // Keep the authored order of bands, axes and families; sort deeper levels by size.
-    .sort((a, b) => (a.depth <= 2 ? 0 : (b.value ?? 0) - (a.value ?? 0)));
+    // Keep the authored order of bands, cards and modality rows; sort deeper levels by size.
+    .sort((a, b) => (a.depth <= 2 || a.parent?.parent?.data.id === 'theorems' ? 0 : (b.value ?? 0) - (a.value ?? 0)));
   const total = root.value ?? 1;
-  const used = root.children?.reduce((s, b) => s + (SHARES[b.data.id] ?? 0), 0) || 1;
+  const share = (id: string) => SHARES[id] ?? OTHER_SHARE;
+  const used = root.children?.reduce((s, b) => s + share(b.data.id), 0) || 1;
   root.children?.forEach((band) => {
-    const k = (((SHARES[band.data.id] ?? 0) / used) * total) / (band.value || 1);
+    const k = ((share(band.data.id) / used) * total) / (band.value || 1);
     // d3 types `value` as read-only, but rescaling it after sum() is the supported way to reweight.
     band.each((n) => {
       (n as { value?: number }).value = (n.value ?? 0) * k;
     });
+  });
+  root.each((n) => {
+    if (modalCard(n)) floorShares(n, MIN_ROW);
   });
   // Padding scales with the box, so every level keeps room for its children (see strip).
   const dims = (n: Cell) => [n.x1 - n.x0, n.y1 - n.y0] as const;
@@ -71,7 +109,7 @@ export function layout(tree: TreeDatum): Map<string, Rect> {
     .paddingBottom((n) => (n.depth <= 1 ? 0 : outer(...dims(n))))
     .paddingLeft((n) => (n.depth <= 1 ? 0 : outer(...dims(n))))
     // Wide gutters between the bands; proportional inside them.
-    .paddingInner((n) => (n.depth === 0 ? 30 : Math.max(n.depth === 1 ? 6 : 0, inner(...dims(n)))))
+    .paddingInner((n) => (n.depth === 0 ? 24 : Math.max(n.depth === 1 ? 6 : 0, inner(...dims(n)))))
     .round(false)(root);
   const out = new Map<string, Rect>();
   (root as Cell).each((n) => out.set(n.data.id, { x0: n.x0, y0: n.y0, x1: n.x1, y1: n.y1 }));

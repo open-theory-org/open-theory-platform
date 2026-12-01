@@ -7,9 +7,14 @@
  *                                                       # never uncommitted work in its tree
  *   OPENTHEORY_REF=<branch or commit>                   # default: main (remote) or HEAD (local)
  *
- * Reads atlas/assumptions, atlas/instances, atlas/theorems (TOML front matter, checked by the core's
- * tests/regression/check_atlas.py), blueprint/blueprint.json (dependencies and informal sketches,
+ * Reads the three parts of the core's atlas: atlas/assumptions and atlas/instances (the assumption
+ * space), atlas/theorems (the theorem space) and atlas/bridge (TOML front matter, checked by the
+ * core's tests/regression/check_atlas.py); atlas/atlas.json when the core exports it (coverage
+ * cells, bridge status, gap views); blueprint/blueprint.json (dependencies and informal sketches,
  * checked by export_blueprint.py --check) and blueprint/src/references.bib.
+ *
+ * Every blueprint entry records the cards it is part of (it declares one of their Lean names) and
+ * the cards that use it (through blueprint dependencies), so the map can place it inside them.
  *
  * Writes content/atlas.json (assumption tree + results) and content/formal/status.json
  * (opentheory.formal/v1). Both are generated: edit the core atlas, not these files.
@@ -114,6 +119,14 @@ function run() {
   /** card id → full dotted id in the platform's tree (axis.family.card). */
   const pathOf = new Map();
   const tree = [];
+  /** Core file of each assumption-space card (primitive, instance, generated file) → the ids it holds. */
+  const fileCards = new Map();
+  /** Lean names a card owns: a blueprint entry declaring one of them is part of that card. */
+  const leanOfCard = new Map();
+  const own = (path, id, names) => {
+    fileCards.set(path, [...(fileCards.get(path) ?? []), id]);
+    if (names.length) leanOfCard.set(id, new Set([...(leanOfCard.get(id) ?? []), ...names]));
+  };
 
   for (const [axis, name, summary] of AXES) {
     const root = { key: axis, name, summary, children: [] };
@@ -125,6 +138,7 @@ function run() {
     for (const path of mdIn(`atlas/assumptions/${axis}`)) {
       const c = card(path);
       if (c.axis !== axis) errors.push(`${path}: axis ${c.axis} in the ${axis} folder`);
+      own(path, c.id, [...(c.lean ?? []), ...(c.implies ?? []).map((i) => i.lean).filter(Boolean)]);
       if (!families.has(c.family)) families.set(c.family, []);
       families.get(c.family).push({
         key: key(c.id),
@@ -141,6 +155,7 @@ function run() {
     if (axis === 'task') {
       const inst = mdIn('atlas/instances').map((path) => {
         const c = card(path);
+        own(path, c.id, [...(c.lean ?? []), ...(c.facts ?? [])]);
         const fixes = Object.entries(c.fixes ?? {}).map(([a, ids]) => `${a}: ${ids.join(', ')}`);
         return {
           key: key(c.id),
@@ -164,12 +179,11 @@ function run() {
       root.children.push(group);
     }
 
-    /* Generated primitives (one per case found in Mathlib/TorchLean), grouped by source and family.
-     * The map folds a family into one tile until it is zoomed into, so they do not bury the
-     * hand-written cards that results assume. */
+    /* Generated primitives (one per case found in Mathlib/TorchLean), grouped by source and family. */
     const gen = new Map();
     for (const path of list(`atlas/assumptions/${axis}/generated`).filter((f) => f.endsWith('.toml'))) {
       for (const c of parseToml(readText(path)).card ?? []) {
+        own(path, c.id, []);
         if (!gen.has(c.source)) gen.set(c.source, new Map());
         const fams = gen.get(c.source);
         if (!fams.has(c.family)) fams.set(c.family, []);
@@ -213,76 +227,207 @@ function run() {
     pathOf.set(id, path);
   }
 
-  /* ───────────────────────────── Theorems ───────────────────────────── */
+  /* ───────────────────────────── Theorem space and bridge ───────────────────────────── */
 
   const blueprint = JSON.parse(readText('blueprint/blueprint.json'));
   const nodes = new Map(blueprint.nodes.map((n) => [n.id, n]));
   const bib = parseBib(readText('blueprint/src/references.bib') ?? '');
   const theorems = mdIn('atlas/theorems').map(card);
-  const byLabel = new Map(theorems.filter((t) => t.blueprint).map((t) => [t.blueprint, t.id]));
-
-  const chapterOf = chapters(readText('blueprint/src/content.tex') ?? '');
+  const bridge = mdIn('atlas/bridge').map(card);
+  /** What the core's check_atlas.py computes for map.md (cells, bridge status, gap views), when it exports it. */
+  const coreAtlas = JSON.parse(readText('atlas/atlas.json') ?? 'null');
+  /* The theorem space: 4 quantities × 3 modalities once the cards carry them, six pillars before. */
+  const scheme = theorems.some((t) => t.quantity) ? 'quantity-modality' : 'pillars';
+  /** A card's `blueprint` label is the card itself, not a separate entry. */
+  const byLabel = new Map([...theorems, ...bridge].filter((c) => c.blueprint).map((c) => [c.blueprint, c.id]));
+  const isAtlas = (label) => label.startsWith('atlas:');
   /** Result id of a blueprint entry: its atlas card when it has one, else the label (`lem:x` → `lem-x`). */
   const rid = (label) => byLabel.get(label) ?? label.replace(/:/g, '-');
-  /** What a blueprint entry uses, as result ids. */
-  const deps = (label) => {
-    const out = [...new Set((nodes.get(label)?.dependencies ?? []).filter((d) => nodes.has(d) && d !== label).map(rid))];
-    return out.length ? out : undefined;
-  };
+  const chapterOf = chapters(readText('blueprint/src/content.tex') ?? '');
 
   const MATH = { proved: 'proved', published: 'proved', sorry: 'in-progress', open: 'conjectured' };
+  /* An open bridge card has its local check in Lean but no proved constant yet. */
+  const BRIDGE_MATH = { proved: 'proved', published: 'proved', open: 'in-progress' };
+  const BRIDGE_KINDS = ['distance', 'local-to-global', 'tester', 'transfer', 'limit'];
   const ROLE = { formalizes: 'proof', proves: 'proof', background: 'background', implements: 'background', evidence: 'evidence' };
   const leanFiles = list('formal').filter((f) => f.endsWith('.lean')).map((f) => [f, readText(f)]);
 
-  const results = [];
-  const declarations = {};
-  for (const t of theorems.sort((a, b) => a.id.localeCompare(b.id))) {
-    const where = t.path;
-    const assumptions = (t.region ?? []).map((id) => {
-      if (!pathOf.has(id)) errors.push(`${where}: region names unknown primitive "${id}"`);
-      return pathOf.get(id);
-    });
-    const node = t.blueprint ? nodes.get(t.blueprint) : undefined;
-    if (t.blueprint && !node) errors.push(`${where}: blueprint label ${t.blueprint} not in blueprint.json`);
-    const literature = (t.references ?? []).map((r) => {
+  for (const t of theorems) own(t.path, t.id, t.lean ?? []);
+  for (const c of bridge) own(c.path, c.id, [...(c.lean ?? []), c.check].filter(Boolean));
+
+  /* ── Where each blueprint entry belongs ──
+   * An anchor is what the map can place: `result:<card id>` (theorem or bridge card),
+   * `assumption:<tree id>` (a primitive, instance, generated family or axis) or `quantity:<T>`.
+   * An entry is part of a card when it declares one of the card's Lean names; it is used by every
+   * anchor whose card reaches it through blueprint dependencies. lib/trees.ts places it inside
+   * the smallest group holding all of them. */
+  const cardIds = new Set([...theorems, ...bridge].map((c) => c.id));
+  const anchorOf = (id) => (cardIds.has(id) ? `result:${id}` : pathOf.has(id) ? `assumption:${pathOf.get(id)}` : null);
+  /** Anchor of a core file: its card, or the smallest group holding every card in it (a generated file). */
+  const fileAnchor = (path) => {
+    const ids = fileCards.get(path);
+    if (!ids) return null;
+    if (ids.length === 1) return anchorOf(ids[0]);
+    const paths = ids.map((id) => pathOf.get(id).split('.'));
+    let k = 0;
+    while (paths.every((p) => k < p.length && p[k] === paths[0][k])) k++;
+    return `assumption:${paths[0].slice(0, k).join('.')}`;
+  };
+  /** The anchors a blueprint node stands for: a card's label, or one of the core's atlas: nodes. */
+  const anchorsOfNode = (n) => {
+    if (byLabel.has(n.id)) return [`result:${byLabel.get(n.id)}`];
+    if (!isAtlas(n.id)) return [];
+    if (n.atlas?.card) return [fileAnchor(n.atlas.card)].filter(Boolean);
+    const [, kind, ...rest] = n.id.split(':');
+    if (kind === 'axis') return [`assumption:${rest[0]}`];
+    if (kind === 'pillar') return [`quantity:${n.atlas?.quantity ?? n.atlas?.pillar ?? rest[0]}`];
+    if (kind === 'instance-facts') return [anchorOf(rest[0])].filter(Boolean);
+    if (kind === 'implies') {
+      const [axis, from, to] = rest;
+      if (from === 'gen') return [fileAnchor(`atlas/assumptions/${axis}/generated/${to}.toml`) ?? `assumption:${axis}`];
+      return [anchorOf(from), anchorOf(to)].filter(Boolean);
+    }
+    return [];
+  };
+  const leanNames = (n) => (n.leanNames?.length ? n.leanNames : n.leanName ? [n.leanName] : []);
+  const leanOfAnchor = [...leanOfCard].map(([id, names]) => [anchorOf(id), names]).filter(([a]) => a);
+
+  /** label → anchors the entry is part of (it declares one of their Lean names). */
+  const partOf = new Map();
+  /** label → anchors it stands for or is part of: the roots the dependency walk starts from. */
+  const roots = new Map();
+  for (const n of blueprint.nodes) {
+    let anchors = anchorsOfNode(n);
+    if (isAtlas(n.id) && !anchors.length) errors.push(`blueprint node ${n.id}: no atlas card, axis or quantity to place it on`);
+    if (!anchors.length && !isAtlas(n.id)) {
+      const names = leanNames(n);
+      anchors = [...new Set(leanOfAnchor.filter(([, set]) => names.some((x) => set.has(x))).map(([a]) => a))];
+      if (anchors.length) partOf.set(n.id, anchors);
+    }
+    if (anchors.length) roots.set(n.id, anchors);
+  }
+  /** label → anchors whose cards use it, directly or through other entries. */
+  const usedBy = new Map();
+  for (const [label, anchors] of roots) {
+    const seen = new Set();
+    const stack = [...(nodes.get(label).dependencies ?? [])];
+    while (stack.length) {
+      const d = stack.pop();
+      if (seen.has(d) || !nodes.has(d)) continue;
+      seen.add(d);
+      if (!usedBy.has(d)) usedBy.set(d, new Set());
+      anchors.forEach((a) => usedBy.get(d).add(a));
+      stack.push(...(nodes.get(d).dependencies ?? []));
+    }
+  }
+  const entries = blueprint.nodes.filter((n) => !isAtlas(n.id) && !byLabel.has(n.id));
+  const unreached = entries.filter((n) => !partOf.has(n.id) && !usedBy.has(n.id)).map((n) => n.id);
+  /* The core computes the same list for map.md: the two definitions must agree. */
+  const coreUnreached = coreAtlas?.gaps?.unreached_blueprint;
+  if (coreUnreached) {
+    const theirs = new Set(coreUnreached.map((e) => e.label));
+    const mine = new Set(unreached);
+    const diff = [...[...mine].filter((x) => !theirs.has(x)).map((x) => `+${x}`), ...[...theirs].filter((x) => !mine.has(x)).map((x) => `-${x}`)];
+    if (diff.length) errors.push(`entries no card reaches differ from the core's atlas/atlas.json (+ here only, - core only): ${diff.join(', ')}`);
+  }
+  const specClaims = new Map((coreUnreached ?? []).filter((e) => e.spec_claims?.length).map((e) => [e.label, e.spec_claims]));
+  /** Entries that are part of a card, by card id: the card uses them. */
+  const partsOfCard = new Map();
+  for (const [label, anchors] of partOf)
+    anchors.filter((a) => a.startsWith('result:')).forEach((a) => partsOfCard.set(a.slice(7), [...(partsOfCard.get(a.slice(7)) ?? []), label]));
+
+  /** What a card or entry uses, as result ids (atlas: nodes are the assumption space, not results). */
+  const depsOf = (label, extra = []) => {
+    const self = label ? rid(label) : null;
+    const out = [...new Set([...(label ? nodes.get(label)?.dependencies ?? [] : []), ...extra].filter((d) => nodes.has(d) && !isAtlas(d)).map(rid))].filter((d) => d !== self);
+    return out.length ? out : undefined;
+  };
+  const cite = (c) => {
+    const out = (c.references ?? []).map((r) => {
       const e = bib.get(r.key);
-      if (!e) errors.push(`${where}: reference ${r.key} not in references.bib`);
+      if (!e) errors.push(`${c.path}: reference ${r.key} not in references.bib`);
       return e ? { ...e, role: ROLE[r.relation] ?? 'background' } : null;
     }).filter(Boolean);
+    return out.length ? out : undefined;
+  };
+  const primitives = (c, field) =>
+    (c[field] ?? []).map((id) => {
+      if (!pathOf.has(id)) errors.push(`${c.path}: ${field} names unknown primitive "${id}"`);
+      return pathOf.get(id);
+    }).filter(Boolean);
 
+  const results = [];
+  const declarations = {};
+  /* Formal status. The core's CI audits the axioms of every blueprint name and fails a proved
+   * (\leanok) node that uses sorryAx, so a proved card is kernel-verified. */
+  const declareCard = (c) => {
+    const formal = c.status === 'proved' ? 'verified' : c.status === 'sorry' ? 'sorry' : c.lean?.length ? 'statement' : null;
+    if (formal && c.lean?.length) declarations[c.id] = { decl: c.lean[0], status: formal, axioms: [], ...locate(c.lean[0]) };
+  };
+
+  for (const t of theorems.sort((a, b) => a.id.localeCompare(b.id))) {
+    const node = t.blueprint ? nodes.get(t.blueprint) : undefined;
+    if (t.blueprint && !node) errors.push(`${t.path}: blueprint label ${t.blueprint} not in blueprint.json`);
+    const quantity = t.quantity ?? t.pillar;
+    if (scheme === 'quantity-modality' && !['upper', 'lower', 'universal'].includes(t.modality)) errors.push(`${t.path}: modality "${t.modality}" is not upper, lower or universal`);
     results.push({
       id: t.id,
       title: t.heading.replace(/^T\d\s*:\s*/, ''),
       kind: 'theorem',
-      pillar: t.pillar,
+      pillar: quantity,
+      modality: scheme === 'quantity-modality' ? t.modality : undefined,
       status: MATH[t.status] ?? 'unexplored',
       summary: t.paragraphs.join('\n\n'),
       regionLean: t.region_lean === 'statement' || t.region_lean === 'informal' ? t.region_lean : undefined,
-      assumptions,
-      dependsOn: t.blueprint ? deps(t.blueprint) : undefined,
+      assumptions: primitives(t, 'region'),
+      dependsOn: depsOf(t.blueprint, partsOfCard.get(t.id)),
       blueprint: t.blueprint ?? undefined,
       proofSketch: node?.informalSketch ?? undefined,
-      literature: literature.length ? literature : undefined,
+      literature: cite(t),
       lean: t.lean?.length ? { decl: t.lean[0] } : undefined,
       registered: firstCommitMonth(t.path),
     });
-
-    /* Formal status. The core's CI audits the axioms of every blueprint name and fails a proved
-     * (\leanok) node that uses sorryAx, so a proved card is kernel-verified. */
-    const formal = t.status === 'proved' ? 'verified' : t.status === 'sorry' ? 'sorry' : t.lean?.length ? 'statement' : null;
-    if (formal && t.lean?.length) {
-      const decl = t.lean[0];
-      declarations[t.id] = { decl, status: formal, axioms: [], ...locate(decl) };
-    }
+    declareCard(t);
   }
 
-  /* ───────────────────────────── Proof library ─────────────────────────────
-   * Every other blueprint entry (the full proof graph behind the atlas cards), placed by its
-   * blueprint chapter. Only the atlas cards say which pillar and region a result covers, so library
-   * entries carry neither: nothing is guessed. */
+  for (const c of bridge.sort((a, b) => a.id.localeCompare(b.id))) {
+    if (!BRIDGE_KINDS.includes(c.kind)) errors.push(`${c.path}: unknown bridge kind "${c.kind}"`);
+    const node = c.blueprint ? nodes.get(c.blueprint) : undefined;
+    if (c.blueprint && !node) errors.push(`${c.path}: blueprint label ${c.blueprint} not in blueprint.json`);
+    const against = primitives(c, 'against');
+    results.push({
+      id: c.id,
+      title: stripPrefix(c.heading, ['Distance', 'Local-to-global', 'Tester', 'Transfer', 'Limit']).replace(/^./, (x) => x.toUpperCase()),
+      kind: 'theorem',
+      status: BRIDGE_MATH[c.status] ?? 'unexplored',
+      summary: c.paragraphs.join('\n\n'),
+      assumptions: primitives(c, 'primitives'),
+      bridge: {
+        kind: c.kind,
+        axis: c.axis,
+        access: c.access ?? undefined,
+        against: against.length ? against : undefined,
+        downward: c.downward ?? undefined,
+        check: c.check ?? undefined,
+        query: c.query ?? undefined,
+        population: c.population ?? undefined,
+        constant: c.constant ?? undefined,
+        hypotheses: c.hypotheses?.length ? c.hypotheses : undefined,
+      },
+      dependsOn: depsOf(c.blueprint, partsOfCard.get(c.id)),
+      blueprint: c.blueprint ?? undefined,
+      proofSketch: node?.informalSketch ?? undefined,
+      literature: cite(c),
+      lean: c.lean?.length ? { decl: c.lean[0] } : undefined,
+      registered: firstCommitMonth(c.path),
+    });
+    declareCard(c);
+  }
+
+  /* ── Blueprint entries: the lemmas and definitions the cards are made of ── */
   const KIND = { theorem: 'theorem', lemma: 'lemma', corollary: 'corollary', definition: 'definition' };
-  for (const n of blueprint.nodes) {
-    if (byLabel.has(n.id)) continue;
+  const sorted = (set) => (set ? [...set].sort() : undefined);
+  for (const n of entries) {
     const kind = KIND[n.kind] ?? 'lemma';
     const definition = kind === 'definition';
     const proved = Boolean(n.proofFormalized && n.isVerified);
@@ -296,14 +441,19 @@ function run() {
       chapter: chapterOf.get(n.id) ?? 'Other',
       blueprint: n.id,
       assumptions: [],
-      dependsOn: deps(n.id),
+      dependsOn: depsOf(n.id),
       proofSketch: n.informalSketch ?? undefined,
       lean: n.leanName ? { decl: n.leanName } : undefined,
+      partOf: sorted(partOf.get(n.id)),
+      usedBy: sorted(usedBy.get(n.id)),
+      specClaims: specClaims.get(n.id),
     });
     /* A definition is verified once its statement elaborates; a result once its proof does. */
     const formal = definition ? (n.statementFormalized && n.isVerified ? 'verified' : null) : proved ? 'verified' : n.statementFormalized ? 'statement' : null;
     if (formal && n.leanName) declarations[id] = { decl: n.leanName, status: formal, axioms: [], ...locate(n.leanName) };
   }
+
+  const coverage = coverageOf(coreAtlas);
 
   /* An empty atlas means the core at this commit has none (or the layout moved): keep the current map. */
   if (!theorems.length || !pathOf.size) errors.push(`no atlas cards in ${REPO} at ${commit.slice(0, 7)} (atlas/theorems, atlas/assumptions)`);
@@ -317,8 +467,10 @@ function run() {
     source: REPO,
     commit,
     committedAt,
+    theoremSpace: scheme,
     assumptions: tree,
     results,
+    coverage,
   });
   writeJson(OUT_FORMAL, {
     schema: 'opentheory.formal/v1',
@@ -331,9 +483,51 @@ function run() {
 
   const count = (ns) => ns.reduce((s, n) => s + 1 + count(n.children ?? []), 0);
   console.log(
-    `Synced ${REPO} @ ${commit.slice(0, 7)}: ${count(tree)} assumption nodes, ${results.length} results, ` +
-      `${Object.values(declarations).filter((d) => d.status === 'verified').length} verified in Lean.`,
+    `Synced ${REPO} @ ${commit.slice(0, 7)}: ${count(tree)} assumption nodes, ${theorems.length} theorem cards (${scheme}), ` +
+      `${bridge.length} bridge cards, ${entries.length} blueprint entries (${partOf.size} part of a card, ${unreached.length} reached by no card), ` +
+      `${Object.values(declarations).filter((d) => d.status === 'verified').length} verified in Lean${coreAtlas ? ', coverage from atlas/atlas.json' : ''}.`,
   );
+
+  /**
+   * The core's coverage export (atlas/atlas.json, written by check_atlas.py), keyed by the map's
+   * assumption ids. The platform shows these; it never recomputes the closure and modality rules.
+   */
+  function coverageOf(a) {
+    if (!a) return undefined;
+    const at = (id) => {
+      if (!pathOf.has(id)) errors.push(`atlas/atlas.json names unknown primitive or instance "${id}"`);
+      return pathOf.get(id) ?? id;
+    };
+    const cells = {};
+    for (const c of a.cells ?? []) {
+      const cell = { state: c.state };
+      if (c.covering?.length) cell.covering = c.covering;
+      if (c.touching?.length) cell.touching = c.touching;
+      (cells[at(c.primitive)] ??= {})[`${c.quantity}.${c.modality}`] = cell;
+    }
+    const located = {};
+    for (const b of a.bridge ?? []) {
+      const ids = (xs) => [...new Set((xs ?? []).map((x) => x.card))];
+      (located[at(b.primitive)] ??= {})[b.access] = { status: b.status, testable: ids(b.testable), untestable: ids(b.untestable) };
+    }
+    const g = a.gaps ?? {};
+    return {
+      quantities: a.quantities,
+      modalities: a.modalities,
+      summary: a.summary,
+      cells,
+      bridge: located,
+      instances: (a.instances ?? []).map((i) => ({ instance: at(i.instance), pair: `${i.quantity}.${i.modality}`, theorems: i.theorems })),
+      gaps: {
+        emptyPairs: (g.empty_pairs ?? []).map((p) => `${p.quantity}.${p.modality}`),
+        instancePairs: (g.instance_pairs ?? []).map((p) => ({ instance: at(p.instance), pair: `${p.quantity}.${p.modality}` })),
+        matchedBounds: g.matched_bounds ?? [],
+        unmatchedUpper: g.unmatched_upper ?? [],
+        unmatchedLower: g.unmatched_lower ?? [],
+        openCards: g.open_cards ?? [],
+      },
+    };
+  }
 
   /* ───────────────────────────── Helpers ───────────────────────────── */
 
