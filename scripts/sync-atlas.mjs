@@ -28,6 +28,7 @@ import { parse as parseToml } from 'smol-toml';
 const REPO = 'https://github.com/open-theory-org/open-theory';
 const OUT_ATLAS = new URL('../content/atlas.json', import.meta.url);
 const OUT_FORMAL = new URL('../content/formal/status.json', import.meta.url);
+const OUT_GENERATIVE = new URL('../content/generative-atlas.json', import.meta.url);
 
 const AXES = [
   ['task', 'Task structure', 'Properties of the input/output spaces, the target map and the target family.'],
@@ -257,6 +258,24 @@ function run() {
   const BRIDGE_KINDS = ['distance', 'local-to-global', 'tester', 'transfer', 'limit'];
   const ROLE = { formalizes: 'proof', proves: 'proof', background: 'background', implements: 'background', evidence: 'evidence' };
   const leanFiles = list('formal').filter((f) => f.endsWith('.lean')).map((f) => [f, readText(f)]);
+  /* Single-pass index of every Lean declaration short-name → [{ file, line, namespaces }] for O(1) locate(). */
+  const declIndex = new Map();
+  const DECL_RE = /^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+)*(?:theorem|lemma|def|abbrev|structure|class|instance)\s+([\w.']+)(?![\w'.])/gm;
+  for (const [file, text] of leanFiles) {
+    const namespaces = [...text.matchAll(/^\s*namespace\s+([\w.]+)/gm)].map((m) => m[1]);
+    let line = 1;
+    let lastIdx = 0;
+    for (const m of text.matchAll(DECL_RE)) {
+      const target = m.index + m[0].length - m[0].trimStart().length;
+      for (let i = lastIdx; i < target; i++) if (text.charCodeAt(i) === 10) line++;
+      lastIdx = target;
+      const fullName = m[1];
+      const shortName = fullName.split('.').pop();
+      if (!declIndex.has(shortName)) declIndex.set(shortName, []);
+      declIndex.get(shortName).push({ file, line, namespaces });
+    }
+  }
+  const locateCache = new Map();
 
   for (const t of theorems) own(t.path, t.id, t.lean ?? []);
   for (const c of bridge) own(c.path, c.id, [...(c.lean ?? []), c.check].filter(Boolean));
@@ -575,6 +594,317 @@ function run() {
       `${Object.values(declarations).filter((d) => d.status === 'verified').length} verified in Lean${coreAtlas ? ', coverage from atlas/atlas.json' : ''}.`,
   );
 
+  syncGenerative();
+
+  /**
+   * Sync the Lean-certified Generative Atlas views (`atlas/views/*.json`) into a single compact,
+   * normalized static dataset (`content/generative-atlas.json`) for the platform treemap.
+   *
+   * Zero verification status or axioms are computed here: every status, axiom list, frontier role,
+   * sharp bracket, and Bridge classification is copied faithfully from the core's Lean-certified views.
+   */
+  function syncGenerative() {
+    const rawAssump = readText('atlas/views/assumptions-treemap.json');
+    const rawTheorems = readText('atlas/views/theorems-treemap.json');
+    if (!rawAssump || !rawTheorems) return;
+
+    const assumpTree = JSON.parse(rawAssump);
+    const theoremTree = JSON.parse(rawTheorems);
+    const bridgeOverlay = JSON.parse(readText('atlas/views/bridge-overlay.json') ?? 'null');
+    const frontierBrackets = JSON.parse(readText('atlas/views/frontier-brackets.json') ?? 'null');
+    const auditView = JSON.parse(readText('atlas/views/audit-view.json') ?? 'null');
+    const proofDag = JSON.parse(readText('atlas/views/proof-dag.json') ?? 'null');
+
+    /* Fallback metadata maps (used seamlessly when syncing against commits before views.py display polish). */
+    const M1_CTXS = new Set(['ctx_bare', 'ctx_top', 'ctx_metric', 'ctx_meas', 'ctx_prob', 'ctx_cost', 'ctx_borel_prob', 'ctx_full']);
+    const ACRONYMS = {
+      iid: 'i.i.d.', slt: 'SLT', icl: 'ICL', dro: 'DRO', l3: 'L3', sota: 'SOTA',
+      ml: 'ML', dl: 'DL', gd: 'GD', sgd: 'SGD', tv: 'TV', kl: 'KL',
+      prob: 'Probability', meas: 'Measurable', top: 'Topological', wellposed: 'Well-Posed',
+      borel: 'Borel', info: 'Information', arch: 'Architecture', archs: 'Architectures',
+    };
+    const NOISE_PREFIXES = ['Decidable', 'NeZero', 'Subsingleton', 'Inhabited'];
+    const scopeFromAudit = new Map();
+    for (const [instName, info] of Object.entries(auditView?.scope_breakdown?.task_instance_labs ?? {})) {
+      for (const cid of info?.context_ids ?? []) scopeFromAudit.set(cid, { scope: 'task_instance', instanceName: instName });
+    }
+    const formatTitle = (cid, desc, scope) => {
+      if (cid.startsWith('ctx_instance_')) {
+        const m = String(desc ?? '').match(/\bfor\s+([A-Za-z][A-Za-z0-9_]*)\s*$/);
+        if (m) {
+          const split = m[1].replace(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/g, ' ').replace(/_/g, ' ');
+          return split.split(/\s+/).map((w) => ACRONYMS[w.toLowerCase()] ?? w).join(' ') + ' (Instance)';
+        }
+      }
+      if (scope === 'task_instance' && String(desc ?? '').includes(': ')) {
+        const phrase = String(desc).split(': ', 2)[1].split(' (', 1)[0].trim();
+        if (phrase && phrase.length <= 64) {
+          return phrase.replace(/_/g, ' ').split(/\s+/).map((w) => ACRONYMS[w.toLowerCase()] ?? (w[0].toUpperCase() + w.slice(1))).join(' ');
+        }
+      }
+      const stem = cid.replace(/^ctx_(?:instance_)?/, '');
+      const title = stem.split('_').filter(Boolean).map((p) => ACRONYMS[p.toLowerCase()] ?? (p[0].toUpperCase() + p.slice(1))).join(' ') || cid;
+      return cid.startsWith('ctx_instance_') ? `${title} (Instance)` : title;
+    };
+    const cleanStructs = (raw) => {
+      const out = new Set();
+      for (const s of raw ?? []) {
+        const t = String(s).trim();
+        if (!t || t.includes('fun ') || t.includes('→')) continue;
+        const head = t.split(/[\s\[]/, 1)[0].replace(/^\(|\)$/g, '');
+        const short = head.includes('.') ? head.split('.').pop() : head;
+        if (!short || NOISE_PREFIXES.some((p) => short.startsWith(p))) continue;
+        out.add(short);
+      }
+      return [...out].sort();
+    };
+
+    /* Proof DAG lookup for lean_decl, axioms, composed steps, and sequent-to-sequent dependencies. */
+    const dagNodeById = new Map((proofDag?.nodes ?? []).map((n) => [n.sequent_id, n]));
+    const depsBySeq = new Map();
+    for (const e of proofDag?.edges ?? []) {
+      if (!depsBySeq.has(e.to_sequent_id)) depsBySeq.set(e.to_sequent_id, []);
+      depsBySeq.get(e.to_sequent_id).push(e.from_sequent_id);
+    }
+
+    /* Bridge regions per closure class (with distance metric when available). */
+    const bridgeByClass = new Map();
+    for (const br of bridgeOverlay?.bridge_regions ?? []) {
+      const cid = br.closure_class_id;
+      if (!bridgeByClass.has(cid)) bridgeByClass.set(cid, []);
+      bridgeByClass.get(cid).push({
+        access: br.access_model,
+        status: br.bridge_status,
+        ...(br.distance_metric && br.distance_metric !== 'unspecified' ? { metric: br.distance_metric } : {}),
+      });
+    }
+
+    /* 1 · Contexts & canonical Hasse assumption classes. */
+    const contexts = [];
+    const classes = [];
+    const ctxScopeMap = new Map();
+    for (const ctxNode of assumpTree.root?.children ?? []) {
+      const cid = ctxNode.context_id;
+      const fallbackScope = M1_CTXS.has(cid)
+        ? { scope: 'm1_frozen_logic', instanceName: null }
+        : scopeFromAudit.get(cid) ?? (cid.startsWith('ctx_instance_') ? { scope: 'task_instance', instanceName: cid.slice('ctx_instance_'.length) } : { scope: 'core_general_dl', instanceName: null });
+      const scope = ctxNode.scope ?? fallbackScope.scope;
+      const instanceName = ctxNode.instance_name ?? fallbackScope.instanceName ?? null;
+      const description = ctxNode.description ?? '';
+      const title = ctxNode.display_title ?? formatTitle(cid, description, scope);
+      const structs = ctxNode.display_structs ?? cleanStructs(ctxNode.active_structs);
+      ctxScopeMap.set(cid, { scope, instanceName, title });
+      contexts.push({
+        id: cid,
+        title,
+        scope,
+        instanceName,
+        description,
+        parentIds: ctxNode.parent_context_ids ?? [],
+        structs,
+        rawStructCount: (ctxNode.active_structs ?? []).length,
+      });
+
+      const walkClass = (node, parentId) => {
+        if (node.kind === 'closure_class') {
+          const loc = node.consistency_lean ? locate(node.consistency_lean) : {};
+          classes.push({
+            id: node.closure_class_id,
+            ctx: node.context_id,
+            parent: parentId,
+            label: node.label,
+            closureSize: node.closure_size ?? 0,
+            consistency: node.consistency_status ?? 'unknown',
+            consistencyLean: node.consistency_lean ?? null,
+            ...(loc.file ? { consistencyFile: loc.file, consistencyLine: loc.line } : {}),
+            sequentIds: node.sequent_ids ?? [],
+            bridge: bridgeByClass.get(node.closure_class_id) ?? (node.bridge_status ?? []).map((b) => ({ access: b.access_model, status: b.bridge_status })),
+          });
+          for (const ch of node.children ?? []) walkClass(ch, node.closure_class_id);
+        }
+      };
+      for (const rootCls of ctxNode.children ?? []) walkClass(rootCls, null);
+    }
+
+    /* 2 · Single-occurrence sequent leaves from theorems-treemap.json. */
+    const sequents = [];
+    const walkTheorems = (node, ctxId, clsId, headLabel) => {
+      if (node.kind === 'context') {
+        for (const ch of node.children ?? []) walkTheorems(ch, node.context_id, null, null);
+      } else if (node.kind === 'assumption_region') {
+        for (const ch of node.children ?? []) walkTheorems(ch, ctxId, node.closure_class_id, null);
+      } else if (node.kind === 'conclusion_head') {
+        for (const ch of node.children ?? []) walkTheorems(ch, ctxId, clsId, node.head ?? node.label);
+      } else if (node.kind === 'sequent_leaf') {
+        const dag = dagNodeById.get(node.sequent_id);
+        const leanDecl = node.lean_decl ?? dag?.lean_decl ?? null;
+        const axioms = node.axioms ?? dag?.axioms ?? [];
+        const steps = Array.isArray(dag?.steps) ? dag.steps.map((s) => s.lean_decl).filter(Boolean) : undefined;
+        const loc = leanDecl ? locate(leanDecl) : steps?.[0] ? locate(steps[0]) : {};
+        const deps = depsBySeq.get(node.sequent_id);
+        sequents.push({
+          id: node.sequent_id,
+          ctx: ctxId,
+          cls: clsId,
+          head: headLabel ?? node.observable_head ?? 'native:unknown',
+          observable: node.observable_head ?? headLabel ?? 'unknown',
+          label: node.label,
+          status: node.status,
+          tier: node.tier,
+          layer: node.view_layer === 'audit' ? 'audit' : 'substantive',
+          role: node.frontier_role ?? 'open-frontier',
+          certified: Boolean(node.certified_by_lean),
+          minimal: Boolean(node.proved_subset_minimal),
+          nonvacKernel: Boolean(node.nonvacuity_kernel_certified),
+          proofKind: dag?.proof_kind ?? null,
+          leanDecl,
+          ...(loc.file ? { leanFile: loc.file, leanLine: loc.line } : {}),
+          ...(steps?.length ? { steps } : {}),
+          axioms,
+          ...(node.bridge_transfer_ids?.length ? { transfers: node.bridge_transfer_ids } : {}),
+          ...(deps?.length ? { deps: [...new Set(deps)].sort() } : {}),
+        });
+      }
+    };
+    for (const ctxNode of theoremTree.root?.children ?? []) walkTheorems(ctxNode, null, null, null);
+
+    /* 3 · Sharp quantitative brackets [L_R, U_R]. */
+    const brackets = (frontierBrackets?.sharp_brackets ?? []).map((b) => ({
+      ctx: b.context_id,
+      cls: b.closure_class_id,
+      observable: b.observable_head,
+      status: b.bracket_status,
+      sealedRate: b.sealed_rate ?? null,
+      upper: b.upper_bounds?.[0]?.rate_expr ?? null,
+      lower: b.lower_bounds?.[0]?.rate_expr ?? null,
+      upperSeqId: b.upper_bounds?.[0]?.sequent_id || null,
+      lowerSeqId: b.lower_bounds?.[0]?.sequent_id || null,
+      upperCount: (b.upper_bounds ?? []).length,
+      lowerCount: (b.lower_bounds ?? []).length,
+      certified: Boolean(b.certified_by_lean),
+    }));
+
+    /* 4 · Bridge cards, transfers, and spec claims. */
+    const bridgeCards = (bridgeOverlay?.bridge_cards ?? []).map((c) => {
+      const decl = c.lean_decls?.[0] ?? null;
+      const loc = decl ? locate(decl) : {};
+      return {
+        id: c.id,
+        status: c.bridge_statuses?.[0] ?? c.bridge_status ?? 'bridge-open',
+        access: (c.access_models ?? [c.access_model]).filter(Boolean).join(', '),
+        metric: (c.distance_metrics ?? [c.distance_metric]).filter(Boolean).join(', '),
+        notes: c.notes ?? '',
+        constSummary: (c.local_to_global_consts ?? []).join('; '),
+        leanDecls: c.lean_decls ?? [],
+        ...(loc.file ? { leanFile: loc.file, leanLine: loc.line } : {}),
+        certified: Boolean(c.certified_by_lean),
+      };
+    });
+    const bridgeTransfers = (bridgeOverlay?.bridge_transfers ?? []).map((t) => {
+      const loc = t.lean_decl ? locate(t.lean_decl) : {};
+      return {
+        id: t.id,
+        sequentId: t.sequent_id ?? null,
+        metric: t.distance_metric ?? '',
+        scope: t.transfer_scope ?? '',
+        targetClass: t.target_setting_class ?? '',
+        penalty: t.penalty_formula ?? '',
+        leanDecl: t.lean_decl ?? null,
+        ...(loc.file ? { leanFile: loc.file, leanLine: loc.line } : {}),
+        certified: Boolean(t.certified_by_lean),
+      };
+    });
+    const specClaims = (bridgeOverlay?.spec_claims ?? []).map((s) => {
+      const decl = s.sound_lean_decls?.[0] ?? s.lean_decls?.[0] ?? null;
+      const loc = decl ? locate(decl) : {};
+      return {
+        id: s.id,
+        observable: s.observable ?? '',
+        domain: s.domain ?? '',
+        assuranceLevel: s.assurance_level ?? '',
+        regionLean: s.region_lean ?? 'informal',
+        sequentIds: s.sequent_ids ?? [],
+        leanDecls: s.lean_decls ?? [],
+        ...(loc.file ? { leanFile: loc.file, leanLine: loc.line } : {}),
+        certified: Boolean(s.certified_by_lean),
+      };
+    });
+
+    /* 5 · Summary counters (straight from Lean-certified views). */
+    const scopeBreakdown = {};
+    for (const ctx of contexts) {
+      scopeBreakdown[ctx.scope] ??= { contexts: 0, sequents: 0, substantive: 0, audit: 0 };
+      scopeBreakdown[ctx.scope].contexts++;
+    }
+    for (const s of sequents) {
+      const sc = ctxScopeMap.get(s.ctx)?.scope ?? 'core_general_dl';
+      scopeBreakdown[sc] ??= { contexts: 0, sequents: 0, substantive: 0, audit: 0 };
+      scopeBreakdown[sc].sequents++;
+      if (s.layer === 'audit') scopeBreakdown[sc].audit++;
+      else scopeBreakdown[sc].substantive++;
+    }
+
+    const fbSum = frontierBrackets?.summary_counts ?? {};
+    const brSum = bridgeOverlay?.summary_counts ?? {};
+    const avToggle = auditView?.toggle_summary ?? {};
+    const toggle = theoremTree.audit_toggle_summary ?? {};
+    const summary = {
+      contexts: contexts.length,
+      closureClasses: classes.length,
+      sequents: sequents.length,
+      substantiveSequents: toggle.substantive_leaves ?? sequents.filter((s) => s.layer === 'substantive').length,
+      auditSequents: toggle.audit_leaves ?? sequents.filter((s) => s.layer === 'audit').length,
+      trueCeiling: toggle.true_ceiling_leaves ?? 0,
+      falseFloor: toggle.false_floor_leaves ?? 0,
+      openFrontier: toggle.open_frontier_leaves ?? 0,
+      inheritedTrue: toggle.inherited_true_leaves ?? 0,
+      nonvacuityKernelCertified: avToggle.nonvacuity_kernel_certified_count ?? sequents.filter((s) => s.nonvacKernel).length,
+      provedSubsetMinimal: avToggle.proved_subset_minimal_count ?? sequents.filter((s) => s.minimal).length,
+      frontierCount: fbSum.total_frontiers ?? 0,
+      frontierGridCells: fbSum.total_frontier_grid_cells ?? 0,
+      inheritedCompressed: fbSum.total_inherited_compressed_entries ?? 0,
+      sharpBrackets: brackets.length,
+      sealedBrackets: fbSum.sealed_brackets ?? brackets.filter((b) => b.status === 'sealed').length,
+      openGapBrackets: fbSum.open_gap_brackets ?? brackets.filter((b) => b.status === 'open-gap').length,
+      bridgeRegions: (bridgeOverlay?.bridge_regions ?? []).length,
+      bridgeCounts: {
+        whiteBoxCheckable: brSum.white_box_checkable ?? 0,
+        blackBoxTestable: brSum.black_box_testable ?? 0,
+        provablyUntestable: brSum.provably_untestable ?? 0,
+        bridgeOpen: brSum.bridge_open ?? 0,
+        certifiedTransfers: brSum.certified_transfers ?? bridgeTransfers.filter((t) => t.certified).length,
+        certifiedBridgeCards: brSum.certified_bridge_cards ?? bridgeCards.filter((c) => c.certified).length,
+        certifiedSpecClaims: brSum.certified_spec_claims ?? specClaims.filter((s) => s.certified).length,
+      },
+      missingMinimalityQueue: avToggle.missing_minimality_queue_count ?? (auditView?.missing_minimality_queue ?? []).length,
+      missingWitnessQueue: avToggle.missing_witness_queue_count ?? (auditView?.missing_witness_queue ?? []).length,
+      scopeBreakdown,
+    };
+
+    writeFileSync(
+      OUT_GENERATIVE,
+      JSON.stringify({
+        schema: 'opentheory.generative/v1',
+        source: REPO,
+        commit,
+        committedAt,
+        summary,
+        contexts,
+        classes,
+        sequents,
+        brackets,
+        bridgeCards,
+        bridgeTransfers,
+        specClaims,
+      }) + '\n',
+    );
+    console.log(
+      `Synced generative atlas @ ${commit.slice(0, 7)}: ${summary.contexts} contexts, ${summary.closureClasses} assumption classes, ` +
+        `${summary.sequents} sequents (${summary.substantiveSequents} substantive, ${summary.auditSequents} audit), ` +
+        `${summary.sharpBrackets} sharp brackets (${summary.sealedBrackets} sealed), ${summary.bridgeRegions} bridge regions.`,
+    );
+  }
+
   /**
    * The core's coverage export (atlas/atlas.json, written by check_atlas.py), keyed by the map's
    * assumption ids. The platform shows these; it never recomputes the closure and modality rules.
@@ -619,21 +949,19 @@ function run() {
   /* ───────────────────────────── Helpers ───────────────────────────── */
 
   function locate(decl) {
+    if (locateCache.has(decl)) return locateCache.get(decl);
     const name = decl.split('.').pop();
-    const re = new RegExp(`^\\s*(?:@\\[[^\\]]*\\]\\s*)?(?:private\\s+|protected\\s+|noncomputable\\s+)*(?:theorem|lemma|def|abbrev|structure|class|instance)\\s+(?:[\\w.]*\\.)?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w'.])`, 'm');
-    const hits = [];
-    for (const [file, text] of leanFiles) {
-      const m = re.exec(text);
-      if (m) hits.push({ file, line: text.slice(0, m.index + m[0].length - m[0].trimStart().length).split('\n').length });
+    const hits = declIndex.get(name) ?? [];
+    let res;
+    if (hits.length <= 1) res = hits[0] ? { file: hits[0].file, line: hits[0].line } : {};
+    else {
+      /* Same short name in several files: keep the one that opens the declaration's namespace. */
+      const ns = decl.split('.').slice(0, -1).join('.');
+      const inNs = hits.filter(({ namespaces }) => namespaces.some((m) => ns === m || ns.endsWith('.' + m)));
+      res = inNs.length === 1 ? { file: inNs[0].file, line: inNs[0].line } : {};
     }
-    if (hits.length <= 1) return hits[0] ?? {};
-    /* Same short name in several files: keep the one that opens the declaration's namespace. */
-    const ns = decl.split('.').slice(0, -1).join('.');
-    const inNs = hits.filter(({ file }) => {
-      const text = leanFiles.find(([f]) => f === file)[1];
-      return [...text.matchAll(/^\s*namespace\s+([\w.]+)/gm)].some((m) => ns === m[1] || ns.endsWith('.' + m[1]));
-    });
-    return inNs.length === 1 ? inNs[0] : {};
+    locateCache.set(decl, res);
+    return res;
   }
 
   function firstCommitMonth(path) {

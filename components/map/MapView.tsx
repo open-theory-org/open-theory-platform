@@ -6,22 +6,53 @@ import { STATUS_META, StatusGlyph, cn } from '@/components/ui';
 import { MapCanvas, EDGE_STYLE, type ColorBy, type DrawEdge, type OverlayKind } from './MapCanvas';
 import { Inspector } from './Inspector';
 import { FinderDialog, useFinder } from '@/components/finder/FinderDialog';
-import { MapModel, REF_CODES, STATUS_CODES, loadDetail, loadMap, loadSearch } from './model';
+import { MapModel, REF_CODES, STATUS_CODES, loadDetail, loadMap, loadSearch, type MapMode } from './model';
 import type { DisplayStatus } from '@/lib/registry';
 import type { NodeDetail, SearchRow, Selection } from '@/lib/mapdata';
 
-const LEGEND: DisplayStatus[] = ['unexplored', 'conjectured', 'in-progress', 'proved', 'verified', 'definition'];
+const LEGEND: DisplayStatus[] = ['unexplored', 'conjectured', 'in-progress', 'proved', 'verified', 'refuted', 'definition'];
 const EDGE_LEGEND: OverlayKind[] = ['depends', 'generalizes', 'assumes'];
 
+type ScopeFilter = 0 | 1 | 2 | 3;
+const SCOPE_OPTIONS: { code: ScopeFilter; label: string }[] = [
+  { code: 0, label: 'All' },
+  { code: 1, label: 'Core DL' },
+  { code: 2, label: 'Instances' },
+  { code: 3, label: 'M1' },
+];
+
 /**
- * The map page. It loads the skeleton once, then fetches a node's detail when it is selected:
- * the browser never holds the registry, so the map scales with the screen, not the library.
+ * The map page. Supports both the live Lean-certified Generative Atlas (default, with Audit toggle
+ * and Scope filtering) and the hand-authored Curated Cards atlas. Each view loads a compact static
+ * skeleton once and fetches 256-node detail chunks on demand.
  */
 export function MapView() {
-  const [model, setModel] = useState<MapModel | null>(null);
+  const params = useSearchParams();
+  const initialMode: MapMode = useMemo(() => {
+    const view = params.get('view');
+    const sel = params.get('select');
+    if (view === 'curated') return 'curated';
+    if (view === 'audit') return 'generative-audit';
+    if (sel && !sel.startsWith('gen:')) return 'curated';
+    return 'generative';
+  }, [params]);
+
+  const [mode, setMode] = useState<MapMode>(initialMode);
+  const [models, setModels] = useState<Partial<Record<MapMode, MapModel>>>({});
+  const [pendingCuratedSelect, setPendingCuratedSelect] = useState<string | null>(null);
+
   useEffect(() => {
-    loadMap().then(setModel);
-  }, []);
+    let live = true;
+    loadMap(mode).then((m) => {
+      if (live) setModels((prev) => ({ ...prev, [mode]: m }));
+    });
+    return () => {
+      live = false;
+    };
+  }, [mode]);
+
+  const model = models[mode] ?? null;
+
   if (!model) {
     return (
       <div className="flex h-full min-h-0 flex-col gap-3 ot-pad pt-4 pb-5">
@@ -30,7 +61,23 @@ export function MapView() {
       </div>
     );
   }
-  return <MapReady model={model} />;
+
+  return (
+    <MapReady
+      key={mode}
+      model={model}
+      mode={mode}
+      onModeChange={(next) => {
+        setPendingCuratedSelect(null);
+        setMode(next);
+      }}
+      pendingSelect={mode === 'curated' ? pendingCuratedSelect : null}
+      onShowCurated={(id) => {
+        setPendingCuratedSelect(id);
+        setMode('curated');
+      }}
+    />
+  );
 }
 
 function parseSelection(m: MapModel, v: string | null): Selection | null {
@@ -41,13 +88,27 @@ function parseSelection(m: MapModel, v: string | null): Selection | null {
   return ref && ref.id === v ? ref : null;
 }
 
-function MapReady({ model: m }: { model: MapModel }) {
+function MapReady({
+  model: m,
+  mode,
+  onModeChange,
+  pendingSelect,
+  onShowCurated,
+}: {
+  model: MapModel;
+  mode: MapMode;
+  onModeChange: (next: MapMode) => void;
+  pendingSelect: string | null;
+  onShowCurated: (id: string) => void;
+}) {
   const params = useSearchParams();
-  const [initial] = useState(() => parseSelection(m, params.get('select')));
+  const isGenerative = mode !== 'curated';
+  const [initial] = useState(() => parseSelection(m, pendingSelect ?? params.get('select')));
   const [selection, setSelection] = useState<Selection | null>(initial);
   const [flyTo, setFlyTo] = useState<{ i: number; n: number } | null>(initial ? { i: m.index(initial.id)!, n: 1 } : null);
   const [showAll, setShowAll] = useState(false);
   const [colorBy, setColorBy] = useState<ColorBy>('area');
+  const [scopeFilter, setScopeFilter] = useState<ScopeFilter>(0);
   const [detail, setDetail] = useState<NodeDetail | null>(null);
   const finder = useFinder();
   const { show: showFinder } = finder;
@@ -107,35 +168,51 @@ function MapReady({ model: m }: { model: MapModel }) {
     return out;
   }, [m, showAll]);
 
-  /* What the selection lights up, and the graph drawn on the map. A region is a subtree: a range. */
+  /* What the selection (or active scope filter) lights up, and the graph drawn on the map. */
   const { edges, litPrefix } = useMemo(() => {
-    if (!current || selIdx === null) return { edges: faint, litPrefix: null };
-    const own: DrawEdge[] = [];
-    current.edges.forEach((e) => {
-      const a = m.index(e.from);
-      const b = m.index(e.to);
-      if (a !== undefined && b !== undefined) own.push({ a, b, kind: e.kind });
-    });
-    const mark = new Uint8Array(m.n);
-    mark[selIdx] = 1;
-    current.regions.forEach((id) => {
-      const i = m.index(id);
-      if (i !== undefined) mark.fill(1, i, m.end[i]);
-    });
-    current.related.forEach((id) => {
-      const i = m.index(id);
-      if (i !== undefined) mark[i] = 1;
-    });
-    own.forEach((e) => (mark[e.a] = mark[e.b] = 1));
-    const prefix = new Int32Array(m.n + 1);
-    for (let i = 0; i < m.n; i++) prefix[i + 1] = prefix[i] + mark[i];
-    return { edges: [...faint, ...own], litPrefix: prefix };
-  }, [m, current, selIdx, faint]);
+    if (current && selIdx !== null) {
+      const own: DrawEdge[] = [];
+      current.edges.forEach((e) => {
+        const a = m.index(e.from);
+        const b = m.index(e.to);
+        if (a !== undefined && b !== undefined) own.push({ a, b, kind: e.kind });
+      });
+      const mark = new Uint8Array(m.n);
+      mark[selIdx] = 1;
+      current.regions.forEach((id) => {
+        const i = m.index(id);
+        if (i !== undefined) mark.fill(1, i, m.end[i]);
+      });
+      current.related.forEach((id) => {
+        const i = m.index(id);
+        if (i !== undefined) mark[i] = 1;
+      });
+      own.forEach((e) => (mark[e.a] = mark[e.b] = 1));
+      const prefix = new Int32Array(m.n + 1);
+      for (let i = 0; i < m.n; i++) prefix[i + 1] = prefix[i] + mark[i];
+      return { edges: [...faint, ...own], litPrefix: prefix };
+    }
+    if (isGenerative && scopeFilter > 0 && m.sk.scope) {
+      const sc = m.sk.scope;
+      const prefix = new Int32Array(m.n + 1);
+      for (let i = 0; i < m.n; i++) prefix[i + 1] = prefix[i] + (sc[i] === scopeFilter ? 1 : 0);
+      return { edges: faint, litPrefix: prefix };
+    }
+    return { edges: faint, litPrefix: null };
+  }, [m, current, selIdx, faint, isGenerative, scopeFilter]);
+
+  const auditCount = m.sk.genSummary?.auditSequents ?? 0;
 
   return (
     <div className={cn('grid h-full min-h-0 grid-cols-1', selection && 'xl:grid-cols-[minmax(0,1fr)_400px]')}>
       <section className="flex min-h-0 min-w-0 flex-col gap-3 ot-pad pt-4 pb-5">
-        <Toolbar onPick={(s) => select(s, true)} onFind={(text) => finder.show({ text })} />
+        <Toolbar
+          mode={mode}
+          summary={m.sk.genSummary}
+          onModeChange={onModeChange}
+          onPick={(s) => select(s, true)}
+          onFind={(text) => finder.show({ text })}
+        />
         <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-figure bg-well">
           <MapCanvas
             model={m}
@@ -152,7 +229,7 @@ function MapReady({ model: m }: { model: MapModel }) {
             flyTo={flyTo}
             tooltip={(i) => <Tooltip m={m} i={i} />}
           >
-            {/* One floating legend: how tiles are coloured, edge kinds, and the context toggle. */}
+            {/* Floating legend: colouring, generative scope/audit controls, edge kinds, and dependencies toggle. */}
             <div className="absolute top-4 left-1/2 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border border-line-strong bg-paper px-3.5 py-2 text-[12.5px] text-ink-2">
               <span className="inline-flex items-center gap-1" role="group" aria-label="Colour tiles by">
                 <span className="mr-1 text-ink-3">Colour</span>
@@ -168,15 +245,51 @@ function MapReady({ model: m }: { model: MapModel }) {
                   </button>
                 ))}
               </span>
+              {isGenerative ? (
+                <>
+                  <span className="h-3.5 w-px bg-line-strong" aria-hidden />
+                  <span className="inline-flex items-center gap-1" role="group" aria-label="Filter by scope">
+                    <span className="mr-1 text-ink-3">Scope</span>
+                    {SCOPE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        aria-pressed={scopeFilter === opt.code}
+                        onClick={() => setScopeFilter(opt.code)}
+                        className={cn('px-1.5 py-0.5 transition-colors', scopeFilter === opt.code ? 'bg-ink text-paper' : 'text-ink-3 hover:text-ink')}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </span>
+                  <span className="h-3.5 w-px bg-line-strong" aria-hidden />
+                  <button
+                    type="button"
+                    aria-pressed={mode === 'generative-audit'}
+                    onClick={() => onModeChange(mode === 'generative-audit' ? 'generative' : 'generative-audit')}
+                    title="Include tier1-logical helpers and vacuity checks in the treemap"
+                    className={cn('whitespace-nowrap transition-colors', mode === 'generative-audit' ? 'text-ink' : 'text-ink-3 hover:text-ink')}
+                  >
+                    {mode === 'generative-audit' ? '● ' : '○ '}Audit{auditCount ? ` (+${auditCount})` : ''}
+                  </button>
+                </>
+              ) : null}
               <span className="h-3.5 w-px bg-line-strong" aria-hidden />
               {colorBy === 'area' ? (
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title="Each axis, theorem quantity, bridge kind and blueprint chapter has its own colour; darker tiles are theorems, paler ones definitions and generated primitives; foundations are stone.">
+                <span
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap"
+                  title={
+                    isGenerative
+                      ? 'Each context shares one muted hue across Assumption Space and Theorem Space. Hatched tiles are kernel-verified but awaiting a non-vacuity witness or open.'
+                      : 'Each axis, theorem quantity, bridge kind and blueprint chapter has its own colour; darker tiles are theorems, paler ones definitions and generated primitives; foundations are stone.'
+                  }
+                >
                   <span
                     className="size-3 border border-line"
                     style={{ background: 'repeating-linear-gradient(135deg, #adc2ab 0 2px, rgba(255,255,255,0.8) 2px 4px)' }}
                     aria-hidden
                   />
-                  Hatched: not verified in Lean yet
+                  {isGenerative ? 'Hatched: unwitnessed / open' : 'Hatched: not verified in Lean yet'}
                 </span>
               ) : (
                 LEGEND.map((s) => (
@@ -232,7 +345,8 @@ function MapReady({ model: m }: { model: MapModel }) {
         finder={finder}
         onShowOnMap={(id) => {
           finder.close();
-          select({ type: 'result', id }, true);
+          if (isGenerative) onShowCurated(id);
+          else select({ type: 'result', id }, true);
         }}
       />
     </div>
@@ -266,6 +380,7 @@ function Tooltip({ m, i }: { m: MapModel; i: number }) {
   const status = m.status(i);
   const trail = m.trail(i);
   const n = sk.count[i];
+  const isGen = m.mode !== 'curated';
   if (status) {
     return (
       <>
@@ -280,26 +395,41 @@ function Tooltip({ m, i }: { m: MapModel; i: number }) {
     );
   }
   const kids = m.childCount(i);
+  const unit = isGen ? (n === 1 ? 'item' : 'items') : n === 1 ? 'result' : 'results';
   return (
     <>
       <p className="m-0 text-[14px] font-medium">{trail.join(' › ') || sk.label[i]}</p>
       {sk.sub[i] && sk.depth[i] <= 2 ? <p className="m-0 mt-1 text-note text-ink-2">{sk.sub[i]}</p> : null}
       <p className="m-0 mt-1 font-mono text-[11.5px] text-ink-2">
-        {[kids ? `${kids} ${kids === 1 ? 'kind' : 'kinds'}` : '', `${n} ${n === 1 ? 'result' : 'results'}`, sk.depth[i] > 2 && sk.sub[i] ? sk.sub[i] : ''].filter(Boolean).join(' · ')}
+        {[kids ? `${kids} ${kids === 1 ? 'part' : 'parts'}` : '', `${n} ${unit}`, sk.depth[i] > 2 && sk.sub[i] ? sk.sub[i] : ''].filter(Boolean).join(' · ')}
       </p>
     </>
   );
 }
 
-function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (text: string) => void }) {
+function Toolbar({
+  mode,
+  summary,
+  onModeChange,
+  onPick,
+  onFind,
+}: {
+  mode: MapMode;
+  summary?: MapModel['sk']['genSummary'];
+  onModeChange: (next: MapMode) => void;
+  onPick: (s: Selection) => void;
+  onFind: (text: string) => void;
+}) {
   const [q, setQ] = useState('');
   const [help, setHelp] = useState(false);
   const [rows, setRows] = useState<SearchRow[] | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const query = q.trim();
+  const isGen = mode !== 'curated';
+
   /* The search index is fetched the first time the field is used. */
   const ensureIndex = () => {
-    if (!rows) loadSearch().then(setRows);
+    if (!rows) loadSearch(mode).then(setRows);
   };
   const hits = useMemo(() => {
     if (!query || !rows) return [];
@@ -309,7 +439,7 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
       const text = `${r[0]} ${r[4]}`.toLowerCase();
       if (terms.every((t) => text.includes(t))) {
         out.push(r);
-        if (out.length === 7) break;
+        if (out.length === 8) break;
       }
     }
     return out;
@@ -327,8 +457,8 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
   };
 
   return (
-    <div className="relative flex items-center gap-3">
-      <div className="relative w-full max-w-[620px]">
+    <div className="relative flex flex-wrap items-center gap-3">
+      <div className="relative w-full max-w-[540px] flex-1">
         <div className="flex h-11 items-stretch border border-transparent bg-well focus-within:border-line-ink">
           <input
             ref={input}
@@ -343,8 +473,8 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
               else if (e.key === 'Enter' && query) find();
               if (e.key === 'Escape') setQ('');
             }}
-            placeholder="Search results, lemmas and assumptions"
-            aria-label="Search results, lemmas and assumptions"
+            placeholder={isGen ? 'Search sequents, regions, Lean decls, brackets' : 'Search results, lemmas and assumptions'}
+            aria-label={isGen ? 'Search generative atlas' : 'Search results, lemmas and assumptions'}
             /* The field's border shows focus; skip the global outline. */
             style={{ outline: 'none' }}
             className="min-w-0 flex-1 bg-transparent px-4 text-body text-ink placeholder:text-ink-3 focus:outline-none"
@@ -374,7 +504,7 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
                     <button type="button" onClick={() => pick(sel(h))} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-well-soft">
                       {h[3] >= 0 ? <StatusGlyph status={STATUS_CODES[h[3]]} size={11} /> : <span className="block size-[11px] shrink-0 border border-line-ink" aria-hidden />}
                       <span className="min-w-0 flex-1 truncate">{h[0]}</span>
-                      <span className="truncate font-mono text-[11px] text-ink-3">{h[4]}</span>
+                      <span className="max-w-[45%] truncate font-mono text-[11px] text-ink-3">{h[4]}</span>
                     </button>
                   </li>
                 ))}
@@ -394,6 +524,37 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
           </div>
         ) : null}
       </div>
+
+      {/* Atlas view switch: Live Lean-certified Generative Atlas vs Hand-curated Cards */}
+      <div className="inline-flex h-11 shrink-0 items-stretch border border-line-strong bg-paper p-1 text-note" role="group" aria-label="Atlas view">
+        <button
+          type="button"
+          aria-pressed={isGen}
+          onClick={() => onModeChange('generative')}
+          className={cn('px-3 transition-colors', isGen ? 'bg-ink text-paper' : 'text-ink-3 hover:text-ink')}
+        >
+          Generative atlas
+        </button>
+        <button
+          type="button"
+          aria-pressed={!isGen}
+          onClick={() => onModeChange('curated')}
+          className={cn('px-3 transition-colors', !isGen ? 'bg-ink text-paper' : 'text-ink-3 hover:text-ink')}
+        >
+          Curated cards
+        </button>
+      </div>
+
+      {isGen && summary ? (
+        <span className="hidden font-mono text-[11.5px] text-ink-3 xl:inline-flex items-center gap-2">
+          <span>{summary.closureClasses.toLocaleString()} regions</span>
+          <span aria-hidden>·</span>
+          <span>{(mode === 'generative-audit' ? summary.sequents : summary.substantiveSequents).toLocaleString()} sequents</span>
+          <span aria-hidden>·</span>
+          <span>{summary.sharpBrackets.toLocaleString()} brackets</span>
+        </span>
+      ) : null}
+
       <button
         type="button"
         onClick={() => setHelp((v) => !v)}
@@ -404,16 +565,34 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
         ?
       </button>
       {help ? (
-        <div className="absolute top-13 right-0 z-30 w-[360px] border border-line-strong bg-paper p-5 text-note text-ink-2">
+        <div className="absolute top-13 right-0 z-30 w-[380px] border border-line-strong bg-paper p-5 text-note text-ink-2">
           <p className="m-0 text-body text-ink">How to read the map</p>
-          <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
-            <li>Top: the assumption space. Every learning problem is a point in it; nested blocks are stronger assumptions.</li>
-            <li>Then the theorem space: one column per quantity, one row per modality. A theorem holding blueprint entries opens into them: the lemmas and definitions it is built from. Dashed cells are gaps: no theorem yet.</li>
-            <li>Then the bridge: how to decide from data that a real task lies in a region (distances, local-to-global, testers, transfer, limits).</li>
-            <li>Each part ends with its Foundations, the entries several of its cards share, and No card yet: Lean entries of its chapters that no atlas card uses yet.</li>
-            <li>Select a result to draw what it assumes and depends on. Select an assumption to draw every result that applies to it.</li>
-            <li>Scroll to zoom, drag to pan, double-click a block to frame it. Groups unfold and labels appear as blocks grow.</li>
-          </ul>
+          {isGen ? (
+            <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
+              <li>
+                <strong className="font-medium text-ink">Generative Atlas:</strong> Projected directly from Lean&apos;s kernel-certified <span className="font-mono text-[11.5px]">atlas/graph.json</span>. Zero manually imposed taxonomy.
+              </li>
+              <li>
+                <strong className="font-medium text-ink">Assumption Space (top):</strong> Contexts and Moore-closure assumption regions nested by canonical Hasse covers (inward = stronger).
+              </li>
+              <li>
+                <strong className="font-medium text-ink">Theorem Space (middle):</strong> Single-occurrence sequents grouped by context and mechanical Lean target observable. Toggle <span className="text-ink">Audit</span> to reveal tier-1 logical helpers and vacuity checks.
+              </li>
+              <li>
+                <strong className="font-medium text-ink">Bridge &amp; Sharp Brackets (bottom):</strong> Quantitative <span className="font-mono text-[11.5px]">[L_R, U_R]</span> rate brackets, certified Bridge cards, stability transfers, spec claims, and region testability coverage.
+              </li>
+              <li>Use <span className="text-ink">Scope</span> to isolate Core General DL, Task Instances, or frozen M1 logic. Scroll to zoom, drag to pan, double-click a block to frame it.</li>
+            </ul>
+          ) : (
+            <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
+              <li>Top: the assumption space. Every learning problem is a point in it; nested blocks are stronger assumptions.</li>
+              <li>Then the theorem space: one column per quantity, one row per modality. A theorem holding blueprint entries opens into them: the lemmas and definitions it is built from. Dashed cells are gaps: no theorem yet.</li>
+              <li>Then the bridge: how to decide from data that a real task lies in a region (distances, local-to-global, testers, transfer, limits).</li>
+              <li>Each part ends with its Foundations, the entries several of its cards share, and No card yet: Lean entries of its chapters that no atlas card uses yet.</li>
+              <li>Select a result to draw what it assumes and depends on. Select an assumption to draw every result that applies to it.</li>
+              <li>Scroll to zoom, drag to pan, double-click a block to frame it. Groups unfold and labels appear as blocks grow.</li>
+            </ul>
+          )}
         </div>
       ) : null}
     </div>

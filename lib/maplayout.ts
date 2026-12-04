@@ -68,7 +68,7 @@ function floorShares(node: HierarchyNode<TreeDatum>, min: number) {
 
 function tile(node: Cell, x0: number, y0: number, x1: number, y1: number) {
   if (node.depth === 0) return treemapSlice(node, x0, y0, x1, y1); // bands stacked top to bottom
-  if (node.data.id === 'theorems') return treemapDice(node, x0, y0, x1, y1); // quantities as columns
+  if (node.data.id === 'theorems' && node.children?.every((c) => /^T\d+$/.test(c.data.id))) return treemapDice(node, x0, y0, x1, y1); // curated quantities as columns
   if (modalCard(node)) return treemapSlice(node, x0, y0, x1, y1); // modalities as rows: a quantity × modality grid
   return squarify(node, x0, y0, x1, y1);
 }
@@ -81,13 +81,18 @@ export interface Rect {
 }
 
 /** Rectangle of every node of the tree, by id. */
-export function layout(tree: TreeDatum): Map<string, Rect> {
+export function layout(tree: TreeDatum, shares: Record<string, number> = SHARES): Map<string, Rect> {
   const root = hierarchy(tree)
     .sum((d) => (d.children?.length ? 0 : (d.weight ?? 1)))
-    // Keep the authored order of bands, cards and modality rows; sort deeper levels by size.
-    .sort((a, b) => (a.depth <= 2 || a.parent?.parent?.data.id === 'theorems' ? 0 : (b.value ?? 0) - (a.value ?? 0)));
+    // Keep the authored order of curated bands, cards and modality rows; sort generative cards and deeper levels by size.
+    .sort((a, b) => {
+      if (a.depth <= 1) return 0;
+      if (a.depth === 2 && !a.data.id.startsWith('gen:')) return 0;
+      if (a.parent?.parent?.data.id === 'theorems' && !a.data.id.startsWith('gen:')) return 0;
+      return (b.value ?? 0) - (a.value ?? 0);
+    });
   const total = root.value ?? 1;
-  const share = (id: string) => SHARES[id] ?? OTHER_SHARE;
+  const share = (id: string) => shares[id] ?? OTHER_SHARE;
   const used = root.children?.reduce((s, b) => s + share(b.data.id), 0) || 1;
   root.children?.forEach((band) => {
     const k = ((share(band.data.id) / used) * total) / (band.value || 1);

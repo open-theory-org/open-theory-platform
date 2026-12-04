@@ -49,7 +49,7 @@ jobs:
 
       - name: Commit if the atlas changed
         run: |
-          if git diff --quiet -- content/atlas.json content/formal/status.json; then
+          if git diff --quiet -- content/atlas.json content/formal/status.json content/generative-atlas.json && [ -z "$(git ls-files --others --exclude-standard content/generative-atlas.json)" ]; then
             echo "Atlas unchanged."
             exit 0
           fi
@@ -57,5 +57,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content/atlas.json content/formal/status.json
+          if [ -f content/generative-atlas.json ]; then git add content/generative-atlas.json; fi
           git commit -m "Sync atlas from open-theory@${commit}"
           git push

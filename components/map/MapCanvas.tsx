@@ -286,6 +286,32 @@ interface Paints {
   hatched: Uint8Array;
 }
 
+const GEN_CORE_HUES = ['#aab8c8', '#adc2ab', '#b9c9c8', '#d9c6a8', '#c3b7c6', '#d8cfb6'];
+const GEN_INSTANCE_HUES = ['#d0b4a2', '#cfbcbf', '#c8b6c4'];
+const GEN_BRIDGE_HUE: Record<string, string> = {
+  'gen:b:brackets-sealed': '#adc2ab',
+  'gen:b:brackets-gap': '#d9c6a8',
+  'gen:b:brackets-onesided': '#aab8c8',
+  'gen:b:cards': '#b9c9c8',
+  'gen:b:transfers': '#c3b7c6',
+  'gen:b:specs': '#c8c0ad',
+  'gen:b:coverage': '#d2c9ba',
+};
+
+function hashStr(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function genHueFor(id: string, scope: number): string {
+  if (id in GEN_BRIDGE_HUE) return GEN_BRIDGE_HUE[id];
+  const ctxKey = id.replace(/^gen:[at]:/, '');
+  if (scope === 3) return FOUNDATION_HUE;
+  if (scope === 2) return GEN_INSTANCE_HUES[hashStr(ctxKey) % GEN_INSTANCE_HUES.length];
+  return GEN_CORE_HUES[hashStr(ctxKey) % GEN_CORE_HUES.length];
+}
+
 function computePaints(m: MapModel, t: Theme): Paints {
   const sk = m.sk;
   const colors: string[] = [];
@@ -309,18 +335,22 @@ function computePaints(m: MapModel, t: Theme): Paints {
     if (sk.depth[i] === 2) {
       const band = m.band[i];
       const id = sk.id[i];
-      hue[i] =
-        band === 'assumptions'
-          ? (AXIS_HUE[id] ?? '#cfccc3')
-          : id.endsWith(':foundations')
-            ? FOUNDATION_HUE
-            : id.endsWith(':nocard')
-              ? NOCARD_HUE
-              : band === 'theorems'
-                ? (PILLAR_HUE[id] ?? '#cfccc3')
-                : band === 'bridge'
-                  ? (BRIDGE_HUE[id] ?? '#cfccc3')
-                  : '#cfccc3';
+      if (id.startsWith('gen:')) {
+        hue[i] = genHueFor(id, sk.scope?.[i] ?? 0);
+      } else {
+        hue[i] =
+          band === 'assumptions'
+            ? (AXIS_HUE[id] ?? '#cfccc3')
+            : id.endsWith(':foundations')
+              ? FOUNDATION_HUE
+              : id.endsWith(':nocard')
+                ? NOCARD_HUE
+                : band === 'theorems'
+                  ? (PILLAR_HUE[id] ?? '#cfccc3')
+                  : band === 'bridge'
+                    ? (BRIDGE_HUE[id] ?? '#cfccc3')
+                    : '#cfccc3';
+      }
     } else if (sk.depth[i] > 2)
       hue[i] = sk.id[i].endsWith(':foundations')
         ? FOUNDATION_HUE
@@ -344,7 +374,7 @@ function computePaints(m: MapModel, t: Theme): Paints {
     if (st >= 0) {
       const name = STATUS_CODES[st];
       status[i] = intern(tone(mix(t.status[name], t.wellSoft, name === 'definition' || name === 'unexplored' ? 0.38 : 0.62), sh));
-      if (CLS_RESULT.has(c) && name !== 'verified') hatched[i] = 1;
+      if (CLS_RESULT.has(c) && name !== 'verified' && name !== 'refuted') hatched[i] = 1;
     } else status[i] = intern(tone(c === 5 ? '#dedcd6' : sk.count[i] > 0 ? '#f6f5f1' : '#d6d4cd', sh));
   }
   return { colors, area, status, hatched };

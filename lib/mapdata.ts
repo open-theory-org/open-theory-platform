@@ -28,6 +28,7 @@ import {
 } from './registry';
 import { FinderIndex, PRESETS, checkPresets } from './finder';
 import type { BridgeState, CellState, Citation, Pillar, Result } from './schema';
+import type { GenBridgeEntry, GenScope, GenerativeSummary } from './generative-schema';
 
 /**
  * The map's data, computed once on the server and served as static files (app/api/map/*):
@@ -46,7 +47,7 @@ import type { BridgeState, CellState, Citation, Pillar, Result } from './schema'
 export const CHUNK = 256;
 export const STATUS_CODES: DisplayStatus[] = ['unexplored', 'conjectured', 'in-progress', 'proved', 'verified', 'refuted', 'definition'];
 export const KIND_CODES: TreeDatum['kind'][] = ['root', 'group', 'leaf', 'empty'];
-export const REF_CODES = ['', 'assumption', 'result', 'pillar'] as const;
+export const REF_CODES = ['', 'assumption', 'result', 'pillar', 'gen-context', 'gen-region', 'gen-sequent', 'gen-bracket', 'gen-bridge'] as const;
 /** Cap on list lengths in a node's detail; the full count is given alongside. */
 const LIST_CAP = 300;
 
@@ -92,6 +93,10 @@ export interface Skeleton {
    */
   cov: Record<number, string> | null;
   covAxes: { quantities: { id: string; name: string }[]; modalities: string[] } | null;
+  /** Optional per-node scope code for generative mode: 0 none | 1 core_general_dl | 2 task_instance | 3 m1_frozen_logic. */
+  scope?: number[];
+  /** Optional generative atlas summary counters (only present on generative skeletons). */
+  genSummary?: GenerativeSummary;
 }
 
 /** Cell state letters in Skeleton.cov. */
@@ -178,7 +183,154 @@ export function chunkCount(): number {
 
 /* ─────────────────────────────── Node details ─────────────────────────────── */
 
-export type NodeDetail = ResultDetail | AssumptionDetail | PillarDetail | GroupDetail;
+export type NodeDetail =
+  | ResultDetail
+  | AssumptionDetail
+  | PillarDetail
+  | GroupDetail
+  | GenContextDetail
+  | GenRegionDetail
+  | GenSequentDetail
+  | GenBracketDetail
+  | GenBridgeDetail;
+
+export interface GenLinkRow {
+  id: string;
+  label: string;
+  sub?: string;
+  status?: DisplayStatus;
+  refType: RefType;
+}
+
+export interface GenContextDetail extends Common {
+  type: 'gen-context';
+  id: string;
+  contextId: string;
+  title: string;
+  scope: GenScope;
+  instanceName: string | null;
+  description: string;
+  structs: string[];
+  rawStructCount: number;
+  parents: GenLinkRow[];
+  classCount: number;
+  substantiveCount: number;
+  auditCount: number;
+  bracketCount: number;
+  topRegions: GenLinkRow[];
+  topSequents: GenLinkRow[];
+}
+
+export interface GenRegionDetail extends Common {
+  type: 'gen-region';
+  id: string;
+  classId: string;
+  contextId: string;
+  contextTitle: string;
+  contextNodeId: string;
+  scope: GenScope;
+  instanceName: string | null;
+  label: string;
+  closureSize: number;
+  consistency: 'witnessed' | 'refuted-inconsistent' | 'unknown';
+  consistencyLean: string | null;
+  consistencyUrl?: string;
+  parentRegion: GenLinkRow | null;
+  childRegions: GenLinkRow[];
+  bridge: GenBridgeEntry[];
+  brackets: {
+    id: string;
+    observable: string;
+    status: string;
+    sealedRate: string | null;
+    lower: string | null;
+    upper: string | null;
+    lowerCount: number;
+    upperCount: number;
+  }[];
+  sequents: GenLinkRow[];
+  sequentsTotal: number;
+}
+
+export interface GenSequentDetail extends Common {
+  type: 'gen-sequent';
+  id: string;
+  sequentId: string;
+  contextId: string;
+  contextTitle: string;
+  contextNodeId: string;
+  regionId: string;
+  regionLabel: string;
+  scope: GenScope;
+  instanceName: string | null;
+  label: string;
+  premises: string[];
+  conclusion: string;
+  observable: string;
+  head: string;
+  rawStatus: string;
+  status: DisplayStatus;
+  statusWord: string;
+  tier: string;
+  layer: 'substantive' | 'audit';
+  role: string;
+  certified: boolean;
+  minimal: boolean;
+  nonvacKernel: boolean;
+  proofKind: string | null;
+  leanDecl: string | null;
+  leanUrl?: string;
+  steps?: { decl: string; url?: string }[];
+  axioms: string[];
+  bracket: {
+    id: string;
+    status: string;
+    sealedRate: string | null;
+    lower: string | null;
+    upper: string | null;
+    lowerCount: number;
+    upperCount: number;
+  } | null;
+  deps: GenLinkRow[];
+  users: GenLinkRow[];
+  transfers: GenLinkRow[];
+}
+
+export interface GenBracketDetail extends Common {
+  type: 'gen-bracket';
+  id: string;
+  contextId: string;
+  contextTitle: string;
+  contextNodeId: string;
+  regionId: string;
+  regionLabel: string;
+  scope: GenScope;
+  observable: string;
+  bracketStatus: string;
+  sealedRate: string | null;
+  lower: string | null;
+  upper: string | null;
+  lowerCount: number;
+  upperCount: number;
+  certified: boolean;
+  upperSeq: GenLinkRow | null;
+  lowerSeq: GenLinkRow | null;
+}
+
+export interface GenBridgeDetail extends Common {
+  type: 'gen-bridge';
+  id: string;
+  kind: 'bridge-card' | 'bridge-transfer' | 'spec-claim' | 'coverage-bucket';
+  title: string;
+  subtitle?: string;
+  statusWord: string;
+  status: DisplayStatus;
+  certified: boolean;
+  leanDecl?: string;
+  leanUrl?: string;
+  fields: { label: string; value: string }[];
+  relatedNodes: GenLinkRow[];
+}
 
 interface Common {
   /** Edges the selection draws, between node ids. */

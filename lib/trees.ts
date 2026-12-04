@@ -35,7 +35,9 @@ export interface TreeDatum {
    *  theorem-space or bridge group, the cards it holds. Lets the map show where theorems actually are. */
   count?: number;
   /** What a click selects. A card's own tile selects the card. */
-  ref?: { type: 'assumption' | 'result' | 'pillar'; id: string };
+  ref?: { type: 'assumption' | 'result' | 'pillar' | 'gen-context' | 'gen-region' | 'gen-sequent' | 'gen-bracket' | 'gen-bridge'; id: string };
+  /** Scope code for generative nodes (1 = core_general_dl, 2 = task_instance, 3 = m1_frozen_logic). */
+  scope?: number;
   children?: TreeDatum[];
 }
 

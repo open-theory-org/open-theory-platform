@@ -10,20 +10,24 @@ import type { NodeDetail, SearchRow, Selection, Skeleton } from '@/lib/mapdata';
  * comparisons, and lighting a region is marking a range.
  */
 
+export type MapMode = 'generative' | 'generative-audit' | 'curated';
+
 export const STATUS_CODES: DisplayStatus[] = ['unexplored', 'conjectured', 'in-progress', 'proved', 'verified', 'refuted', 'definition'];
-export const REF_CODES = ['', 'assumption', 'result', 'pillar'] as const;
+export const REF_CODES = ['', 'assumption', 'result', 'pillar', 'gen-context', 'gen-region', 'gen-sequent', 'gen-bracket', 'gen-bridge'] as const;
 export const KIND = { root: 0, group: 1, leaf: 2, empty: 3 } as const;
 
 export class MapModel {
+  readonly mode: MapMode;
   readonly sk: Skeleton;
   readonly n: number;
   /** Subtree end (exclusive) of each node. */
   readonly end: Int32Array;
-  /** Band (depth-1 ancestor) of each node: its id, e.g. 'assumptions', 'theorems', 'library'. */
+  /** Band (depth-1 ancestor) of each node: its id, e.g. 'assumptions', 'theorems', 'bridge'. */
   readonly band: string[];
   private byId: Map<string, number>;
 
-  constructor(sk: Skeleton) {
+  constructor(sk: Skeleton, mode: MapMode = 'curated') {
+    this.mode = mode;
     this.sk = sk;
     this.n = sk.n;
     this.byId = new Map(sk.id.map((id, i) => [id, i]));
@@ -81,28 +85,55 @@ export class MapModel {
 
 /* ─────────────────────────────── Fetching ─────────────────────────────── */
 
-let skeletonPromise: Promise<MapModel> | null = null;
-export function loadMap(): Promise<MapModel> {
-  skeletonPromise ??= fetch(`${BASE_PATH}/api/map/skeleton`)
-    .then((r) => r.json() as Promise<Skeleton>)
-    .then((sk) => new MapModel(sk));
-  return skeletonPromise;
+function skeletonUrl(mode: MapMode): string {
+  if (mode === 'generative') return `${BASE_PATH}/api/map/generative/skeleton`;
+  if (mode === 'generative-audit') return `${BASE_PATH}/api/map/generative/audit-skeleton`;
+  return `${BASE_PATH}/api/map/skeleton`;
 }
 
-const chunks = new Map<number, Promise<NodeDetail[]>>();
+function chunkUrl(mode: MapMode, k: number): string {
+  if (mode === 'generative') return `${BASE_PATH}/api/map/generative/chunk/${k}`;
+  if (mode === 'generative-audit') return `${BASE_PATH}/api/map/generative/audit-chunk/${k}`;
+  return `${BASE_PATH}/api/map/chunk/${k}`;
+}
+
+function searchUrl(mode: MapMode): string {
+  if (mode === 'generative') return `${BASE_PATH}/api/map/generative/search`;
+  if (mode === 'generative-audit') return `${BASE_PATH}/api/map/generative/audit-search`;
+  return `${BASE_PATH}/api/map/search`;
+}
+
+const skeletonPromises = new Map<MapMode, Promise<MapModel>>();
+export function loadMap(mode: MapMode = 'curated'): Promise<MapModel> {
+  let p = skeletonPromises.get(mode);
+  if (!p) {
+    p = fetch(skeletonUrl(mode))
+      .then((r) => r.json() as Promise<Skeleton>)
+      .then((sk) => new MapModel(sk, mode));
+    skeletonPromises.set(mode, p);
+  }
+  return p;
+}
+
+const chunks = new Map<string, Promise<NodeDetail[]>>();
 /** Detail of node i: its chunk is fetched once and kept. */
 export function loadDetail(model: MapModel, i: number): Promise<NodeDetail> {
   const k = Math.floor(i / model.sk.chunk);
-  let c = chunks.get(k);
+  const key = `${model.mode}:${k}`;
+  let c = chunks.get(key);
   if (!c) {
-    c = fetch(`${BASE_PATH}/api/map/chunk/${k}`).then((r) => r.json() as Promise<NodeDetail[]>);
-    chunks.set(k, c);
+    c = fetch(chunkUrl(model.mode, k)).then((r) => r.json() as Promise<NodeDetail[]>);
+    chunks.set(key, c);
   }
   return c.then((rows) => rows[i - k * model.sk.chunk]);
 }
 
-let searchPromise: Promise<SearchRow[]> | null = null;
-export function loadSearch(): Promise<SearchRow[]> {
-  searchPromise ??= fetch(`${BASE_PATH}/api/map/search`).then((r) => r.json() as Promise<SearchRow[]>);
-  return searchPromise;
+const searchPromises = new Map<MapMode, Promise<SearchRow[]>>();
+export function loadSearch(mode: MapMode = 'curated'): Promise<SearchRow[]> {
+  let p = searchPromises.get(mode);
+  if (!p) {
+    p = fetch(searchUrl(mode)).then((r) => r.json() as Promise<SearchRow[]>);
+    searchPromises.set(mode, p);
+  }
+  return p;
 }
