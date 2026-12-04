@@ -1,9 +1,9 @@
 {
  "schema": "opentheory.formal/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "bd30030411a0117330877a3a969c22c57395a845",
+ "commit": "db029c2da3da32d6d609f4d09bfafd753c08d330",
  "toolchain": "leanprover/lean4:v4.35.0",
- "generatedAt": "2026-12-01T22:13:19Z",
+ "generatedAt": "2026-12-04T17:50:11Z",
  "declarations": {
   "analytic-rlct": {
    "decl": "OpenTheory.Singular.exists_isRLCT",
@@ -11,6 +11,13 @@
    "axioms": [],
    "file": "formal/core/Theory/Training/Singular/AnalyticRLCT.lean",
    "line": 192
+  },
+  "approx-erm-excess-risk": {
+   "decl": "OpenTheory.Regions.approxERM_excessRisk_tail",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Complexity.lean",
+   "line": 202
   },
   "balanced-plateau": {
    "decl": "OpenTheory.Plateau.balanced_plateau_eq_trunc",
@@ -81,6 +88,13 @@
    "axioms": [],
    "file": "formal/core/Foundations/Probability/DesignSampling.lean",
    "line": 161
+  },
+  "dudley-uniform-deviation": {
+   "decl": "OpenTheory.Regions.dudley_uniformDeviation_tail",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Complexity.lean",
+   "line": 147
   },
   "excess-risk-split": {
    "decl": "OpenTheory.Assumptions.Setting.excessRisk_le",
@@ -179,6 +193,13 @@
    "axioms": [],
    "file": "formal/core/Theory/Training/Dynamics/PreconditionedDescent.lean",
    "line": 490
+  },
+  "rademacher-uniform-deviation": {
+   "decl": "OpenTheory.Regions.rademacher_uniformDeviation_tail",
+   "status": "verified",
+   "axioms": [],
+   "file": "formal/core/Theory/Regions/Complexity.lean",
+   "line": 104
   },
   "risk-exponential-approach": {
    "decl": "OpenTheory.risk_exponential_approach",
@@ -1262,7 +1283,7 @@
    "status": "verified",
    "axioms": [],
    "file": "formal/core/Theory/Learning/StatisticalBridge.lean",
-   "line": 11
+   "line": 12
   },
   "lem-reuse_ridge_objective": {
    "decl": "OpenTheory.Ridge.objective_gap_le",

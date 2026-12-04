@@ -1,8 +1,8 @@
 {
  "schema": "opentheory.atlas/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "bd30030411a0117330877a3a969c22c57395a845",
- "committedAt": "2026-12-01T22:13:19Z",
+ "commit": "db029c2da3da32d6d609f4d09bfafd753c08d330",
+ "committedAt": "2026-12-04T17:50:11Z",
  "theoremSpace": "quantity-modality",
  "assumptions": [
   {
@@ -16328,6 +16328,39 @@
    "registered": "2026-11"
   },
   {
+   "id": "approx-erm-excess-risk",
+   "title": "Excess risk of an approximate empirical risk minimizer",
+   "kind": "theorem",
+   "pillar": "T4",
+   "modality": "upper",
+   "status": "proved",
+   "summary": "Countable class, loss in [0, 1], IID sample. A rule that returns an `η`-approximate empirical risk minimizer on every dataset, against any fixed comparator `θ⋆`: with probability at least `1 − δ`, `risk(A d) − risk θ⋆ < 4 C(d) + 6 √(2 log(2/δ)/n) + η`, where `C(d)` bounds the empirical Rademacher complexity of the loss class on `d`. The proof reuses StatsMLlib `approxERM_excessRisk_tail_bound_pointwiseSeparable_of_sample_empirical_le_delta`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid",
+    "objective.range.bounded01",
+    "architecture.capacity.countable-class"
+   ],
+   "dependsOn": [
+    "rademacher-uniform-deviation"
+   ],
+   "blueprint": "lem:statsmllib_approx_erm",
+   "proofSketch": "StatsMLlib's\n\\texttt{approxERM\\_excessRisk\\_tail\\_bound\\_pointwiseSeparable\\_of\\_sample\\_empirical\\_le\\_delta}\nwith $b=1$; its risks and empirical risks are OpenTheory's.",
+   "literature": [
+    {
+     "authors": "Bartlett and Mendelson",
+     "year": 2002,
+     "title": "Rademacher and Gaussian Complexities: Risk Bounds and Structural Results",
+     "venue": "Journal of Machine Learning Research",
+     "role": "background"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Regions.approxERM_excessRisk_tail"
+   },
+   "registered": "2026-12"
+  },
+  {
    "id": "balanced-plateau",
    "title": "T3 exact: the plateau from a balanced start",
    "kind": "theorem",
@@ -16657,6 +16690,39 @@
    "proofSketch": "Each index has at most $\\lfloor 2^b/N\\rfloor+1$ preimages under reduction\nmodulo $N$, so a set $A$ of index tuples has at most\n$|A|(\\lfloor 2^b/N\\rfloor+1)^n$ preimage seeds. A bad seed maps into the\nClopper--Pearson event $F_{n,R}(K)\\le\\delta$. Under $n$ uniform indices this\nevent is the event of Theorem~\\ref{thm:binomial_test_set} for the uniform law\non the pool, whose probability of $e$ is $R$, so it has at most $\\delta N^n$\nelements. Dividing by $2^{bn}$ gives the bound.",
    "lean": {
     "decl": "OpenTheory.DesignSampling.rate_sound"
+   },
+   "registered": "2026-12"
+  },
+  {
+   "id": "dudley-uniform-deviation",
+   "title": "Uniform deviation through Dudley's entropy integral",
+   "kind": "theorem",
+   "pillar": "T4",
+   "modality": "upper",
+   "status": "proved",
+   "summary": "Countable class, loss in [0, 1], IID sample. For a truncation `0 < α < 1/2`, with probability at least `1 − δ` every parameter has `|empRisk − risk| < 2 D + 3 √(2 log(2/δ)/n)`, where `D = 4α + 12/√n · ∫_α^{1/2} √(log N(ε)) dε` and `N(ε)` counts the `ε`-balls covering the loss class and its negatives in the empirical metric of the dataset. The proof reuses StatsMLlib `uniform_deviation_tail_bound_pointwiseSeparable_of_dudley_delta`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid",
+    "objective.range.bounded01",
+    "architecture.capacity.countable-class"
+   ],
+   "dependsOn": [
+    "rademacher-uniform-deviation"
+   ],
+   "blueprint": "lem:statsmllib_dudley",
+   "proofSketch": "StatsMLlib's\n\\texttt{uniform\\_deviation\\_tail\\_bound\\_pointwiseSeparable\\_of\\_dudley\\_delta}\nwith $b=c=1$. A countable class is pointwise separable (enumerate it), and a\nclass bounded by $1$ is totally bounded in every empirical metric: its\nevaluations lie in the compact box $[-1,1]^n$, whose sup distance dominates the\nempirical one.",
+   "literature": [
+    {
+     "authors": "Dudley",
+     "year": 1967,
+     "title": "The Sizes of Compact Subsets of Hilbert Space and Continuity of Gaussian Processes",
+     "venue": "Journal of Functional Analysis",
+     "role": "background"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Regions.dudley_uniformDeviation_tail"
    },
    "registered": "2026-12"
   },
@@ -17070,6 +17136,36 @@
    "proofSketch": "Complete the square coordinate by coordinate to establish $\\sum_i g_i^2/(2S_i) - \\mathrm{coordProgress}(\\eta,S,g) = \\sum_i \\frac{S_i}{2}(\\eta_i - 1/S_i)^2 g_i^2 \\ge 0$. Combine fractions over $2 S_i S_{\\max}$ for the scalar SGD comparison and apply \\texttt{Finset.sum\\_pos'} when an active coordinate has $S_{i_0} < S_{\\max}$. For SignGD, use $\\mathrm{sign}(x)x = |x|$ and $\\mathrm{sign}(x)^2 \\le 1$ to obtain the quadratic bound in $\\eta$ and substitute $\\eta_{\\mathrm{sign}} = \\|g\\|_1/\\|S\\|_1$.",
    "lean": {
     "decl": "OpenTheory.PreconditionedDescent.preconditioned_pl_geometric_convergence"
+   },
+   "registered": "2026-12"
+  },
+  {
+   "id": "rademacher-uniform-deviation",
+   "title": "Uniform deviation through Rademacher complexity",
+   "kind": "theorem",
+   "pillar": "T4",
+   "modality": "upper",
+   "status": "proved",
+   "summary": "Countable class, loss in [0, 1], IID sample. If the empirical Rademacher complexity of the loss class is at most `C` on every dataset, then with probability at least `1 − δ` every parameter has `|empRisk − risk| < 2C + √(2 log(1/δ)/n)`. The proof reuses StatsMLlib `uniform_deviation_tail_bound_countable_of_empirical_le_delta`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.independent.iid",
+    "objective.range.bounded01",
+    "architecture.capacity.countable-class"
+   ],
+   "blueprint": "lem:statsmllib_rademacher",
+   "proofSketch": "StatsMLlib's \\texttt{uniform\\_deviation\\_tail\\_bound\\_countable\\_of\\_empirical\\_le\\_delta}\nwith the law of one example, the loss class and the identity observation\n(bound $b=1$). The supremum over parameters dominates each of them because\nevery deviation lies in $[-1,1]$.",
+   "literature": [
+    {
+     "authors": "Bartlett and Mendelson",
+     "year": 2002,
+     "title": "Rademacher and Gaussian Complexities: Risk Bounds and Structural Results",
+     "venue": "Journal of Machine Learning Research",
+     "role": "background"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.Regions.rademacher_uniformDeviation_tail"
    },
    "registered": "2026-12"
   },
@@ -22403,7 +22499,7 @@
    "dependsOn": [
     "def-reuse_data"
    ],
-   "proofSketch": "Identify the risk normalizations and apply FoML's deterministic\napproximate-ERM oracle inequality. Integrability follows by bounded domination.",
+   "proofSketch": "Identify the risk normalizations and apply StatsMLlib's deterministic\napproximate-ERM oracle inequality (from FoML). Integrability follows by bounded domination.",
    "lean": {
     "decl": "OpenTheory.Dataset.empiricalRisk_eq_foml"
    },
@@ -23342,7 +23438,7 @@
    "primitives": 199,
    "generated_primitives": 1454,
    "instances": 4,
-   "theorems": 41,
+   "theorems": 44,
    "bridge_cards": 16,
    "cells": {
     "covered": 7,
@@ -24753,13 +24849,16 @@
     "T4.upper": {
      "state": "touched",
      "touching": [
+      "approx-erm-excess-risk",
       "catoni-pac-bayes",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "occam-binomial",
-      "param-ball-cover"
+      "param-ball-cover",
+      "rademacher-uniform-deviation"
      ]
     },
     "T4.lower": {
@@ -25174,16 +25273,19 @@
      "state": "touched",
      "touching": [
       "analytic-rlct",
+      "approx-erm-excess-risk",
       "binomial-test-set",
       "catoni-pac-bayes",
       "demo-heldout-certificate",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "normal-crossing-free-energy",
       "occam-binomial",
       "param-ball-cover",
+      "rademacher-uniform-deviation",
       "trained-ridge-tail"
      ]
     },
@@ -25499,9 +25601,12 @@
     "T4.upper": {
      "state": "touched",
      "touching": [
+      "approx-erm-excess-risk",
       "catoni-pac-bayes",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
-      "occam-binomial"
+      "occam-binomial",
+      "rademacher-uniform-deviation"
      ]
     },
     "T4.lower": {
@@ -26451,16 +26556,19 @@
      "state": "touched",
      "touching": [
       "analytic-rlct",
+      "approx-erm-excess-risk",
       "binomial-test-set",
       "catoni-pac-bayes",
       "demo-heldout-certificate",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "normal-crossing-free-energy",
       "occam-binomial",
       "param-ball-cover",
+      "rademacher-uniform-deviation",
       "trained-ridge-tail"
      ]
     },
@@ -28095,16 +28203,19 @@
      "state": "touched",
      "touching": [
       "analytic-rlct",
+      "approx-erm-excess-risk",
       "binomial-test-set",
       "catoni-pac-bayes",
       "demo-heldout-certificate",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "normal-crossing-free-energy",
       "occam-binomial",
       "param-ball-cover",
+      "rademacher-uniform-deviation",
       "trained-ridge-tail"
      ]
     },
@@ -28172,16 +28283,19 @@
      "state": "touched",
      "touching": [
       "analytic-rlct",
+      "approx-erm-excess-risk",
       "binomial-test-set",
       "catoni-pac-bayes",
       "demo-heldout-certificate",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "normal-crossing-free-energy",
       "occam-binomial",
       "param-ball-cover",
+      "rademacher-uniform-deviation",
       "trained-ridge-tail"
      ]
     },
@@ -28253,14 +28367,17 @@
      ],
      "touching": [
       "analytic-rlct",
+      "approx-erm-excess-risk",
       "catoni-pac-bayes",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "normal-crossing-free-energy",
       "occam-binomial",
       "param-ball-cover",
+      "rademacher-uniform-deviation",
       "trained-ridge-tail"
      ]
     },
@@ -28428,16 +28545,19 @@
      "state": "touched",
      "touching": [
       "analytic-rlct",
+      "approx-erm-excess-risk",
       "binomial-test-set",
       "catoni-pac-bayes",
       "demo-heldout-certificate",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "normal-crossing-free-energy",
       "occam-binomial",
       "param-ball-cover",
+      "rademacher-uniform-deviation",
       "trained-ridge-tail"
      ]
     },
@@ -29482,16 +29602,19 @@
      "state": "touched",
      "touching": [
       "analytic-rlct",
+      "approx-erm-excess-risk",
       "binomial-test-set",
       "catoni-pac-bayes",
       "demo-heldout-certificate",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "normal-crossing-free-energy",
       "occam-binomial",
       "param-ball-cover",
+      "rademacher-uniform-deviation",
       "trained-ridge-tail"
      ]
     },
@@ -30216,15 +30339,18 @@
     "T4.upper": {
      "state": "touched",
      "touching": [
+      "approx-erm-excess-risk",
       "catoni-pac-bayes",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "fixed-design-ridge",
       "mlp-contractive-fixed-design",
       "occam-binomial",
       "param-ball-cover",
+      "rademacher-uniform-deviation",
       "trained-ridge-tail"
      ]
     },
@@ -32519,16 +32645,19 @@
      "state": "touched",
      "touching": [
       "analytic-rlct",
+      "approx-erm-excess-risk",
       "binomial-test-set",
       "catoni-pac-bayes",
       "demo-heldout-certificate",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "normal-crossing-free-energy",
       "occam-binomial",
       "param-ball-cover",
+      "rademacher-uniform-deviation",
       "trained-ridge-tail"
      ]
     },
@@ -32696,16 +32825,19 @@
      "state": "touched",
      "touching": [
       "analytic-rlct",
+      "approx-erm-excess-risk",
       "binomial-test-set",
       "catoni-pac-bayes",
       "demo-heldout-certificate",
       "demo-modular-addition-chain",
       "demo-modular-addition-chain-exact",
       "demo-sparse-parity-chain",
+      "dudley-uniform-deviation",
       "finite-class-deviation",
       "normal-crossing-free-energy",
       "occam-binomial",
       "param-ball-cover",
+      "rademacher-uniform-deviation",
       "trained-ridge-tail"
      ]
     },
@@ -35213,14 +35345,17 @@
     "pair": "T4.upper",
     "theorems": [
      "analytic-rlct",
+     "approx-erm-excess-risk",
      "binomial-test-set",
      "catoni-pac-bayes",
      "demo-heldout-certificate",
+     "dudley-uniform-deviation",
      "excess-risk-split",
      "finite-class-deviation",
      "normal-crossing-free-energy",
      "occam-binomial",
-     "param-ball-cover"
+     "param-ball-cover",
+     "rademacher-uniform-deviation"
     ]
    },
    {
@@ -35402,16 +35537,19 @@
     "pair": "T4.upper",
     "theorems": [
      "analytic-rlct",
+     "approx-erm-excess-risk",
      "binomial-test-set",
      "catoni-pac-bayes",
      "demo-heldout-certificate",
      "demo-modular-addition-chain",
      "demo-sparse-parity-chain",
+     "dudley-uniform-deviation",
      "excess-risk-split",
      "finite-class-deviation",
      "normal-crossing-free-energy",
      "occam-binomial",
-     "param-ball-cover"
+     "param-ball-cover",
+     "rademacher-uniform-deviation"
     ]
    },
    {
@@ -35506,16 +35644,19 @@
     "pair": "T4.upper",
     "theorems": [
      "analytic-rlct",
+     "approx-erm-excess-risk",
      "binomial-test-set",
      "catoni-pac-bayes",
      "demo-heldout-certificate",
      "demo-modular-addition-chain",
      "demo-sparse-parity-chain",
+     "dudley-uniform-deviation",
      "excess-risk-split",
      "finite-class-deviation",
      "normal-crossing-free-energy",
      "occam-binomial",
-     "param-ball-cover"
+     "param-ball-cover",
+     "rademacher-uniform-deviation"
     ]
    },
    {
@@ -35744,6 +35885,11 @@
    "matchedBounds": [
     {
      "quantity": "T4",
+     "upper": "approx-erm-excess-risk",
+     "lower": "finite-class-minimax-lower"
+    },
+    {
+     "quantity": "T4",
      "upper": "binomial-test-set",
      "lower": "finite-class-minimax-lower"
     },
@@ -35759,12 +35905,22 @@
     },
     {
      "quantity": "T4",
+     "upper": "dudley-uniform-deviation",
+     "lower": "finite-class-minimax-lower"
+    },
+    {
+     "quantity": "T4",
      "upper": "finite-class-deviation",
      "lower": "finite-class-minimax-lower"
     },
     {
      "quantity": "T4",
      "upper": "occam-binomial",
+     "lower": "finite-class-minimax-lower"
+    },
+    {
+     "quantity": "T4",
+     "upper": "rademacher-uniform-deviation",
      "lower": "finite-class-minimax-lower"
     }
    ],
