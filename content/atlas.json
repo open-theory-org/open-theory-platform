@@ -1,8 +1,8 @@
 {
  "schema": "opentheory.atlas/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "db029c2da3da32d6d609f4d09bfafd753c08d330",
- "committedAt": "2026-12-04T17:50:11Z",
+ "commit": "45852302bbbcf852f1b2ecb3c8ae03797ae9f579",
+ "committedAt": "2026-12-04T21:59:12Z",
  "theoremSpace": "quantity-modality",
  "assumptions": [
   {
