@@ -1,6 +1,7 @@
 import { BASE_PATH } from '@/lib/site';
 import type { DisplayStatus } from '@/lib/registry';
 import type { NodeDetail, SearchRow, Selection, Skeleton } from '@/lib/mapdata';
+import type { ExplorerPayload } from '@/lib/unified6axis';
 
 /**
  * The browser's side of the map: the skeleton (every node's rectangle, status and label, in
@@ -11,7 +12,7 @@ import type { NodeDetail, SearchRow, Selection, Skeleton } from '@/lib/mapdata';
  */
 
 export const STATUS_CODES: DisplayStatus[] = ['unexplored', 'conjectured', 'in-progress', 'proved', 'verified', 'refuted', 'definition'];
-export const REF_CODES = ['', 'assumption', 'result', 'pillar'] as const;
+export const REF_CODES = ['', 'assumption', 'result', 'pillar', 'lean6', 'open-frontier'] as const;
 export const KIND = { root: 0, group: 1, leaf: 2, empty: 3 } as const;
 
 export class MapModel {
@@ -105,4 +106,10 @@ let searchPromise: Promise<SearchRow[]> | null = null;
 export function loadSearch(): Promise<SearchRow[]> {
   searchPromise ??= fetch(`${BASE_PATH}/api/map/search`).then((r) => r.json() as Promise<SearchRow[]>);
   return searchPromise;
+}
+
+let explorerPromise: Promise<ExplorerPayload> | null = null;
+export function loadExplorer(): Promise<ExplorerPayload> {
+  explorerPromise ??= fetch(`${BASE_PATH}/api/map/explorer`).then((r) => r.json() as Promise<ExplorerPayload>);
+  return explorerPromise;
 }
