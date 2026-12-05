@@ -5,22 +5,31 @@ import { useSearchParams } from 'next/navigation';
 import { STATUS_META, StatusGlyph, cn } from '@/components/ui';
 import { MapCanvas, EDGE_STYLE, type ColorBy, type DrawEdge, type OverlayKind } from './MapCanvas';
 import { Inspector } from './Inspector';
+import { ArchitectureComposer } from './ArchitectureComposer';
+import { CombinationBar, CombinationInspector } from './CombinationPanel';
 import { FinderDialog, useFinder } from '@/components/finder/FinderDialog';
-import { MapModel, REF_CODES, STATUS_CODES, loadDetail, loadMap, loadSearch } from './model';
+import { KIND, MapModel, REF_CODES, STATUS_CODES, loadDetail, loadExplorer, loadMap, loadSearch } from './model';
 import type { DisplayStatus } from '@/lib/registry';
 import type { NodeDetail, SearchRow, Selection } from '@/lib/mapdata';
+import { evaluateCombination, type ArchBlock, type EvaluatedArchitecture, type ExplorerPayload } from '@/lib/unified6axis';
 
-const LEGEND: DisplayStatus[] = ['unexplored', 'conjectured', 'in-progress', 'proved', 'verified', 'definition'];
+const LEGEND: DisplayStatus[] = ['unexplored', 'conjectured', 'in-progress', 'proved', 'verified', 'refuted', 'definition'];
 const EDGE_LEGEND: OverlayKind[] = ['depends', 'generalizes', 'assumes'];
+type MapLens = 'all' | 'proved' | 'open';
 
 /**
- * The map page. It loads the skeleton once, then fetches a node's detail when it is selected:
- * the browser never holds the registry, so the map scales with the screen, not the library.
+ * The unified 6+1 systematic map page:
+ *   - Top band: 6+1 systematic axes nested by 2,722 Lean-proved Mathlib/Axis implications
+ *   - Middle band: Theorem space (curated cards + auto-indexed Lean 6-axis theorems + Open Frontiers + dashed gaps)
+ *   - Bottom band: Bridge (testers, transfers, limits, certificates)
+ *   - Above canvas: Live multi-axis Combination Bar + Custom Models.Grammar Architecture Composer
  */
 export function MapView() {
   const [model, setModel] = useState<MapModel | null>(null);
+  const [explorer, setExplorer] = useState<ExplorerPayload | null>(null);
   useEffect(() => {
     loadMap().then(setModel);
+    loadExplorer().then(setExplorer);
   }, []);
   if (!model) {
     return (
@@ -30,7 +39,7 @@ export function MapView() {
       </div>
     );
   }
-  return <MapReady model={model} />;
+  return <MapReady model={model} explorer={explorer} />;
 }
 
 function parseSelection(m: MapModel, v: string | null): Selection | null {
@@ -41,14 +50,24 @@ function parseSelection(m: MapModel, v: string | null): Selection | null {
   return ref && ref.id === v ? ref : null;
 }
 
-function MapReady({ model: m }: { model: MapModel }) {
+function MapReady({ model: m, explorer }: { model: MapModel; explorer: ExplorerPayload | null }) {
   const params = useSearchParams();
   const [initial] = useState(() => parseSelection(m, params.get('select')));
   const [selection, setSelection] = useState<Selection | null>(initial);
   const [flyTo, setFlyTo] = useState<{ i: number; n: number } | null>(initial ? { i: m.index(initial.id)!, n: 1 } : null);
   const [showAll, setShowAll] = useState(false);
   const [colorBy, setColorBy] = useState<ColorBy>('area');
+  const [lens, setLens] = useState<MapLens>('all');
   const [detail, setDetail] = useState<NodeDetail | null>(null);
+
+  /* Live Multi-Axis Combination & Custom Models.Grammar Architecture state */
+  const [pinned, setPinned] = useState<string[]>([]);
+  const [prevPinned, setPrevPinned] = useState<string[] | null>(null);
+  const [archBlocks, setArchBlocks] = useState<ArchBlock[]>([]);
+  const [customArch, setCustomArch] = useState<EvaluatedArchitecture | null>(null);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [inspectingCombo, setInspectingCombo] = useState(false);
+
   const finder = useFinder();
   const { show: showFinder } = finder;
 
@@ -88,8 +107,65 @@ function MapReady({ model: m }: { model: MapModel }) {
   }, [m, selIdx]);
   const current = detail && selection && detail.id === selection.id ? detail : null;
 
+  const updatePinned = (next: string[]) => {
+    const dedup = [...new Set(next)];
+    setPrevPinned(pinned);
+    setPinned(dedup);
+    if (dedup.length > 0) {
+      setSelection(null);
+      setInspectingCombo(true);
+    } else {
+      setInspectingCombo(false);
+    }
+  };
+
+  const addPrimitive = (id: string) => {
+    if (pinned.includes(id)) return;
+    updatePinned([...pinned, id]);
+  };
+
+  const removePrimitive = (id: string) => {
+    updatePinned(pinned.filter((x) => x !== id));
+  };
+
+  const togglePin = (id: string) => {
+    if (pinned.includes(id)) removePrimitive(id);
+    else addPrimitive(id);
+  };
+
+  const applyCustomArch = (evaluated: EvaluatedArchitecture) => {
+    const oldDerived = new Set(customArch?.derivedPrimitives.map((d) => d.primitive) ?? []);
+    const kept = pinned.filter((id) => !oldDerived.has(id));
+    const added = evaluated.derivedPrimitives.map((d) => d.primitive);
+    setCustomArch(evaluated);
+    updatePinned([...kept, ...added]);
+  };
+
+  const clearCustomArch = () => {
+    const oldDerived = new Set(customArch?.derivedPrimitives.map((d) => d.primitive) ?? []);
+    setCustomArch(null);
+    setArchBlocks([]);
+    updatePinned(pinned.filter((id) => !oldDerived.has(id)));
+  };
+
+  const clearAllCombo = () => {
+    setPrevPinned(null);
+    setPinned([]);
+    setCustomArch(null);
+    setArchBlocks([]);
+    setInspectingCombo(false);
+  };
+
+  const evaluation = useMemo(() => {
+    if (!explorer || !pinned.length) return null;
+    return evaluateCombination(pinned, explorer, prevPinned);
+  }, [explorer, pinned, prevPinned]);
+
+  const pinnedSet = useMemo(() => new Set(pinned), [pinned]);
+
   /** Select; `fly` moves the camera to it (used by search, the index and the inspector, not by clicks on the map). */
   const select = (s: Selection | null, fly = false) => {
+    if (s) setInspectingCombo(false);
     setSelection(s);
     const i = s ? m.index(s.id) : undefined;
     if (i !== undefined && fly) {
@@ -107,44 +183,129 @@ function MapReady({ model: m }: { model: MapModel }) {
     return out;
   }, [m, showAll]);
 
-  /* What the selection lights up, and the graph drawn on the map. A region is a subtree: a range. */
+  /* What lights up on the canvas:
+     1. Single selected node + its edges, OR
+     2. Active multi-axis combination (pinned primitives + implied Mathlib ancestors + applicable theorems), OR
+     3. Active lens (`Proved` or `Open & Gaps`). */
   const { edges, litPrefix } = useMemo(() => {
-    if (!current || selIdx === null) return { edges: faint, litPrefix: null };
-    const own: DrawEdge[] = [];
-    current.edges.forEach((e) => {
-      const a = m.index(e.from);
-      const b = m.index(e.to);
-      if (a !== undefined && b !== undefined) own.push({ a, b, kind: e.kind });
-    });
-    const mark = new Uint8Array(m.n);
-    mark[selIdx] = 1;
-    current.regions.forEach((id) => {
-      const i = m.index(id);
-      if (i !== undefined) mark.fill(1, i, m.end[i]);
-    });
-    current.related.forEach((id) => {
-      const i = m.index(id);
-      if (i !== undefined) mark[i] = 1;
-    });
-    own.forEach((e) => (mark[e.a] = mark[e.b] = 1));
-    const prefix = new Int32Array(m.n + 1);
-    for (let i = 0; i < m.n; i++) prefix[i + 1] = prefix[i] + mark[i];
-    return { edges: [...faint, ...own], litPrefix: prefix };
-  }, [m, current, selIdx, faint]);
+    if (current && selIdx !== null && !inspectingCombo) {
+      const own: DrawEdge[] = [];
+      current.edges.forEach((e) => {
+        const a = m.index(e.from);
+        const b = m.index(e.to);
+        if (a !== undefined && b !== undefined) own.push({ a, b, kind: e.kind });
+      });
+      const mark = new Uint8Array(m.n);
+      mark[selIdx] = 1;
+      current.regions.forEach((id) => {
+        const i = m.index(id);
+        if (i !== undefined) mark.fill(1, i, m.end[i]);
+      });
+      current.related.forEach((id) => {
+        const i = m.index(id);
+        if (i !== undefined) mark[i] = 1;
+      });
+      own.forEach((e) => (mark[e.a] = mark[e.b] = 1));
+      const prefix = new Int32Array(m.n + 1);
+      for (let i = 0; i < m.n; i++) prefix[i + 1] = prefix[i] + mark[i];
+      return { edges: [...faint, ...own], litPrefix: prefix };
+    }
+
+    if (evaluation) {
+      const mark = new Uint8Array(m.n);
+      const comboEdges: DrawEdge[] = [];
+      for (const id of evaluation.closure) {
+        const i = m.index(id);
+        if (i !== undefined) mark[i] = 1;
+      }
+      for (const id of evaluation.pinned) {
+        const i = m.index(id);
+        if (i !== undefined) mark.fill(1, i, m.end[i]);
+      }
+      for (const t of evaluation.applicable) {
+        if (lens === 'proved' && t.status !== 'verified' && t.status !== 'proved' && t.status !== 'refuted') continue;
+        if (lens === 'open' && t.status !== 'conjectured' && t.status !== 'unexplored') continue;
+        const ti = m.index(t.nodeId);
+        if (ti === undefined) continue;
+        mark[ti] = 1;
+        if (comboEdges.length < 70) {
+          for (const a of t.assumptions) {
+            const ai = m.index(a);
+            if (ai !== undefined) comboEdges.push({ a: ai, b: ti, kind: 'assumes' });
+          }
+        }
+      }
+      if (lens === 'open') {
+        for (let i = 0; i < m.n; i++) {
+          if (m.sk.kind[i] === KIND.empty) mark[i] = 1;
+        }
+      }
+      const prefix = new Int32Array(m.n + 1);
+      for (let i = 0; i < m.n; i++) prefix[i + 1] = prefix[i] + mark[i];
+      return { edges: [...faint, ...comboEdges], litPrefix: prefix };
+    }
+
+    if (lens !== 'all') {
+      const mark = new Uint8Array(m.n);
+      for (let i = 0; i < m.n; i++) {
+        if (lens === 'open') {
+          const st = m.status(i);
+          if (m.sk.kind[i] === KIND.empty || st === 'conjectured' || st === 'unexplored' || st === 'in-progress') mark[i] = 1;
+        } else if (lens === 'proved') {
+          const st = m.status(i);
+          if (st === 'verified' || st === 'proved' || st === 'refuted') mark[i] = 1;
+        }
+      }
+      const prefix = new Int32Array(m.n + 1);
+      for (let i = 0; i < m.n; i++) prefix[i + 1] = prefix[i] + mark[i];
+      return { edges: faint, litPrefix: prefix };
+    }
+
+    return { edges: faint, litPrefix: null };
+  }, [m, current, selIdx, faint, evaluation, inspectingCombo, lens]);
+
+  const showSidePanel = Boolean((selection && !inspectingCombo) || (inspectingCombo && evaluation && explorer));
 
   return (
-    <div className={cn('grid h-full min-h-0 grid-cols-1', selection && 'xl:grid-cols-[minmax(0,1fr)_400px]')}>
-      <section className="flex min-h-0 min-w-0 flex-col gap-3 ot-pad pt-4 pb-5">
-        <Toolbar onPick={(s) => select(s, true)} onFind={(text) => finder.show({ text })} />
-        <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-figure bg-well">
+    <div className={cn('grid h-full min-h-0 grid-cols-1', showSidePanel && 'xl:grid-cols-[minmax(0,1fr)_410px]')}>
+      <section className="flex min-h-0 min-w-0 flex-col gap-2.5 ot-pad pt-3.5 pb-4">
+        <Toolbar
+          onPick={(s) => select(s, true)}
+          onFind={(text) => finder.show({ text })}
+          onOpenComposer={() => setComposerOpen(true)}
+          hasCustomArch={Boolean(customArch && !customArch.empty)}
+          hasGrammar={Boolean(explorer?.grammar)}
+        />
+        {explorer ? (
+          <CombinationBar
+            explorer={explorer}
+            pinned={pinned}
+            customArch={customArch}
+            evaluation={evaluation}
+            inspectingCombo={inspectingCombo}
+            onAdd={addPrimitive}
+            onRemove={removePrimitive}
+            onClear={clearAllCombo}
+            onOpenComposer={() => setComposerOpen(true)}
+            onClearArch={clearCustomArch}
+            onToggleInspect={() => {
+              setInspectingCombo((v) => {
+                const next = !v;
+                if (next) setSelection(null);
+                return next;
+              });
+            }}
+          />
+        ) : null}
+        <div className="relative min-h-[480px] flex-1 overflow-hidden rounded-figure bg-well">
           <MapCanvas
             model={m}
             colorBy={colorBy}
-            selected={selIdx}
+            selected={inspectingCombo ? null : selIdx}
             litPrefix={litPrefix}
             edges={edges}
-            ring={selection?.type === 'pillar' ? null : selIdx}
-            echo={selection?.id ?? null}
+            ring={inspectingCombo || selection?.type === 'pillar' ? null : selIdx}
+            echo={inspectingCombo ? null : (selection?.id ?? null)}
             onSelect={(i) => {
               const ref = m.ref(i);
               if (ref) select(ref);
@@ -152,7 +313,7 @@ function MapReady({ model: m }: { model: MapModel }) {
             flyTo={flyTo}
             tooltip={(i) => <Tooltip m={m} i={i} />}
           >
-            {/* One floating legend: how tiles are coloured, edge kinds, and the context toggle. */}
+            {/* Floating legend: Colour, Lens (All | Proved | Open & Gaps), Coverage, Edges, Dependencies */}
             <div className="absolute top-4 left-1/2 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border border-line-strong bg-paper px-3.5 py-2 text-[12.5px] text-ink-2">
               <span className="inline-flex items-center gap-1" role="group" aria-label="Colour tiles by">
                 <span className="mr-1 text-ink-3">Colour</span>
@@ -169,6 +330,27 @@ function MapReady({ model: m }: { model: MapModel }) {
                 ))}
               </span>
               <span className="h-3.5 w-px bg-line-strong" aria-hidden />
+              <span className="inline-flex items-center gap-1" role="group" aria-label="Show lens">
+                <span className="mr-1 text-ink-3">Show</span>
+                {(
+                  [
+                    ['all', 'All'],
+                    ['proved', 'Proved'],
+                    ['open', 'Open & Gaps'],
+                  ] as const
+                ).map(([k, lbl]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={lens === k}
+                    onClick={() => setLens(k)}
+                    className={cn('px-1.5 py-0.5 transition-colors', lens === k ? 'bg-ink text-paper' : 'text-ink-3 hover:text-ink')}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </span>
+              <span className="h-3.5 w-px bg-line-strong" aria-hidden />
               {colorBy === 'area' ? (
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title="Each axis, theorem quantity, bridge kind and blueprint chapter has its own colour; darker tiles are theorems, paler ones definitions and generated primitives; foundations are stone.">
                   <span
@@ -176,7 +358,7 @@ function MapReady({ model: m }: { model: MapModel }) {
                     style={{ background: 'repeating-linear-gradient(135deg, #adc2ab 0 2px, rgba(255,255,255,0.8) 2px 4px)' }}
                     aria-hidden
                   />
-                  Hatched: not verified in Lean yet
+                  Hatched: open / unwitnessed
                 </span>
               ) : (
                 LEGEND.map((s) => (
@@ -222,9 +404,28 @@ function MapReady({ model: m }: { model: MapModel }) {
         </div>
       </section>
 
-      {selection ? (
+      {showSidePanel ? (
         <aside className="min-h-0 overflow-y-auto border-l border-line-strong bg-paper px-6 py-6 max-xl:fixed max-xl:top-21 max-xl:bottom-0 max-xl:right-0 max-xl:z-20 max-xl:w-[min(420px,100vw)]">
-          <Inspector detail={current} onSelect={(s) => select(s, true)} onClose={() => setSelection(null)} onFind={(id) => finder.show({ add: id })} />
+          {inspectingCombo && evaluation && explorer ? (
+            <CombinationInspector
+              explorer={explorer}
+              evaluation={evaluation}
+              customArch={customArch}
+              onSelectNode={(s) => select(s, true)}
+              onAddPrimitive={addPrimitive}
+              onOpenComposer={() => setComposerOpen(true)}
+              onClose={() => setInspectingCombo(false)}
+            />
+          ) : (
+            <Inspector
+              detail={current}
+              onSelect={(s) => select(s, true)}
+              onClose={() => setSelection(null)}
+              onFind={(id) => finder.show({ add: id })}
+              pinnedSet={pinnedSet}
+              onTogglePin={togglePin}
+            />
+          )}
         </aside>
       ) : null}
 
@@ -235,6 +436,19 @@ function MapReady({ model: m }: { model: MapModel }) {
           select({ type: 'result', id }, true);
         }}
       />
+
+      {explorer?.grammar ? (
+        <ArchitectureComposer
+          open={composerOpen}
+          grammar={explorer.grammar}
+          sourceRepo={explorer.source}
+          commit={explorer.commit}
+          blocks={archBlocks}
+          onChangeBlocks={setArchBlocks}
+          onApply={applyCustomArch}
+          onClose={() => setComposerOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -291,7 +505,19 @@ function Tooltip({ m, i }: { m: MapModel; i: number }) {
   );
 }
 
-function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (text: string) => void }) {
+function Toolbar({
+  onPick,
+  onFind,
+  onOpenComposer,
+  hasCustomArch,
+  hasGrammar,
+}: {
+  onPick: (s: Selection) => void;
+  onFind: (text: string) => void;
+  onOpenComposer: () => void;
+  hasCustomArch: boolean;
+  hasGrammar: boolean;
+}) {
   const [q, setQ] = useState('');
   const [help, setHelp] = useState(false);
   const [rows, setRows] = useState<SearchRow[] | null>(null);
@@ -309,7 +535,7 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
       const text = `${r[0]} ${r[4]}`.toLowerCase();
       if (terms.every((t) => text.includes(t))) {
         out.push(r);
-        if (out.length === 7) break;
+        if (out.length === 8) break;
       }
     }
     return out;
@@ -327,8 +553,8 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
   };
 
   return (
-    <div className="relative flex items-center gap-3">
-      <div className="relative w-full max-w-[620px]">
+    <div className="relative flex flex-wrap items-center gap-3">
+      <div className="relative w-full max-w-[560px] flex-1">
         <div className="flex h-11 items-stretch border border-transparent bg-well focus-within:border-line-ink">
           <input
             ref={input}
@@ -343,8 +569,8 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
               else if (e.key === 'Enter' && query) find();
               if (e.key === 'Escape') setQ('');
             }}
-            placeholder="Search results, lemmas and assumptions"
-            aria-label="Search results, lemmas and assumptions"
+            placeholder="Search primitives, Mathlib structures, theorems & open frontiers"
+            aria-label="Search primitives, Mathlib structures, theorems and open frontiers"
             /* The field's border shows focus; skip the global outline. */
             style={{ outline: 'none' }}
             className="min-w-0 flex-1 bg-transparent px-4 text-body text-ink placeholder:text-ink-3 focus:outline-none"
@@ -374,7 +600,7 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
                     <button type="button" onClick={() => pick(sel(h))} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-well-soft">
                       {h[3] >= 0 ? <StatusGlyph status={STATUS_CODES[h[3]]} size={11} /> : <span className="block size-[11px] shrink-0 border border-line-ink" aria-hidden />}
                       <span className="min-w-0 flex-1 truncate">{h[0]}</span>
-                      <span className="truncate font-mono text-[11px] text-ink-3">{h[4]}</span>
+                      <span className="max-w-[45%] truncate font-mono text-[11px] text-ink-3">{h[4]}</span>
                     </button>
                   </li>
                 ))}
@@ -394,6 +620,28 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
           </div>
         ) : null}
       </div>
+
+      {hasGrammar ? (
+        <button
+          type="button"
+          onClick={onOpenComposer}
+          className={cn(
+            'inline-flex h-11 shrink-0 items-center gap-2 border px-4 text-note font-medium transition-colors',
+            hasCustomArch
+              ? 'border-ink bg-ink text-paper hover:opacity-88'
+              : 'border-line-strong bg-paper text-ink hover:border-ink',
+          )}
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.35" aria-hidden>
+            <rect x="1.2" y="1.2" width="4.4" height="4.4" />
+            <rect x="8.4" y="1.2" width="4.4" height="4.4" />
+            <rect x="4.8" y="8.4" width="4.4" height="4.4" />
+            <path d="M3.4 5.6v1.4h7.2V5.6M7 7v1.4" />
+          </svg>
+          <span>{hasCustomArch ? 'Edit custom architecture' : 'Build architecture'}</span>
+        </button>
+      ) : null}
+
       <button
         type="button"
         onClick={() => setHelp((v) => !v)}
@@ -404,15 +652,24 @@ function Toolbar({ onPick, onFind }: { onPick: (s: Selection) => void; onFind: (
         ?
       </button>
       {help ? (
-        <div className="absolute top-13 right-0 z-30 w-[360px] border border-line-strong bg-paper p-5 text-note text-ink-2">
+        <div className="absolute top-13 right-0 z-30 w-[390px] border border-line-strong bg-paper p-5 text-note text-ink-2">
           <p className="m-0 text-body text-ink">How to read the map</p>
           <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
-            <li>Top: the assumption space. Every learning problem is a point in it; nested blocks are stronger assumptions.</li>
-            <li>Then the theorem space: one column per quantity, one row per modality. A theorem holding blueprint entries opens into them: the lemmas and definitions it is built from. Dashed cells are gaps: no theorem yet.</li>
-            <li>Then the bridge: how to decide from data that a real task lies in a region (distances, local-to-global, testers, transfer, limits).</li>
-            <li>Each part ends with its Foundations, the entries several of its cards share, and No card yet: Lean entries of its chapters that no atlas card uses yet.</li>
-            <li>Select a result to draw what it assumes and depends on. Select an assumption to draw every result that applies to it.</li>
-            <li>Scroll to zoom, drag to pan, double-click a block to frame it. Groups unfold and labels appear as blocks grow.</li>
+            <li>
+              <strong className="font-medium text-ink">Top (Assumption space):</strong> The 6+1 systematic axes (<span className="text-ink">Task, Population, Sampling, Architecture, Algorithm, Objective, Joint</span>). Stronger Mathlib structures nest visually inside weaker ones via 2,722 Lean-proved implication edges.
+            </li>
+            <li>
+              <strong className="font-medium text-ink">Setting Combination Bar:</strong> Pin multiple primitives across axes (or multiple inside one axis) to watch all implied Mathlib ancestors, applicable theorems, &ldquo;What changed&rdquo; deltas, and Bridge checks update live.
+            </li>
+            <li>
+              <strong className="font-medium text-ink">Build architecture:</strong> Compose your own neural network from closed Lean <span className="font-mono text-[11.5px]">Models.Grammar</span> atoms &amp; combinators (<span className="font-mono text-[11.5px]">seq, residual, stack, par, scan, tie</span>) — Lean preservation theorems automatically deduce which Architecture primitives it satisfies.
+            </li>
+            <li>
+              <strong className="font-medium text-ink">Middle (Theorem space):</strong> Curated theorem cards, auto-indexed Lean 6-axis theorems, and red <span className="text-ink">Open Frontier</span> targets. Dashed cells are gaps. Use <span className="text-ink">Show: Open &amp; Gaps</span> to spotlight all open problems at once.
+            </li>
+            <li>
+              <strong className="font-medium text-ink">Bottom (Bridge):</strong> How to test world-axis assumptions from samples or queries, transfer penalties, and untestability limits.
+            </li>
           </ul>
         </div>
       ) : null}

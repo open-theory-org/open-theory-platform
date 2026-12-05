@@ -28,6 +28,7 @@ import { parse as parseToml } from 'smol-toml';
 const REPO = 'https://github.com/open-theory-org/open-theory';
 const OUT_ATLAS = new URL('../content/atlas.json', import.meta.url);
 const OUT_FORMAL = new URL('../content/formal/status.json', import.meta.url);
+const OUT_UNIFIED = new URL('../content/unified-6axis.json', import.meta.url);
 
 const AXES = [
   ['task', 'Task structure', 'Properties of the input/output spaces, the target map and the target family.'],
@@ -257,6 +258,23 @@ function run() {
   const BRIDGE_KINDS = ['distance', 'local-to-global', 'tester', 'transfer', 'limit'];
   const ROLE = { formalizes: 'proof', proves: 'proof', background: 'background', implements: 'background', evidence: 'evidence' };
   const leanFiles = list('formal').filter((f) => f.endsWith('.lean')).map((f) => [f, readText(f)]);
+  /* Single-pass declaration index for O(1) locate() across all Lean files. */
+  const declIndex = new Map();
+  const DECL_RE = /^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+)*(?:theorem|lemma|def|abbrev|structure|class|instance)\s+([\w.']+)(?![\w'.])/gm;
+  for (const [file, text] of leanFiles) {
+    const namespaces = [...text.matchAll(/^\s*namespace\s+([\w.]+)/gm)].map((m) => m[1]);
+    let line = 1;
+    let lastIdx = 0;
+    for (const m of text.matchAll(DECL_RE)) {
+      const target = m.index + m[0].length - m[0].trimStart().length;
+      for (let i = lastIdx; i < target; i++) if (text.charCodeAt(i) === 10) line++;
+      lastIdx = target;
+      const shortName = m[1].split('.').pop();
+      if (!declIndex.has(shortName)) declIndex.set(shortName, []);
+      declIndex.get(shortName).push({ file, line, namespaces });
+    }
+  }
+  const locateCache = new Map();
 
   for (const t of theorems) own(t.path, t.id, t.lean ?? []);
   for (const c of bridge) own(c.path, c.id, [...(c.lean ?? []), c.check].filter(Boolean));
@@ -575,6 +593,166 @@ function run() {
       `${Object.values(declarations).filter((d) => d.status === 'verified').length} verified in Lean${coreAtlas ? ', coverage from atlas/atlas.json' : ''}.`,
   );
 
+  syncUnified6Axis();
+
+  /**
+   * Sync `atlas/unified-6axis.json` (6+1 primitive implication edges, Models.Grammar atoms &
+   * Lean preservation rules, auto-indexed Lean 6-axis theorems, open frontiers, and card
+   * kernel certificates) into compact `content/unified-6axis.json`, resolving full platform
+   * assumption paths and exact GitHub `formal/` file+line locations.
+   */
+  function syncUnified6Axis() {
+    const raw = readText('atlas/unified-6axis.json');
+    if (!raw) return;
+    const u = JSON.parse(raw);
+    const primPath = (id) => pathOf.get(id) ?? null;
+
+    const implications = (u.implications ?? [])
+      .map((e) => {
+        const from = primPath(e.from);
+        const to = primPath(e.to);
+        if (!from || !to) return null;
+        const loc = e.lean ? locate(e.lean) : {};
+        return {
+          from,
+          to,
+          ...(e.lean ? { lean: e.lean } : {}),
+          ...(loc.file ? { file: loc.file, line: loc.line } : {}),
+        };
+      })
+      .filter(Boolean);
+
+    const specializations = (u.specializations ?? [])
+      .map((e) => {
+        const from = primPath(e.from);
+        const to = primPath(e.to);
+        return from && to ? { from, to } : null;
+      })
+      .filter(Boolean);
+
+    const primitiveTypeclasses = {};
+    for (const [pid, tcs] of Object.entries(u.primitive_typeclasses ?? {})) {
+      const full = primPath(pid);
+      if (full && tcs?.length) primitiveTypeclasses[full] = tcs;
+    }
+
+    const leanTheorems = (u.lean_theorems ?? [])
+      .map((t) => {
+        const assumptions = [...new Set((t.primitives ?? []).map(primPath).filter(Boolean))];
+        if (!assumptions.length) return null;
+        const loc = t.lean_decl ? locate(t.lean_decl) : {};
+        return {
+          id: t.id,
+          leanDecl: t.lean_decl ?? null,
+          ...(loc.file ? { file: loc.file, line: loc.line } : {}),
+          status: t.status,
+          certified: Boolean(t.certified_by_lean),
+          nonvacKernel: Boolean(t.nonvacuity_kernel_certified),
+          minimal: Boolean(t.proved_subset_minimal),
+          axioms: t.axioms ?? [],
+          observableId: t.observable_id,
+          observableLabel: t.observable_label,
+          modality: t.modality,
+          assumptions,
+          axes: t.axes ?? [],
+          sideConditions: t.side_conditions ?? [],
+          conclusion: t.conclusion_pretty ?? '',
+          ...(t.bracket ? { bracket: t.bracket } : {}),
+        };
+      })
+      .filter(Boolean);
+
+    const openFrontiers = (u.open_frontiers ?? []).map((f) => {
+      const loc = f.lean_decl ? locate(f.lean_decl) : {};
+      return {
+        id: f.id,
+        source: f.source,
+        title: f.title,
+        leanDecl: f.lean_decl ?? null,
+        ...(loc.file ? { file: loc.file, line: loc.line } : {}),
+        observableId: f.observable_id,
+        observableLabel: f.observable_label,
+        modality: f.modality,
+        assumptions: [...new Set((f.primitives ?? []).map(primPath).filter(Boolean))],
+      };
+    });
+
+    const grammar = u.grammar
+      ? {
+          atoms: (u.grammar.atoms ?? []).map((a) => ({
+            ...a,
+            leanUrls: Object.fromEntries(
+              [a.lean_op, ...(a.lean_proofs ?? [])]
+                .map((d) => [d, locate(d)])
+                .filter(([, loc]) => loc.file),
+            ),
+          })),
+          combinators: (u.grammar.combinators ?? []).map((c) => ({
+            ...c,
+            introduces: (c.introduces ?? []).map(primPath).filter(Boolean),
+            leanUrls: Object.fromEntries(
+              [c.lean_decl, ...(c.lean_proofs ?? [])]
+                .map((d) => [d, locate(d)])
+                .filter(([, loc]) => loc.file),
+            ),
+          })),
+          propertyToPrimitive: (u.grammar.property_to_primitive ?? [])
+            .map((r) => {
+              const full = primPath(r.primitive);
+              if (!full) return null;
+              const loc = locate(r.lean_proof);
+              return {
+                property: r.property,
+                primitive: full,
+                shortId: r.primitive,
+                leanProof: r.lean_proof,
+                ...(loc.file ? { file: loc.file, line: loc.line } : {}),
+                reason: r.reason,
+              };
+            })
+            .filter(Boolean),
+        }
+      : null;
+
+    const bridgeTransfers = (u.bridge_transfers ?? []).map((t) => {
+      const loc = t.lean_decl ? locate(t.lean_decl) : {};
+      return {
+        id: t.id,
+        metric: t.distance_metric ?? '',
+        scope: t.transfer_scope ?? '',
+        targetClass: t.target_setting_class ?? '',
+        penalty: t.penalty_formula ?? '',
+        leanDecl: t.lean_decl ?? null,
+        ...(loc.file ? { file: loc.file, line: loc.line } : {}),
+        certified: Boolean(t.certified_by_lean),
+      };
+    });
+
+    writeFileSync(
+      OUT_UNIFIED,
+      JSON.stringify({
+        schema: 'opentheory.unified6axis/v1',
+        source: REPO,
+        commit,
+        committedAt,
+        summary: u.summary,
+        implications,
+        specializations,
+        primitiveTypeclasses,
+        grammar,
+        leanTheorems,
+        cardCertificates: u.card_certificates ?? {},
+        openFrontiers,
+        bridgeTransfers,
+      }) + '\n',
+    );
+    console.log(
+      `Synced unified 6+1 atlas @ ${commit.slice(0, 7)}: ${implications.length} implies edges, ` +
+        `${specializations.length} specializes edges, ${leanTheorems.length} Lean 6-axis theorems, ` +
+        `${openFrontiers.length} open frontiers, ${grammar?.atoms.length ?? 0} grammar atoms.`,
+    );
+  }
+
   /**
    * The core's coverage export (atlas/atlas.json, written by check_atlas.py), keyed by the map's
    * assumption ids. The platform shows these; it never recomputes the closure and modality rules.
@@ -619,21 +797,19 @@ function run() {
   /* ───────────────────────────── Helpers ───────────────────────────── */
 
   function locate(decl) {
+    if (locateCache.has(decl)) return locateCache.get(decl);
     const name = decl.split('.').pop();
-    const re = new RegExp(`^\\s*(?:@\\[[^\\]]*\\]\\s*)?(?:private\\s+|protected\\s+|noncomputable\\s+)*(?:theorem|lemma|def|abbrev|structure|class|instance)\\s+(?:[\\w.]*\\.)?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w'.])`, 'm');
-    const hits = [];
-    for (const [file, text] of leanFiles) {
-      const m = re.exec(text);
-      if (m) hits.push({ file, line: text.slice(0, m.index + m[0].length - m[0].trimStart().length).split('\n').length });
+    const hits = declIndex.get(name) ?? [];
+    let res;
+    if (hits.length <= 1) res = hits[0] ? { file: hits[0].file, line: hits[0].line } : {};
+    else {
+      /* Same short name in several files: keep the one that opens the declaration's namespace. */
+      const ns = decl.split('.').slice(0, -1).join('.');
+      const inNs = hits.filter(({ namespaces }) => namespaces.some((m) => ns === m || ns.endsWith('.' + m)));
+      res = inNs.length === 1 ? { file: inNs[0].file, line: inNs[0].line } : {};
     }
-    if (hits.length <= 1) return hits[0] ?? {};
-    /* Same short name in several files: keep the one that opens the declaration's namespace. */
-    const ns = decl.split('.').slice(0, -1).join('.');
-    const inNs = hits.filter(({ file }) => {
-      const text = leanFiles.find(([f]) => f === file)[1];
-      return [...text.matchAll(/^\s*namespace\s+([\w.]+)/gm)].some((m) => ns === m[1] || ns.endsWith('.' + m[1]));
-    });
-    return inNs.length === 1 ? inNs[0] : {};
+    locateCache.set(decl, res);
+    return res;
   }
 
   function firstCommitMonth(path) {

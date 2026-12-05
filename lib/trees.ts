@@ -17,6 +17,14 @@ import {
   type DisplayStatus,
 } from './registry';
 import type { Pillar, Result } from './schema';
+import {
+  extraLeanTheorems,
+  extraOpenFrontiers,
+  implicationAdjacency,
+  typeclassesOf,
+  type IndexedLeanTheorem,
+  type IndexedOpenFrontier,
+} from './unified6axis-server';
 
 /** Node shape consumed by the map treemap. */
 export interface TreeDatum {
@@ -35,7 +43,7 @@ export interface TreeDatum {
    *  theorem-space or bridge group, the cards it holds. Lets the map show where theorems actually are. */
   count?: number;
   /** What a click selects. A card's own tile selects the card. */
-  ref?: { type: 'assumption' | 'result' | 'pillar'; id: string };
+  ref?: { type: 'assumption' | 'result' | 'pillar' | 'lean6' | 'open-frontier'; id: string };
   children?: TreeDatum[];
 }
 
@@ -195,26 +203,106 @@ const empty = (id: string, label: string): TreeDatum => ({ id: `${id}:empty`, la
 
 /* ───────────────────────── Assumption space ───────────────────────── */
 
+/**
+ * Nest sibling primitives visually by Lean-proved implication edges (`from ⇒ to`: stronger
+ * primitive `from` nests inside weaker primitive `to`, mirroring outward = weaker, inward = stronger).
+ * Cycle-safe: symmetric equivalences break deterministically by lexicographic id.
+ */
+function nestByImplications(siblings: TreeDatum[], impliesOut: Record<string, string[]>): TreeDatum[] {
+  if (siblings.length < 2) return siblings;
+  const byId = new Map(siblings.map((n) => [n.id, n]));
+  const ids = new Set(byId.keys());
+
+  // Compute strict weaker ancestors among siblings for each sibling u
+  const strictWeaker = new Map<string, Set<string>>();
+  for (const id of ids) {
+    const reach = new Set<string>();
+    const stack = [...(impliesOut[id] ?? [])];
+    while (stack.length) {
+      const cur = stack.pop()!;
+      if (cur === id || reach.has(cur)) continue;
+      reach.add(cur);
+      for (const nxt of impliesOut[cur] ?? []) if (!reach.has(nxt)) stack.push(nxt);
+    }
+    strictWeaker.set(id, new Set([...reach].filter((x) => ids.has(x))));
+  }
+  // Break mutual implication cycles deterministically (keep smaller id as ancestor)
+  for (const [u, ws] of strictWeaker) {
+    for (const w of [...ws]) {
+      if (strictWeaker.get(w)?.has(u) && u < w) ws.delete(w);
+    }
+  }
+
+  // Canonical immediate weaker cover for each sibling u
+  const parentOf = new Map<string, string>();
+  const kidsOf = new Map<string, string[]>();
+  for (const u of [...ids].sort()) {
+    const ws = strictWeaker.get(u)!;
+    if (!ws.size) continue;
+    const covers = [...ws].filter((w) => {
+      for (const m of ws) {
+        if (m !== w && strictWeaker.get(m)?.has(w)) return false;
+      }
+      return true;
+    });
+    covers.sort();
+    const p = covers[0];
+    if (p) {
+      parentOf.set(u, p);
+      const list = kidsOf.get(p) ?? [];
+      list.push(u);
+      kidsOf.set(p, list);
+    }
+  }
+
+  if (!parentOf.size) return siblings;
+
+  const assemble = (id: string): TreeDatum => {
+    const node = byId.get(id)!;
+    const nestedKids = (kidsOf.get(id) ?? []).map(assemble);
+    if (!nestedKids.length) return node;
+    const existingChildren = node.children?.length
+      ? node.children
+      : [{ ...node, id: `${node.id}:self`, children: undefined }];
+    return {
+      ...node,
+      kind: 'group',
+      count: (node.count ?? 0) + nestedKids.reduce((s, c) => s + (c.count ?? 0), 0),
+      children: [...existingChildren, ...nestedKids],
+    };
+  };
+
+  return siblings.filter((n) => !parentOf.has(n.id)).map((n) => assemble(n.id));
+}
+
 function assumptionTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum {
   const cards = allResults().filter((r) => !r.chapter);
+  const leanExtra = extraLeanTheorems();
+  const impliesOut = implicationAdjacency();
   const build = (id: string): TreeDatum => {
     const a = getAssumption(id)!;
-    const children = a.children.map(build);
+    const rawChildren = a.children.map(build);
+    const children = nestByImplications(rawChildren, impliesOut);
     /* A generated family (often dozens of Mathlib cases) gets half the area of one hand-written card. */
     const weight = a.generated && !children.length ? 0.5 / Math.max(1, getAssumption(a.parent!)?.children.length ?? 1) : undefined;
-    const count = cards.filter((r) => r.assumptions.some((x) => isAncestorOrSelf(a.id, x))).length;
+    const cardCount = cards.filter((r) => r.assumptions.some((x) => isAncestorOrSelf(a.id, x))).length;
+    const leanCount = leanExtra.filter((t) => t.raw.assumptions.some((x) => isAncestorOrSelf(a.id, x))).length;
+    const count = cardCount + leanCount;
     const ref = { type: 'assumption' as const, id: a.id };
+    const tcs = typeclassesOf(a.id);
+    const subParts = [a.mathlib?.join(' · '), tcs.length ? tcs.map((t) => `[${t}]`).join(' ') : ''].filter(Boolean);
+    const sublabel = subParts.join(' · ') || undefined;
     if (!children.length) {
-      const self: TreeDatum = { id: a.id, label: a.name, weight, cls: cls(a.generated ? 'generated' : a.instance ? 'instance' : 'assumption'), sublabel: a.mathlib?.join(' · '), count, kind: 'leaf', ref };
+      const self: TreeDatum = { id: a.id, label: a.name, weight, cls: cls(a.generated ? 'generated' : a.instance ? 'instance' : 'assumption'), sublabel, count, kind: 'leaf', ref };
       return withEntries(self, placed.get(a.id));
     }
-    return { id: a.id, label: a.name, sublabel: a.mathlib?.join(' · '), count, kind: 'group', ref, children: [...children, ...foundations(a.id, a.name, placed.get(a.id))] };
+    return { id: a.id, label: a.name, sublabel, count, kind: 'group', ref, children: [...children, ...foundations(a.id, a.name, placed.get(a.id))] };
   };
   const axes = allAssumptions().filter((a) => a.parent === null);
   return {
     id: 'assumptions',
     label: 'Assumption space',
-    sublabel: 'What we assume',
+    sublabel: 'What we assume · 6+1 systematic axes nested by Lean-proved Mathlib implications',
     kind: 'group',
     children: [...axes.map((a) => build(a.id)), ...partEnd('assumptions', placed, nocard)],
   };
@@ -224,38 +312,86 @@ function assumptionTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDa
 
 const cardTile = (r: Result, placed: Map<string, Result[]>) => withEntries(leaf(r), placed.get(r.id));
 
+function lean6Tile(item: IndexedLeanTheorem): TreeDatum {
+  const t = item.raw;
+  const tagBits = [
+    t.nonvacKernel ? 'non-vacuous' : null,
+    t.minimal ? 'minimal' : null,
+    t.bracket ? `bracket:${t.bracket.status}` : null,
+  ].filter(Boolean);
+  return {
+    id: item.nodeId,
+    label: item.title,
+    sublabel: tagBits.length ? `${t.leanDecl ?? t.id} · ${tagBits.join(' · ')}` : (t.leanDecl ?? t.id),
+    kind: 'leaf',
+    status: item.status,
+    cls: cls(item.status === 'refuted' ? 'counterexample' : 'theorem'),
+    weight: 0.75,
+    count: 1,
+    ref: { type: 'lean6', id: item.nodeId },
+  };
+}
+
+function openFrontierTile(item: IndexedOpenFrontier): TreeDatum {
+  return {
+    id: item.nodeId,
+    label: item.title,
+    sublabel: `Open frontier · ${item.raw.leanDecl ?? item.raw.id}`,
+    kind: 'leaf',
+    status: 'conjectured',
+    cls: cls('theorem'),
+    weight: 1.1,
+    count: 1,
+    ref: { type: 'open-frontier', id: item.nodeId },
+  };
+}
+
+function mapObservableToPillar(obsId: string): string {
+  if (obsId === 'T1' || obsId === 'T2' || obsId === 'T3' || obsId === 'T4') return obsId;
+  if (obsId === 'dynamics') return 'T3';
+  return 'T4';
+}
+
 /**
- * The core's theorem space: 4 quantities × 3 modalities, each theorem in exactly one pair, every
- * pair shown even when empty (a gap). Before the core's cards carry modalities: six pillars.
+ * The core's theorem space: 4 quantities × modalities, combining curated theorem cards,
+ * auto-indexed Lean 6-axis theorems, and Lean-registered OpenFrontier_* conjectures, with
+ * every empty cell shown as a dashed gap.
  */
 function theoremTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum {
   const quantityNames = COVERAGE?.quantities ?? {};
   const quantities = THEOREM_SCHEME === 'quantity-modality' ? PILLARS.filter((p) => ['T1', 'T2', 'T3', 'T4'].includes(p.id)) : PILLARS;
+  const leanExtra = extraLeanTheorems().filter((t) => t.raw.observableId !== 'bridge');
+  const openExtra = extraOpenFrontiers().filter((f) => f.raw.observableId !== 'bridge');
   const children = quantities.map((p): TreeDatum => {
     const rs = resultsInPillar(p.id as Pillar).filter((r) => !r.bridge);
+    const lx = leanExtra.filter((t) => mapObservableToPillar(t.raw.observableId) === p.id);
+    const ox = openExtra.filter((f) => mapObservableToPillar(f.raw.observableId) === p.id);
     const name = quantityNames[p.id] ?? p.name;
     const inner: TreeDatum[] =
       THEOREM_SCHEME === 'quantity-modality'
         ? MODALITIES.filter((m) => (COVERAGE?.modalities ?? ['upper', 'lower', 'universal']).includes(m.id)).map((m) => {
             const id = `${p.id}.${m.id}`;
             const ms = rs.filter((r) => r.modality === m.id);
+            const lm = lx.filter((t) => t.raw.modality === m.id);
+            const om = ox.filter((f) => f.raw.modality === m.id);
+            const tiles = [...ms.map((r) => cardTile(r, placed)), ...lm.map(lean6Tile), ...om.map(openFrontierTile)];
             return {
               id,
               label: m.name,
               sublabel: m.meaning,
-              count: ms.length,
+              count: tiles.length,
               kind: 'group' as const,
-              children: ms.length ? [...ms.map((r) => cardTile(r, placed)), ...foundations(id, `${p.id} ${m.name.toLowerCase()}`, placed.get(id))] : [empty(id, 'No theorem yet')],
+              children: tiles.length ? [...tiles, ...foundations(id, `${p.id} ${m.name.toLowerCase()}`, placed.get(id))] : [empty(id, 'No theorem yet')],
             };
           })
-        : rs.length
-          ? rs.map((r) => cardTile(r, placed))
+        : rs.length || lx.length || ox.length
+          ? [...rs.map((r) => cardTile(r, placed)), ...lx.map(lean6Tile), ...ox.map(openFrontierTile)]
           : [empty(p.id, 'No theorem yet')];
     return {
       id: p.id,
       label: `${p.id} · ${name}`,
       sublabel: p.question,
-      count: rs.length,
+      count: rs.length + lx.length + ox.length,
       kind: 'group',
       ref: { type: 'pillar', id: p.id },
       children: [...inner, ...foundations(p.id, `${p.id} ${name}`, placed.get(p.id))],
@@ -264,7 +400,7 @@ function theoremTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum
   return {
     id: 'theorems',
     label: 'Theorem space',
-    sublabel: THEOREM_SCHEME === 'quantity-modality' ? `What we prove: 4 quantities × ${COVERAGE?.modalities.length ?? 3} modalities` : 'What we prove',
+    sublabel: THEOREM_SCHEME === 'quantity-modality' ? `What we prove: 4 quantities × ${COVERAGE?.modalities.length ?? 3} modalities (+ ${leanExtra.length} Lean 6-axis & ${openExtra.length} open frontiers)` : 'What we prove',
     kind: 'group',
     children: [...children, ...partEnd('theorems', placed, nocard)],
   };
@@ -275,6 +411,14 @@ function theoremTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum
 /** The bridge: how a real task is located near a region, and what survives the move. By kind. */
 function bridgeTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum {
   const cards = bridgeCards();
+  const bridgeLean = extraLeanTheorems().filter((t) => t.raw.observableId === 'bridge');
+  const bridgeOpen = extraOpenFrontiers().filter((f) => f.raw.observableId === 'bridge');
+  const kindOfLeanBridge = (t: IndexedLeanTheorem): string => {
+    if (t.raw.modality === 'lower') return 'limit';
+    const decl = (t.raw.leanDecl ?? '').toLowerCase();
+    if (decl.includes('transfer') || decl.includes('near') || decl.includes('chain')) return 'transfer';
+    return 'tester';
+  };
   return {
     id: 'bridge',
     label: 'Bridge',
@@ -284,13 +428,16 @@ function bridgeTree(placed: Map<string, Result[]>, nocard: Result[]): TreeDatum 
       ...BRIDGE_KINDS.map((k): TreeDatum => {
         const id = bridgeKindId(k.id);
         const ks = cards.filter((r) => r.bridge!.kind === k.id);
+        const bl = bridgeLean.filter((t) => kindOfLeanBridge(t) === k.id);
+        const bo = k.id === 'transfer' ? bridgeOpen : [];
+        const tiles = [...ks.map((r) => cardTile(r, placed)), ...bl.map(lean6Tile), ...bo.map(openFrontierTile)];
         return {
           id,
           label: k.name,
           sublabel: k.meaning,
-          count: ks.length,
+          count: tiles.length,
           kind: 'group',
-          children: ks.length ? [...ks.map((r) => cardTile(r, placed)), ...foundations(id, k.name, placed.get(id))] : [empty(id, 'No card yet')],
+          children: tiles.length ? [...tiles, ...foundations(id, k.name, placed.get(id))] : [empty(id, 'No card yet')],
         };
       }),
       ...certificateGroup(placed),

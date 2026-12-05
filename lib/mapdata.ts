@@ -28,6 +28,18 @@ import {
 } from './registry';
 import { FinderIndex, PRESETS, checkPresets } from './finder';
 import type { BridgeState, CellState, Citation, Pillar, Result } from './schema';
+import type { BracketSummary, CardCertificate } from './unified6axis';
+import {
+  cardCertificateOf,
+  edgeLeanUrl,
+  extraLeanTheorems,
+  extraOpenFrontiers,
+  getExtraLeanTheorem,
+  getExtraOpenFrontier,
+  implicationsFrom,
+  implicationsTo,
+  typeclassesOf,
+} from './unified6axis-server';
 
 /**
  * The map's data, computed once on the server and served as static files (app/api/map/*):
@@ -46,7 +58,7 @@ import type { BridgeState, CellState, Citation, Pillar, Result } from './schema'
 export const CHUNK = 256;
 export const STATUS_CODES: DisplayStatus[] = ['unexplored', 'conjectured', 'in-progress', 'proved', 'verified', 'refuted', 'definition'];
 export const KIND_CODES: TreeDatum['kind'][] = ['root', 'group', 'leaf', 'empty'];
-export const REF_CODES = ['', 'assumption', 'result', 'pillar'] as const;
+export const REF_CODES = ['', 'assumption', 'result', 'pillar', 'lean6', 'open-frontier'] as const;
 /** Cap on list lengths in a node's detail; the full count is given alongside. */
 const LIST_CAP = 300;
 
@@ -178,7 +190,38 @@ export function chunkCount(): number {
 
 /* ─────────────────────────────── Node details ─────────────────────────────── */
 
-export type NodeDetail = ResultDetail | AssumptionDetail | PillarDetail | GroupDetail;
+export type NodeDetail = ResultDetail | AssumptionDetail | PillarDetail | Lean6Detail | OpenFrontierDetail | GroupDetail;
+
+export interface Lean6Detail extends Common {
+  type: 'lean6';
+  id: string;
+  title: string;
+  status: DisplayStatus;
+  statusWord: string;
+  observable: string;
+  modality: string;
+  leanDecl: string | null;
+  leanUrl?: string;
+  conclusion: string;
+  certified: boolean;
+  nonvacKernel: boolean;
+  minimal: boolean;
+  axioms: string[];
+  assumptions: { id: string; axis: string; name: string }[];
+  sideConditions: string[];
+  bracket?: BracketSummary;
+}
+
+export interface OpenFrontierDetail extends Common {
+  type: 'open-frontier';
+  id: string;
+  title: string;
+  observable: string;
+  modality: string;
+  leanDecl: string | null;
+  leanUrl?: string;
+  assumptions: { id: string; axis: string; name: string }[];
+}
 
 interface Common {
   /** Edges the selection draws, between node ids. */
@@ -214,6 +257,8 @@ export interface ResultDetail extends Common {
   agent: AgentInfo | null;
   /** A bridge card's fields, as label/value rows. */
   bridge?: { label: string; value: string }[];
+  /** Lean kernel certification metadata from unified-6axis.json (axioms, non-vacuity, minimality, bracket). */
+  cert?: CardCertificate;
 }
 
 export interface AssumptionDetail extends Common {
@@ -233,6 +278,14 @@ export interface AssumptionDetail extends Common {
   children: { id: string; name: string }[];
   /** The core's coverage cells for this primitive, and its bridge status per access model. */
   coverage?: CoverageDetail;
+  /** Mathlib / TorchLean space-structure badges (MetricSpace, InnerProductSpace, AddCommGroup, …). */
+  typeclasses?: string[];
+  /** Weaker primitives implied by this one via Lean-proved Mathlib/Axis theorems (`this ⇒ to`). */
+  implies?: { id: string; name: string; lean?: string; leanUrl?: string }[];
+  /** Stronger primitives that imply this one via Lean-proved theorems (`from ⇒ this`). */
+  impliedBy?: { id: string; name: string; lean?: string; leanUrl?: string }[];
+  /** Auto-indexed Lean 6-axis theorems assuming this primitive. */
+  leanTheorems?: { id: string; title: string; status: DisplayStatus; sub?: string }[];
 }
 
 export interface CoverageDetail {
@@ -339,6 +392,7 @@ function resultDetail(id: string): ResultDetail {
     literature: r.literature ?? [],
     agent: agentInfo(id),
     bridge: r.bridge ? bridgeRows(r.bridge) : r.certificate ? certificateRows(r.certificate) : undefined,
+    cert: cardCertificateOf(id),
     edges,
     regions: r.assumptions,
     related: [],
@@ -387,6 +441,22 @@ function assumptionDetail(id: string): AssumptionDetail {
   const stage = STAGES.find((s) => s.region === id);
   const cov = cap(covering);
   const spec = cap(specializing);
+  const tcs = typeclassesOf(id);
+  const impOut = implicationsFrom(id).slice(0, 60).map((e) => ({
+    id: e.to,
+    name: getAssumption(e.to)?.name ?? e.to,
+    lean: e.lean,
+    leanUrl: edgeLeanUrl(e),
+  }));
+  const impIn = implicationsTo(id).slice(0, 60).map((e) => ({
+    id: e.from,
+    name: getAssumption(e.from)?.name ?? e.from,
+    lean: e.lean,
+    leanUrl: edgeLeanUrl(e),
+  }));
+  const leanHit = extraLeanTheorems()
+    .filter((t) => t.raw.assumptions.includes(id))
+    .slice(0, 80);
   return {
     type: 'assumption',
     id,
@@ -405,9 +475,20 @@ function assumptionDetail(id: string): AssumptionDetail {
     specializingTotal: specializing.length,
     children: a.children.map((c) => ({ id: c, name: getAssumption(c)!.name })),
     coverage: coverageDetail(id),
-    edges: [...cov.map((r) => ({ from: id, to: r.id, kind: 'assumes' as const })), ...spec.map((r) => ({ from: id, to: r.id, kind: 'specializes' as const }))],
+    typeclasses: tcs.length ? tcs : undefined,
+    implies: impOut.length ? impOut : undefined,
+    impliedBy: impIn.length ? impIn : undefined,
+    leanTheorems: leanHit.length
+      ? leanHit.map((t) => ({ id: t.nodeId, title: t.title, status: t.status, sub: t.raw.leanDecl ?? undefined }))
+      : undefined,
+    edges: [
+      ...cov.map((r) => ({ from: id, to: r.id, kind: 'assumes' as const })),
+      ...spec.map((r) => ({ from: id, to: r.id, kind: 'specializes' as const })),
+      ...leanHit.slice(0, 24).map((t) => ({ from: id, to: t.nodeId, kind: 'assumes' as const })),
+      ...impOut.slice(0, 16).map((e) => ({ from: id, to: e.id, kind: 'specializes' as const })),
+    ],
     regions: [id],
-    related: [...cov, ...spec].map((r) => r.id),
+    related: [...cov.map((r) => r.id), ...spec.map((r) => r.id), ...leanHit.map((t) => t.nodeId), ...impOut.map((e) => e.id)],
   };
 }
 
@@ -431,11 +512,74 @@ function pillarDetail(id: Pillar): PillarDetail {
   };
 }
 
+function lean6Detail(nodeId: string): Lean6Detail | GroupDetail {
+  const item = getExtraLeanTheorem(nodeId);
+  if (!item) return { type: 'group', id: nodeId, edges: [], regions: [], related: [] };
+  const t = item.raw;
+  const statusWord =
+    t.status === 'proved-nonvacuous'
+      ? t.nonvacKernel
+        ? 'Kernel-verified (non-vacuous)'
+        : 'Proved (non-vacuous)'
+      : t.status === 'proved-unwitnessed'
+        ? 'Kernel-verified (unwitnessed)'
+        : t.status === 'disproved'
+          ? 'Disproved (countermodel)'
+          : t.status;
+  const assumptions = [...t.assumptions]
+    .sort((a, b) => AXIS_IDS.indexOf(a.split('.')[0] as never) - AXIS_IDS.indexOf(b.split('.')[0] as never))
+    .map((a) => ({ id: a, axis: a.split('.')[0], name: getAssumption(a)?.name ?? a }));
+  return {
+    type: 'lean6',
+    id: nodeId,
+    title: item.title,
+    status: item.status,
+    statusWord,
+    observable: t.observableLabel,
+    modality: t.modality,
+    leanDecl: t.leanDecl,
+    leanUrl: item.leanUrl,
+    conclusion: t.conclusion,
+    certified: t.certified,
+    nonvacKernel: t.nonvacKernel,
+    minimal: t.minimal,
+    axioms: t.axioms,
+    assumptions,
+    sideConditions: t.sideConditions,
+    bracket: t.bracket,
+    edges: assumptions.map((a) => ({ from: a.id, to: nodeId, kind: 'assumes' as const })),
+    regions: assumptions.map((a) => a.id),
+    related: [],
+  };
+}
+
+function openFrontierDetail(nodeId: string): OpenFrontierDetail | GroupDetail {
+  const item = getExtraOpenFrontier(nodeId);
+  if (!item) return { type: 'group', id: nodeId, edges: [], regions: [], related: [] };
+  const f = item.raw;
+  const assumptions = f.assumptions.map((a) => ({ id: a, axis: a.split('.')[0], name: getAssumption(a)?.name ?? a }));
+  return {
+    type: 'open-frontier',
+    id: nodeId,
+    title: item.title,
+    observable: f.observableLabel,
+    modality: f.modality,
+    leanDecl: f.leanDecl,
+    leanUrl: item.leanUrl,
+    assumptions,
+    edges: assumptions.map((a) => ({ from: a.id, to: nodeId, kind: 'assumes' as const })),
+    regions: assumptions.map((a) => a.id),
+    related: [],
+  };
+}
+
 function nodeDetail(d: TreeDatum): NodeDetail {
   if (d.ref?.id === d.id) {
     if (d.ref.type === 'result') return resultDetail(d.id);
     if (d.ref.type === 'assumption') return assumptionDetail(d.id);
     if (d.ref.type === 'pillar') return pillarDetail(d.id as Pillar);
+    if (d.ref.type === 'lean6') return lean6Detail(d.id);
+    if (d.ref.type === 'open-frontier') return openFrontierDetail(d.id);
   }
   return { type: 'group', id: d.id, edges: [], regions: [], related: [] };
 }
@@ -454,6 +598,8 @@ export type SearchRow = [string, string, number, number, string];
 export function searchIndex(): SearchRow[] {
   return [
     ...allResults().map((r): SearchRow => [r.title, r.id, 2, STATUS_CODES.indexOf(displayStatus(r)), r.id]),
+    ...extraLeanTheorems().map((t): SearchRow => [t.title, t.nodeId, 4, STATUS_CODES.indexOf(t.status), t.raw.leanDecl ?? t.raw.id]),
+    ...extraOpenFrontiers().map((f): SearchRow => [f.title, f.nodeId, 5, STATUS_CODES.indexOf('conjectured'), `Open frontier · ${f.raw.observableId}`]),
     ...allAssumptions().map((a): SearchRow => [a.name, a.id, 1, -1, a.id]),
     ...PILLARS.map((p): SearchRow => [`${p.id} ${p.name}`, p.id, 3, -1, 'Theorem family']),
   ];
