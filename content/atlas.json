@@ -1,8 +1,8 @@
 {
  "schema": "opentheory.atlas/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "0fe2fa22fc962301b4f327a1d332daa373e8bf13",
- "committedAt": "2026-12-05T11:56:33Z",
+ "commit": "a4466a1c4e4bb3226f800cd03a3fb3fef4c6b61f",
+ "committedAt": "2026-12-06T16:55:03Z",
  "theoremSpace": "quantity-modality",
  "assumptions": [
   {
@@ -16694,6 +16694,80 @@
    "registered": "2026-12"
   },
   {
+   "id": "design-rate-gap",
+   "title": "T4 upper bound: rate gap between two committed pools",
+   "kind": "theorem",
+   "pillar": "T4",
+   "modality": "upper",
+   "status": "proved",
+   "summary": "Two committed pools `A` and `B` sampled by disjoint blocks of one public random seed yield a simultaneous two-sided interval for each pool rate, certifying `|rA − rB| ≤ ε` (demographic parity difference) with failure fraction bounded by `(1 + NA/2^b)^nA (δA + δA') + (1 + NB/2^b)^nB (δB + δB')`. `gap_sound_design` states the target directly on `DesignSampling.uniformPool`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.finite.design-based"
+   ],
+   "dependsOn": [
+    "thm-rate_gap"
+   ],
+   "literature": [
+    {
+     "authors": "Clopper and Pearson",
+     "year": 1934,
+     "title": "The use of confidence or fiducial limits illustrated in the case of the binomial",
+     "venue": "Biometrika",
+     "role": "background"
+    },
+    {
+     "authors": "Luck et al.",
+     "year": 2026,
+     "title": "Certified in Theory, Broken in Practice: Assumption Gaps in Cryptographic Model Certification",
+     "venue": "USENIX Security Symposium",
+     "arxiv": "2607.21839",
+     "role": "background"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.RateGap.gap_sound"
+   },
+   "registered": "2026-12"
+  },
+  {
+   "id": "design-rate-ratio",
+   "title": "T4 upper bound: rate ratio between two committed pools",
+   "kind": "theorem",
+   "pillar": "T4",
+   "modality": "upper",
+   "status": "proved",
+   "summary": "Two committed pools `A` and `B` sampled by disjoint blocks of one public random seed certify `c · rB ≤ rA` (e.g. the four-fifths rule `c = 4/5`) whenever `c · pB ≤ 1 − qA`, with the same explicit failure fraction bound as `design-rate-gap`. `ratio_sound_design` states the target directly on `DesignSampling.uniformPool`.",
+   "regionLean": "statement",
+   "assumptions": [
+    "sampling.finite.design-based"
+   ],
+   "dependsOn": [
+    "thm-rate_gap"
+   ],
+   "literature": [
+    {
+     "authors": "Clopper and Pearson",
+     "year": 1934,
+     "title": "The use of confidence or fiducial limits illustrated in the case of the binomial",
+     "venue": "Biometrika",
+     "role": "background"
+    },
+    {
+     "authors": "Luck et al.",
+     "year": 2026,
+     "title": "Certified in Theory, Broken in Practice: Assumption Gaps in Cryptographic Model Certification",
+     "venue": "USENIX Security Symposium",
+     "arxiv": "2607.21839",
+     "role": "background"
+    }
+   ],
+   "lean": {
+    "decl": "OpenTheory.RateGap.ratio_sound"
+   },
+   "registered": "2026-12"
+  },
+  {
    "id": "dudley-uniform-deviation",
    "title": "Uniform deviation through Dudley's entropy integral",
    "kind": "theorem",
@@ -22976,7 +23050,9 @@
    },
    "usedBy": [
     "chapter:",
-    "result:design-judged-rate"
+    "result:design-judged-rate",
+    "result:design-rate-gap",
+    "result:design-rate-ratio"
    ]
   },
   {
@@ -22997,7 +23073,9 @@
     "decl": "OpenTheory.DesignSampling.seedFrac_restrict"
    },
    "partOf": [
-    "chapter:"
+    "chapter:",
+    "result:design-rate-gap",
+    "result:design-rate-ratio"
    ]
   },
   {
@@ -23438,11 +23516,11 @@
    "primitives": 199,
    "generated_primitives": 1454,
    "instances": 4,
-   "theorems": 44,
+   "theorems": 46,
    "bridge_cards": 16,
    "cells": {
-    "covered": 7,
-    "covered-informal": 3,
+    "covered": 8,
+    "covered-informal": 2,
     "touched": 134,
     "open": 3040
    },
@@ -23456,10 +23534,10 @@
    "unreached_blueprint_entries": 8,
    "unreached_blueprint_dismissed": 8,
    "gaps": {
-    "total": 76,
+    "total": 78,
     "addressed": 0,
     "dismissed": 0,
-    "untriaged": 76
+    "untriaged": 78
    }
   },
   "cells": {
@@ -25920,10 +25998,12 @@
      "state": "open"
     },
     "T4.upper": {
-     "state": "covered-informal",
+     "state": "covered",
      "covering": [
       "design-judged-rate",
-      "design-pool-rate"
+      "design-pool-rate",
+      "design-rate-gap",
+      "design-rate-ratio"
      ]
     },
     "T4.lower": {
@@ -35980,6 +36060,14 @@
     {
      "quantity": "T4",
      "theorem": "design-pool-rate"
+    },
+    {
+     "quantity": "T4",
+     "theorem": "design-rate-gap"
+    },
+    {
+     "quantity": "T4",
+     "theorem": "design-rate-ratio"
     },
     {
      "quantity": "T4",
