@@ -55,38 +55,9 @@ const cls = (c: (typeof CLS)[number]) => CLS.indexOf(c);
 export type Branch = 'assumptions' | 'theorems' | 'bridge';
 type Part = Branch;
 
-/**
- * PROVISIONAL, until the core exports its own assignment (CHAPTER_PARTS: "chapters" in
- * atlas/atlas.json, from atlas/chapters.toml; core PR #12): the part each blueprint chapter belongs to.
- * Mirrors that PR; delete it once the sync has brought the key in. The platform does not decide the taxonomy; this only
- * keeps every entry inside one of the three parts meanwhile. A chapter not listed goes to theorems.
- */
-const PROVISIONAL_CHAPTER_PARTS: Record<string, Part> = {
-  'The assumption space': 'assumptions',
-  'Atlas of the assumption space': 'assumptions',
-  'The model grammar': 'assumptions',
-  Data: 'assumptions',
-  Architectures: 'assumptions',
-  Parameterization: 'assumptions',
-  'The theorem space': 'theorems',
-  Representation: 'theorems',
-  Optimization: 'theorems',
-  Generalization: 'theorems',
-  Dynamics: 'theorems',
-  'Gradient-descent plateau and singular learning': 'theorems',
-  'Resolution of singularities and the learning coefficient': 'theorems',
-  'Certified generalization of a trained network': 'theorems',
-  'Checked reuse foundation': 'theorems',
-  'The bridge: from a real task to a region': 'bridge',
-  'From data to a guarantee': 'bridge',
-
-  'Design-based certificates from a public seed': 'bridge',
-  'Exact integer networks and region certificates': 'bridge',
-  Specifications: 'bridge',
-};
-
+/** The part each blueprint chapter belongs to, as the core assigns it (atlas/chapters.toml); the sync checks every chapter has one. */
 function partOf(chapter: string | undefined): Part {
-  return (chapter && (CHAPTER_PARTS?.[chapter] ?? PROVISIONAL_CHAPTER_PARTS[chapter])) || 'theorems';
+  return (chapter && CHAPTER_PARTS?.[chapter]) || 'theorems';
 }
 
 /* ──────────────────────── Where blueprint entries go ────────────────────────
