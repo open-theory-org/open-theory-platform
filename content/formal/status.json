@@ -1,9 +1,9 @@
 {
  "schema": "opentheory.formal/v1",
  "source": "https://github.com/open-theory-org/open-theory",
- "commit": "a4466a1c4e4bb3226f800cd03a3fb3fef4c6b61f",
+ "commit": "35842ae74b46c11fa9b940dfca966c641f84dbbd",
  "toolchain": "leanprover/lean4:v4.35.0",
- "generatedAt": "2026-12-06T16:55:03Z",
+ "generatedAt": "2026-12-06T23:49:08Z",
  "declarations": {
   "analytic-rlct": {
    "decl": "OpenTheory.Singular.exists_isRLCT",
